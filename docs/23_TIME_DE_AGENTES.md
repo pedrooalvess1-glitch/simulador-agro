@@ -78,6 +78,20 @@ Todo pedido traz quatro itens.
 4. Todo agente responde ao orquestrador no formato do próprio arquivo, com as perguntas P1 separadas.
 5. Se a API recusar o *merge* na sessão, o orquestrador deixa o PR com CI verde e pede ao usuário o *merge* pelo navegador (ponto P3).
 
+### 5.5 Comandos do orquestrador
+Os comandos ficam em `.claude/commands/` e valem em toda sessão com o repositório anexado.
+
+| Comando | O que faz |
+|---|---|
+| `/continuar [esforço] [passo]` | Executa os passos pendentes do esforço pela cadeia da §5.2, um PR por passo |
+| `/revisar <branch ou PR>` | Chama o revisor agronômico e o arquiteto sobre um diff e mostra os vereditos |
+| `/registrar-fonte <URL, DOI ou PDF>` | Chama o curador para registrar uma publicação e abre o PR |
+
+A frase "Claudinho, continue o simulador-agro." tem o mesmo efeito de `/continuar` sem argumento.
+
+### 5.6 Verificação automática
+O `tools/conferir_agentes.py` roda no CI dentro do job de links. Ele barra o PR quando um agente perde o frontmatter, muda de nome sem mudar o arquivo, usa modelo ou ferramenta desconhecida, perde a regra de não fazer commit, ganha `Edit` ou `Write` num papel só de leitura ou fica fora da tabela da §5.1.
+
 ## 6. Decisões
 
 | Decisão | Mecanismo / motivo | Alternativas descartadas | Origem |
@@ -111,3 +125,4 @@ Nenhuma.
 - [x] Todas as seções preenchidas.
 - [x] Arquivos dos agentes em `.claude/agents/` coerentes com a §5.1.
 - [x] Links internos válidos.
+- [x] `tools/conferir_agentes.py` sem erro.
