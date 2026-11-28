@@ -1,6 +1,6 @@
 # Base de modelos do simulador
 
-> Documento-base da Fase 0. Ele guarda a escolha dos modelos e os dados levantados em três rodadas de pesquisa. A arquitetura de simulação está em `ARQUITETURA_SIMULACAO.md`. Na Etapa C do `MAPA_DO_PROJETO` o conteúdo passa para os documentos 04, 05, 09 e 14 e este arquivo sai do repositório.
+> Documento-base da Fase 0. Ele guarda a escolha dos modelos e os dados levantados em quatro rodadas de pesquisa. A arquitetura de simulação está em `ARQUITETURA_SIMULACAO.md`. Na Etapa C do `MAPA_DO_PROJETO` o conteúdo passa para os documentos 04, 05, 09 e 14 e este arquivo sai do repositório.
 > Número com `[FONTE:ID]` está no registro de fontes. Número sem ID vem de publicação que está na fila de verificação do registro (`docs/referencias/fontes.json`). Ele só entra no pacote depois de registrado, com ID e local.
 > Equações vêm de manuais técnicos, livros e artigos. Dados vêm da Embrapa e de órgãos brasileiros. Parâmetro estrangeiro leva o rótulo [PROVISÓRIO].
 
@@ -33,7 +33,8 @@ Nota de 1 a 5 (5 é o melhor). O traço indica critério que não se aplica.
 | Planta AquaCrop simplificado (água) | 4 | 3 | 3 | 4 | 5 | 3 | 5 | Fase 1 |
 | Planta por luz (RUE, tipo LINTUL) | 3 | 4 | 2 | 4 | 4 | 4 | 5 | Descartado |
 | Planta híbrida, mínimo entre luz e água | 3 | 5 | 3 | 5 | 4 | 5 | 5 | Fase 2 |
-| Daninha logística com Cousens | 5 | 2 | 2 | 2 | 5 | 1 | 4 | Fase 1 |
+| Daninha por curva de período de convivência | 5 | 2 | 4 | 2 | 5 | 1 | 4 | Fase 1 |
+| Daninha logística com Cousens (densidade) | 5 | 2 | 2 | 2 | 5 | 1 | 4 | Teste de validação da fase 2 |
 | Daninha com o mesmo código da planta | 3 | 5 | 2 | 5 | 4 | 5 | 4 | Fase 2 |
 | Solo físico com Ds, bioporos e rugosidade | 3 | 5 | 4 | 5 | 4 | 4 | 4 | Fase 3 |
 | Compactação completa (Söhne, SoilFlex) | 1 | 3 | 2 | 5 | 3 | 4 | 4 | Descartado |
@@ -98,17 +99,19 @@ flowchart LR
 | Módulo | Modelo | Mecanismo | Referência a registrar |
 |---|---|---|---|
 | Astronomia | Declinação, fotoperíodo e radiação extraterrestre do FAO-56 | Expressões fechadas para qualquer latitude do Brasil | FAO-56 cap. 3 |
-| Clima | Série real de estação automática do INMET e curva diurna de temperatura | Auditável contra a fonte e sem calibração estatística | INMET; Parton e Logan |
-| ET0 | Penman–Monteith com Hargreaves–Samani de reserva | Balanço de energia mais demanda aerodinâmica | FAO-56 |
+| Clima | Série real de estação automática do INMET e curva diurna de temperatura | Auditável contra a fonte e sem calibração estatística | [FONTE:IJOC-2022-XAVIER]; Parton e Logan (fila) |
+| ET0 | Penman–Monteith com Hargreaves–Samani de reserva | Balanço de energia mais demanda aerodinâmica | [FONTE:FAO-1998-FAO56]; Hargreaves–Samani (fila) |
 | Temperatura do solo | Temperatura por camada a partir do ar, da chuva e da radiação, no estilo do APSIM-soiltemp | Condução de calor amortecida com a profundidade | [FONTE:AJEA-2007-CHAUHAN] |
-| Água | *Bucket* de uma camada, Kc simples, Ks e escoamento por CN | Tanque com ladrão que conserva massa a cada passo | FAO-56 cap. 8; NRCS |
-| Solo físico | Capacidade de campo, ponto de murcha e densidade por classe e textura | Tabela com fonte e curva de retenção (§4.6) | Embrapa; SiBCS |
+| Água | *Bucket* de uma camada, Kc simples, Ks e escoamento por CN | Tanque com ladrão que conserva massa a cada passo | [FONTE:FAO-1998-FAO56] cap. 8; NRCS TR-55 (fila) |
+| Solo físico | Capacidade de campo, ponto de murcha e densidade por classe e textura | Tabela com fonte e curva de retenção (§4.6) | [FONTE:VZJ-2018-HYBRAS]; SiBCS (fila) |
 | Química | Laudo com V% e CTC, calagem por saturação por bases, NPK por formulação, nitrogênio mineral com lixiviação | Inventário e um compartimento dinâmico de nitrato | Embrapa Hortaliças; manuais estaduais |
-| Planta | Modelo genérico por tipo de cultura (folhosa, raiz, fruto, grão) no estilo do AquaCrop, com graus-dia, cobertura, transpiração, produtividade da água e índice de colheita | Biomassa proporcional à transpiração normalizada pela ET0; o tipo define o órgão colhido | FAO AquaCrop |
-| Daninhas | Coorte com cobertura logística e perda de Cousens, janela de capina pelo período crítico (§4.8) | Competição com dano marginal decrescente | Cousens 1985; [FONTE:SEMINA-2010-GIANCOTTI] |
+| Planta | Modelo genérico por tipo de cultura (folhosa, raiz, fruto, grão) no estilo do AquaCrop, em graus-dia, com cobertura, transpiração, produtividade da água e índice de colheita. Na fase 1 só a água e a temperatura limitam o crescimento | Biomassa proporcional à transpiração normalizada pela ET0; o tipo define o órgão colhido | [FONTE:FAO-2012-FAO66] cap. 3 |
+| Daninhas | Perda pela curva de produtividade em função dos dias de convivência e dos dias de controle (§4.8) | A perda cresce com o tempo de convivência depois do período anterior à interferência | [FONTE:HB-2023-DARIVA]; [FONTE:SEMINA-2010-GIANCOTTI] |
 | Irrigação | Regador, gotejo com eficiência e fração de área molhada, tensiômetro virtual (gatilho de 15 kPa a 10 cm, §4.3) | Lâmina pela ETc e manejo pela tensão da água | Embrapa Hortaliças |
 | Arquitetura | Agenda única, ledger inteiro, árbitros, núcleo C++ com detmath | `ARQUITETURA_SIMULACAO` | APSIM; [FONTE:BOX2D-2024-DETERMINISM] |
-| Relatório | Atribuição da perda aos fatores Ks, nitrogênio, daninha e V% | Cada fator multiplicativo é registrado por dia | [INFERÊNCIA] |
+| Relatório | Atribuição da perda aos fatores água (Ks), temperatura e daninha; nitrogênio e V% aparecem como diagnóstico (balanço e laudo), sem perda atribuída | Cada fator multiplicativo é registrado por dia | [INFERÊNCIA] |
+
+**Fatores de perda da fase 1.** O AquaCrop simplificado só tem estresse por água e por temperatura. O fator f(N) nasce na planta híbrida da fase 2 (§7), e o efeito da acidez entra pela saturação por Al no alongamento de raiz, também na fase 2 (§6). Por isso a fase 1 não atribui perda ao N nem ao V%. O laudo, a calagem, a adubação e o balanço de N rodam normalmente e aparecem no caderno e no painel do ledger. Atribuir perda sem mecanismo seria um bônus sem estado, que o projeto rejeita (§9) [INFERÊNCIA]. O N mineral inicial do canteiro não tem fonte, porque o laudo brasileiro de rotina não traz nitrato (§10).
 
 A interface de planta já nasce preparada para o árbitro de luz da fase 2. A alface é a cultura da fatia porque o índice de colheita da alface é alto e quase constante. Isso dispensa florescimento e partição para frutos. O modelo de planta é um só para todas as culturas. Uma cultura nova entra só com parâmetros, preenchidos pelo fluxo de ingestão do documento 19, e os estádios seguem uma escala fenológica comum (BBCH [VERIFICAR]).
 
@@ -143,7 +146,8 @@ Valores das rodadas 2 e 3 de pesquisa. Os que têm `[FONTE:ID]` estão no regist
 2. **Cinética observada (Embrapa).** Depois de 6 meses de contato a reação é quase completa (p. 63) e depois de 3 meses mais de 60% do calcário mais fino já reagiu (p. 64). Sem água no solo a incorporação tem pouco efeito (p. 64). O PRNT mínimo recomendado é 80% (p. 65) [FONTE:EMB-CNPAF-2014-CALAGEM].
 3. **Formulação adotada.** Cada classe granulométrica j segue dM_j/dt = −k_j·f(θ)·M_j. A dissolução do CaCO₃ exige H⁺ em solução. Por isso f(θ) vale zero abaixo do ponto de murcha e cresce linearmente até 1 na capacidade de campo. Para a classe fina, 1 − e^(−90k) ≈ 0,62 dá k ≈ 0,0107 por dia e 87% em 180 dias. Essa calibração é provisória.
 4. **pH e V%.** pH em água = 4,50 + 0,025·V, relação atribuída a Raij, Cantarella e Zullo (1979) e chamada de modelo teórico por Guarçoni [FONTE:COFFEESCI-2017-GUARCONI]. O resumo do artigo de 1979 diz que o critério pH–saturação por bases dá necessidades de calagem muito baixas [FONTE:BRAGANTIA-1979-RAIJ]. A página da equação ainda não foi conferida no PDF. Vale para solos de São Paulo. O pacote guarda o par (a, b) por classe de solo.
-5. Não há equação publicada para pH em CaCl₂. A relação 4,1 + 0,025·V é derivação própria e provisória.
+5. Só existe o par (a, b) de solos de São Paulo. Até haver par de outra classe de solo, ele vale para todas as classes com o rótulo [PROVISÓRIO], e o laudo do jogo avisa a origem.
+6. Não há equação publicada para pH em CaCl₂. A relação 4,1 + 0,025·V é derivação própria e provisória.
 
 ### 4.2 Meia-vida de defensivos
 1. A Embrapa tem banco parcial (Circular Técnica 48, Produção Integrada de Maçãs). O IBAMA publica perfis ambientais com DT50, mas vários valores estão tarjados por proteção de dados. O Agrofit traz registro, doses e carência e não traz DT50 de forma sistemática.
@@ -161,30 +165,31 @@ Valores das rodadas 2 e 3 de pesquisa. Os que têm `[FONTE:ID]` estão no regist
 | Fração de depleção p | 0,30, ajustada pela ETc | [FONTE:FAO-1998-FAO56] tabela 22 |
 | Profundidade de raiz | 0,25 m em canteiro | apostila UFAC e Embrapa; [INFERÊNCIA] |
 | Gatilho de irrigação | Faixa de 10 a 20 kPa em aspersão e gotejo; 15 kPa no tensiômetro raso a 10 cm; 25 kPa em sulco | [FONTE:EMB-CNPH-2008-CT57] Tabela 1 e p. 12; [FONTE:EMB-CNPH-2009-CT69] Tabela 1, p. 7 |
-| Temperatura-base | 6 °C da germinação ao transplante e 10 °C do transplante à colheita | [FONTE:BRAGANTIA-1976-BRUNINI] resumo |
-| Temperatura superior | 30 °C | [FONTE:INTECH-2020-AMIROUCHE] Tabela 1; [PROVISÓRIO] |
-| Soma térmica | 898 °C·dia em 45 dias (Simpson, Grand Rapids) e 1050 °C·dia em 52 dias (Bruna, Palmas), Bom Jesus, PI | [FONTE:RBMET-2019-FERNANDES] Tabela 2 |
+| Temperatura-base da fenologia | 8 °C até o transplante e 10 °C do transplante à colheita, em par com a soma térmica da linha seguinte | [FONTE:RBMET-2019-FERNANDES] |
+| Temperatura superior | 30 °C, calibrada em par com Tb de 7 °C | [FONTE:INTECH-2020-AMIROUCHE] Tabela 1; [PROVISÓRIO] |
+| Soma térmica | 898 °C·dia em 45 dias (Simpson, Grand Rapids) e 1050 °C·dia em 52 dias (Bruna, Palmas), Bom Jesus, PI, calculada com a Tb da linha anterior | [FONTE:RBMET-2019-FERNANDES] Tabela 2 |
 | Resposta à temperatura | desenvolvimento máximo perto de 22 °C e menor acima | [FONTE:BRAGANTIA-1976-BRUNINI] resumo. Exige função com teto |
 | Espaçamento | 0,25 × 0,25 m | Embrapa Hortaliças, livro de cultivares (a registrar) |
 | Ciclo | 35 dias no calor e 45 dias nos demais (BRS Mediterrânea) | Embrapa Hortaliças, livro de cultivares (a registrar) |
 | Produtividade da água WP* | 15 g/m² (19 g/m² como limite superior) | [FONTE:MDPI-2018-KET]; [FONTE:MDPI-2026-ZHAI]; [FONTE:INTECH-2020-AMIROUCHE]; [PROVISÓRIO] |
 | Cobertura máxima CCx | 81% | [FONTE:INTECH-2020-AMIROUCHE] Tabela 1; [PROVISÓRIO] |
 | Cobertura inicial CC0 | densidade de plantas vezes área da muda | regra do AquaCrop [MODELO] |
-| Crescimento e declínio do dossel CGC, CDC | 14,3 e 8,0% por dia | [FONTE:INTECH-2020-AMIROUCHE] Tabela 1; [PROVISÓRIO] |
+| Crescimento e declínio do dossel CGC, CDC | 14,3 e 8,0% por dia de calendário, calibrados na Argélia; o motor usa o valor em graus-dia (item 8) | [FONTE:INTECH-2020-AMIROUCHE] Tabela 1; [PROVISÓRIO] |
 | Estresse na expansão e nos estômatos | p_exp 0,25 a 0,55, p_sto 0,50, forma 3 | [FONTE:INTECH-2020-AMIROUCHE] Tabela 1; [PROVISÓRIO] |
 | Índice de colheita de referência HIo | 95% | [FONTE:INTECH-2020-AMIROUCHE] Tabela 1; [PROVISÓRIO] |
 | Curva crítica de N | %Nc = 4,56·DW^−0,357 (DW em t/ha de massa seca; válida de 0,9 a 3,4 t/ha). Alternativa espanhola %Nc = 3,39·DMP^−0,22 | [FONTE:ISHS-2003-TEI]; [FONTE:AAB-2025-SUAREZREY]; [PROVISÓRIO] |
 | Eficiência de uso da radiação RUE | 1,44 g/MJ de radiação total interceptada, até 40 dias após a emergência | [FONTE:ANNBOT-1996-TEI]; [PROVISÓRIO] |
-| Coeficiente de extinção k | 0,60 | [FONTE:ANNBOT-1996-TEI] com pendência (0,60 ou 0,655); [PROVISÓRIO] |
+| Coeficiente de extinção k | 0,60 até a conferência na fonte (§10) | [FONTE:ANNBOT-1996-TEI] [VERIFICAR NA FONTE]; [PROVISÓRIO] |
 | Ky | não é parâmetro. Teste de validação com valor central 1,17 (lisímetro) e faixa de 0,9 a 1,4; valores publicados de 0,69 a 2,26 | [FONTE:ISHS-2022-ROUPHAEL]; [FONTE:SJAR-2008-KUSLU]; nenhum estudo brasileiro |
 
 1. Não há calibração brasileira do AquaCrop para alface. A alface não consta do catálogo do AquaCrop [FONTE:MDPI-2018-KET].
 2. O KcTr,x de 0,85 do capítulo IntechOpen é menor que o Kc médio de 1,05 de Marouelli. O pacote deriva o KcTr,x do Kcb do FAO-56 e guarda 0,85 só como teste [INFERÊNCIA].
 3. Na fase 1 o Ky não entra no cálculo, porque a resposta ao déficit emerge do Ks e do WP*. O teste de validação exige que a inclinação entre perda relativa de produção e déficit relativo de ET fique entre 0,9 e 1,4, perto do valor de lisímetro de 1,17 [INFERÊNCIA].
 4. **Conflito de tensão.** O capítulo de manejo da Embrapa lista alface com 20 a 50 kPa em aspersão, citando Sammis (1980) [FONTE:EMB-CNPH-2011-CAP5]. As Circulares 57 e 69, mais recentes e específicas para hortaliças, indicam 10 a 20 kPa e 15 kPa. O pacote usa as circulares.
-5. **Conflito de temperatura-base.** Fernandes et al. usaram 8 °C até o transplante citando Brunini [FONTE:RBMET-2019-FERNANDES], mas o resumo de Brunini dá 6 °C [FONTE:BRAGANTIA-1976-BRUNINI]. O pacote usa o valor da fonte primária.
+5. **Temperatura-base e soma térmica andam em par.** A soma térmica só vale com a Tb que a gerou. Fernandes et al. calcularam 898 e 1050 °C·dia com 8 °C até o transplante, citando Brunini [FONTE:RBMET-2019-FERNANDES]. O resumo de Brunini dá 6 °C [FONTE:BRAGANTIA-1976-BRUNINI]. Somar com 6 °C e comparar com 898 °C·dia acumula cerca de 2 °C·dia a mais por dia na sementeira e encurta o ciclo sem causa física. O pacote usa o par de Fernandes. O valor de Brunini fica registrado como divergência e só entra se a soma for recalculada com ele a partir de dados diários (decisão 61).
 6. **Manejo prático.** Cartilha da Embrapa Amapá manda irrigar a alface quando a média dos tensiômetros passar de 20 kPa e parar quando o de 10 cm marcar 5 a 10 kPa [FONTE:EMB-CPAFAP-2011-TENSIOM]. Ela serve de regra didática da campanha.
 7. Um valor de 410 °C·dia atribuído a Brunini em relatório português não foi verificado e não deve ser usado.
+8. **Dossel em graus-dia.** No modo calendário do AquaCrop o CGC e o CDC embutem a temperatura do local de calibração. O motor usa o modo em graus-dia, que responde à temperatura do município simulado. A conversão exige a temperatura diária da calibração argelina ou os valores em graus-dia do manual 7.3 (fila). A conversão divide o valor de calendário pelos graus-dia médios por dia do período de calibração. Esse dado ainda precisa ser achado no capítulo [VERIFICAR NA FONTE]. O valor convertido fica [PROVISÓRIO] (decisão 62).
 
 ### 4.4 Curve Number
 Sartori, Lombardi Neto e Genovez classificam os solos brasileiros nos grupos hidrológicos A a D (Tabela 4) e aplicam o método numa microbacia com CN de 80,9 [FONTE:RBRH-2005-SARTORI1] [FONTE:RBRH-2005-SARTORI2]. Não há CN brasileiro para canteiro. Usar "culturas em linha" do TR-55 ajustado pelo grupo de Sartori, como [PROVISÓRIO].
@@ -217,7 +222,8 @@ A base HYBRAS reúne 445 perfis e 1075 amostras de solos brasileiros com parâme
 2. Espécies dominantes no mesmo trabalho. *Bidens pilosa*, *Amaranthus hybridus*, *Oxalis corniculata*, *Euphorbia heterophylla*, *Commelina benghalensis* e *Lepidium virginicum* [FONTE:SEMINA-2010-GIANCOTTI].
 3. Em três cultivares, o período anterior à interferência foi de 1 a 3 dias, o período total de prevenção de 35 a 37 dias e o período crítico de 2 a 37 dias (Elisa), 3 a 37 dias (Lucy Brown) e 3 a 35 dias (Solaris) após o transplante. A convivência total reduziu a produtividade em 48, 40 e 33% [FONTE:HB-2023-DARIVA].
 4. A janela de controle do jogo começa logo depois do transplante e vai até 35 a 37 dias, conforme a cultivar. O relatório de safra explica a perda quando o controle cai fora dela [INFERÊNCIA].
-5. Os parâmetros I e A de Cousens para alface e os parâmetros de crescimento das daninhas não foram encontrados.
+5. Os parâmetros I e A de Cousens para alface e os parâmetros de crescimento das daninhas não foram encontrados. Cousens relaciona perda e **densidade**. Os dois estudos acima relacionam perda e **tempo de convivência**.
+6. **Modelo da fase 1.** A perda vem da curva de produtividade relativa em função dos dias de convivência e dos dias de controle, ajustada nos estudos de período crítico [FONTE:HB-2023-DARIVA] [FONTE:SEMINA-2010-GIANCOTTI]. A forma da curva e os coeficientes de cada cultivar ainda não foram transcritos [VERIFICAR NA FONTE]. Cousens volta na fase 2 como teste de validação da daninha com o código da planta (§7.6) [INFERÊNCIA].
 
 ### 4.9 Erosão
 1. **Fator topográfico.** LS = 0,00984·L^0,63·S^1,18, com L em metros e S em porcentagem, de Bertoni e Lombardi Neto (1999), para relevo suave ondulado a ondulado (Equação 5, p. 157) [FONTE:CCT-2015-NAKAO].
@@ -268,7 +274,7 @@ A interface do módulo é constante nas fases. Ele expõe N, P e K alocáveis, p
 A fase 1 usa o AquaCrop simplificado. A interface já aceita o híbrido da fase 2.
 
 1. **Luz (árbitro).** Para as espécies i de uma célula com área foliar LAI_i e coeficiente k_i, a fração total interceptada é F = 1 − exp(−Σ k_i·LAI_i). A parte da espécie i é F·(k_i·LAI_i)/Σ(k_j·LAI_j). Na fase 3 refina-se por estratos de altura.
-2. **Biomassa limitada por luz.** B_L,i = RUE_i·PAR·F_i·f(T)·f(N).
+2. **Biomassa limitada por luz.** B_L,i = RUE_i·Rs·F_i·f(T)·f(N), com Rs a radiação global do dia. O RUE da alface foi medido sobre a radiação total interceptada [FONTE:ANNBOT-1996-TEI]. Usar PAR com esse RUE daria cerca de metade da biomassa, e a luz passaria a limitar quase sempre. Todo RUE do pacote declara a base de radiação e o motor converte para Rs (decisão 63).
 3. **Biomassa limitada por água.** B_W,i = WP*_i·Tr_alloc,i/ET0.
 4. **Crescimento.** ΔB_i = min(B_L,i, B_W,i). É a lei de Liebig entre dois recursos co-limitantes. Com água farta a luz manda e aparecem sombreamento, densidade e competição por luz. Na seca a água manda e o modelo volta ao comportamento do AquaCrop.
 5. **Nitrogênio.** A demanda é a concentração crítica vezes ΔB. A alocação vem do árbitro de N. O fator f(N) = N_alocado/N_demanda limita o RUE no dia seguinte.
@@ -307,9 +313,13 @@ Qualidade das fontes baixa. Vêm de guias e fóruns de comunidade.
 | 7 | DT50 de agrotóxicos medido no Brasil | Correções FOCUS confirmadas; DT50 do PPDB [PROVISÓRIO] | Revisões brasileiras; termos do PPDB |
 | 8 | Descompactação por braquiária, milheto e guandu; persistência τ | Só nabo calibrado | Calonego e Rosolem; Silveira Junior et al. 2012 |
 | 9 | Fatores C de hortaliças e K por classe de solo | P e LS confirmados | Teses abertas com a tabela de Bertoni e Lombardi Neto |
-| 10 | Cousens I e A para alface e parâmetros das daninhas | Não encontrados | *Planta Daninha* |
+| 10 | Cousens I e A para alface e parâmetros das daninhas | Não encontrados; a fase 1 usa a curva de convivência | *Planta Daninha* |
 | 11 | Dados observados para os cenários de referência (Cerrado, Sudeste, Sul, Amazônia), temperatura do solo e mineralização | Só o semiárido tem candidato | Embrapa Cerrados, IAC, ESALQ, torres LBA |
 | 12 | Classes de aceite do índice c (Camargo e Sentelhas 1997) | Fonte primária não encontrada | Revista Brasileira de Agrometeorologia |
 | 13 | Colunas do CSV do Agrofit | Base registrada; colunas não conferidas | Abrir o cabeçalho pelo navegador |
-| 14 | Itens da fila de verificação | 13 publicações sem dados mínimos | Próxima sessão de pesquisa |
+| 14 | Itens da fila de verificação | 24 publicações sem dados mínimos, incluindo 11 citadas no texto sem registro (NRCS TR-55, Parton e Logan, Hargreaves–Samani, SiBCS, livro de cultivares da Embrapa Hortaliças, Busscher, Cousens, Wilks, USDA Handbook 60, Maas e Hoffman, PPDB) | Próxima sessão de pesquisa |
 | 15 | Custo real por célula | Estimativa de ordem de grandeza | Benchmark no passo D1b |
+| 16 | N mineral inicial do canteiro | O laudo de rotina não traz nitrato | Valor de referência por classe de solo em publicação da Embrapa |
+| 17 | Forma e coeficientes da curva de convivência da alface | Fontes registradas, curva não transcrita | Ler as figuras e tabelas de Dariva 2023 e Giancotti 2010 |
+| 18 | CGC e CDC da alface em graus-dia | Só valores de calendário da Argélia | Anexos do manual 7.3 do AquaCrop ou dados diários da calibração |
+| 19 | Coeficiente de extinção k (0,60 ou 0,655) | Duas leituras de Tei 1996 | Conferir no artigo |

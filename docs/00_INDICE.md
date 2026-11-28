@@ -75,7 +75,7 @@ O usuário é o primeiro público. Ele é engenheiro, tem horta própria e quer 
 | Fertilidade | Fertilizante binário por quadrado ou bônus aditivos fixos de produtividade | Inventário de nutrientes, V% e fatores multiplicativos causais (Ks, nitrogênio, daninha) |
 | Tempo | Estações discretas, dia acelerado, dormir para avançar | Graus-dia e clima diário real, relógio 24 para 1 com 2x, 4x e 8x, dormir e, na campanha, pular até o próximo evento |
 | Análise de solo | Mapa de pH e nitrogênio com alvo de solo temperado (Farming Simulator) | Laudo com atraso e recomendação pelos manuais brasileiros |
-| Daninhas | Penalidade fixa por estágio | Competição pela hipérbole de Cousens e capina no momento certo |
+| Daninhas | Penalidade fixa por estágio | Perda pelo tempo de convivência na fase 1, competição por luz e água na fase 2 e capina no momento certo |
 | Trabalho | Delegação a trabalhadores (Medieval Dynasty) | Fase futura com NPCs |
 | Terreno | Sulcos como troca de material | Deformação da malha do terreno ao arar, passar o microtrator e cavar |
 

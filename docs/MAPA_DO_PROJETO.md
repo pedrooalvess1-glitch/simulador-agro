@@ -63,10 +63,10 @@ flowchart LR
 
 | ID | Entregável | Onde fica | Critério de pronto | Estado |
 |---|---|---|---|---|
-| E0.1 | Escolha de modelos por fase e dados levantados | `BASE_MODELOS.md` | Matriz C1 a C7, modelos por fase, lacunas com próximo passo | ✅ três rodadas; ⚠️ lacunas da §10 |
+| E0.1 | Escolha de modelos por fase e dados levantados | `BASE_MODELOS.md` | Matriz C1 a C7, modelos por fase, lacunas com próximo passo | ✅ quatro rodadas; ⚠️ lacunas da §10 |
 | E0.2 | Arquitetura de simulação | `ARQUITETURA_SIMULACAO.md` | Agenda, ordem causal, árbitros, ledger, determinismo, save e testes descritos | ✅ |
 | E0.3 | Núcleo C++ determinístico | `engine/native/` | Agenda, relógio, ledger, alocação, RNG de eventos, detmath. Mesmo hash em gcc, clang, MinGW. Teste 1x = 8x = dormir = save/load | ✅ (Windows confirmado pelo CI) |
-| E0.4 | Registro de fontes da fase 1 | `docs/referencias/fontes.json` | Toda publicação usada pela fase 1 registrada com URL, local e licença. Fila vazia para os itens da fase 1 | 🔄 16 registradas, 31 na fila |
+| E0.4 | Registro de fontes da fase 1 | `docs/referencias/fontes.json` | Toda publicação usada pela fase 1 registrada com URL, local e licença. Fila vazia para os itens da fase 1 | 🔄 59 registradas, 24 na fila |
 | E0.5 | Documentos de planejamento 01 a 21 | `docs/NN_*.md` | Formato do `_MODELO_DOCUMENTO`, verificadores sem erro | 🔄 13 Interface em rascunho |
 | E0.6 | Revisão cruzada | todos os `docs/` | Sem contradição; `BASE_MODELOS` e `ARQUITETURA_SIMULACAO` absorvidos e retirados | ⬜ |
 | E0.7 | Fluxo de ingestão de cultura | `19_INGESTAO_DE_CULTURA.md` | Fluxo, ficha da cultura, regras de conflito e validação definidos | 🔄 rascunho |
@@ -141,7 +141,7 @@ Para cada documento, ler `CLAUDE.md`, `00_INDICE`, `BASE_MODELOS`, `ARQUITETURA_
 | ID | Entregável | Critério de pronto |
 |---|---|---|
 | E1.1 | Projeto Godot com GDExtension do núcleo | Compila para Windows com MinGW no CI; `.exe` abre no notebook |
-| E1.2 | Modelos da fase 1 no núcleo | Astronomia, ET0, balanço hídrico com CN, laudo e calagem por saturação por bases, N mineral com lixiviação, AquaCrop simplificado, daninha com Cousens. Testes contra valores das fontes |
+| E1.2 | Modelos da fase 1 no núcleo | Astronomia, ET0, balanço hídrico com CN, laudo e calagem por saturação por bases, N mineral com lixiviação, AquaCrop simplificado em graus-dia, daninha pela curva de período de convivência. Testes contra valores das fontes |
 | E1.3 | Protagonista e canteiro | Primeira e terceira pessoa, um canteiro plano com grade agronômica, ferramentas da fatia |
 | E1.4 | `act()` e as operações da fatia | Análise de solo, calagem, adubação, plantio, rega, gotejo, capina, leitura do tensiômetro, colheita |
 | E1.5 | Interface da fatia | HUD, caderno de campo, laudo com prazo, relatório de safra com raio-x (documento 13) |
@@ -257,7 +257,7 @@ Passo a passo (Etapa J). Detalhado quando a fase 4 terminar.
 | # | Ponto fraco | Por que importa | Onde se resolve |
 |---|---|---|---|
 | 1 | Parâmetros de dossel, Ky, RUE e N crítico da alface estrangeiros | O ciclo brasileiro de verão e as cultivares tropicais podem ter outro comportamento | B1 e G2 |
-| 2 | 13 publicações na fila de verificação e pendências da `BASE_MODELOS` §10 | Item da fila não pode entrar no pacote | B1 |
+| 2 | 24 publicações na fila de verificação e pendências da `BASE_MODELOS` §10 | Item da fila não pode entrar no pacote | B1 |
 | 3 | Descompactação calibrada só para o nabo e sem persistência | Maior risco de credibilidade da fase 3 | H2 |
 | 4 | Eficiência do regador sem fonte; aspersão ainda não transcrita | É a primeira ferramenta da fatia | B1 |
 | 5 | Documentos 01 a 21 ainda não escritos | O projeto Godot só começa depois da Etapa C | Etapa C |

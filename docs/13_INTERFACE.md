@@ -106,7 +106,7 @@ flowchart TD
 
 ![Wireframe do relatório de safra](interface/relatorio_safra.svg)
 
-1. **De onde veio a perda.** Barras em cascata do potencial do clima e da cultivar até o obtido. Cada barra é um fator que o modelo registrou dia a dia (água, nitrogênio, daninhas, temperatura, acidez e alumínio).
+1. **De onde veio a perda.** Barras em cascata do potencial do clima e da cultivar até o obtido. Cada barra é um fator que o modelo registrou dia a dia (água, nitrogênio, daninhas, temperatura, acidez e alumínio). Na fase 1 só existem as barras de água, temperatura e daninhas; nitrogênio, acidez e alumínio entram na fase 2 (decisão 60).
 2. **Para onde foi a sua água.** Entradas e destinos lidos das contas do ledger. A soma fecha exata. O mesmo painel existe para o nitrogênio.
 3. **Linha do tempo.** Operações, janelas de manejo e episódios de estresse.
 4. **O que mudar.** No máximo três recomendações, cada uma com o porquê e a fonte.
