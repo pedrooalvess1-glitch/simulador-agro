@@ -841,6 +841,61 @@
       "id_proposto": "RBAGRO-1997-CAMARGO",
       "referencia": "Camargo, A. P.; Sentelhas, P. C. Avaliação do desempenho de diferentes métodos de estimativa da evapotranspiração potencial no Estado de São Paulo. Revista Brasileira de Agrometeorologia 5(1):89-97 (classes do índice c).",
       "falta": "URL e tabela de classes do índice c"
+    },
+    {
+      "id_proposto": "NRCS-TR55",
+      "referencia": "NRCS (USDA). Urban Hydrology for Small Watersheds, Technical Release 55; tabela de Curve Number para culturas em linha (citado na BASE_MODELOS §3.1 e §4.4).",
+      "falta": "ano, título exato, URL oficial e tabela usada"
+    },
+    {
+      "id_proposto": "PARTON-LOGAN-TDIURNA",
+      "referencia": "Parton e Logan. Modelo da curva diurna de temperatura do ar (citado na BASE_MODELOS §3.1).",
+      "falta": "ano, título, periódico, URL e leitura"
+    },
+    {
+      "id_proposto": "HARGREAVES-SAMANI-ET0",
+      "referencia": "Hargreaves e Samani. Equação de ET0 por temperatura, reserva do Penman–Monteith (citado na BASE_MODELOS §3.1).",
+      "falta": "ano, título, periódico, URL e calibração brasileira"
+    },
+    {
+      "id_proposto": "EMB-CNPS-SIBCS",
+      "referencia": "Embrapa Solos. Sistema Brasileiro de Classificação de Solos (citado na BASE_MODELOS §3.1).",
+      "falta": "edição vigente, ano e URL"
+    },
+    {
+      "id_proposto": "EMB-CNPH-CULTIVARES",
+      "referencia": "Embrapa Hortaliças. Livro de cultivares; espaçamento de 0,25 × 0,25 m e ciclo da BRS Mediterrânea (citado na BASE_MODELOS §4.3).",
+      "falta": "título, ano, URL e páginas"
+    },
+    {
+      "id_proposto": "BUSSCHER-RP",
+      "referencia": "Busscher. Forma funcional da resistência à penetração em função da umidade e da densidade (citado na BASE_MODELOS §5).",
+      "falta": "ano, título, periódico e URL"
+    },
+    {
+      "id_proposto": "COUSENS-1985",
+      "referencia": "Cousens (1985). Hipérbole de perda de produtividade por densidade de plantas daninhas (citado na BASE_MODELOS §7).",
+      "falta": "título, periódico, URL e leitura"
+    },
+    {
+      "id_proposto": "WILKS-1998-GERADOR",
+      "referencia": "Wilks (1998). Gerador de chuva diária com quantidades em exponencial mista (citado na BASE_MODELOS §4.7).",
+      "falta": "título, periódico, URL e leitura"
+    },
+    {
+      "id_proposto": "USDA-HB60",
+      "referencia": "USDA Handbook 60. Coeficiente de Gapon k_G = 0,01475 (citado na BASE_MODELOS §6).",
+      "falta": "ano, URL e página"
+    },
+    {
+      "id_proposto": "FAO-29-MAASHOFFMAN",
+      "referencia": "FAO Irrigation and Drainage Paper 29 com a tolerância de Maas e Hoffman; limiar de 1,3 dS/m e 13% por dS/m para alface (citado na BASE_MODELOS §6).",
+      "falta": "ano, URL, tabela e página"
+    },
+    {
+      "id_proposto": "PPDB-HERTFORDSHIRE",
+      "referencia": "Pesticide Properties DataBase (Universidade de Hertfordshire), DT50 provisório de defensivos (citado na BASE_MODELOS §4.2).",
+      "falta": "URL, termos de uso e data do retrato"
     }
   ]
 }
