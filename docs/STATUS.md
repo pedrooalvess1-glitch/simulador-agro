@@ -4,7 +4,7 @@
 
 ## 1. Fase atual
 
-**Fase 0, Etapas B, V e C.** Quatro rodadas de pesquisa estão no `BASE_MODELOS`, com os valores da fase 1 conferidos na publicação original. A arquitetura de simulação está no `ARQUITETURA_SIMULACAO` e já tem núcleo C++ testado em `engine/native/`. Clima e solo passaram a ser a base do simulador, validada sem cultura na Etapa V. O fluxo de ingestão de cultura (documento 19) e a interface (documento 13) estão em rascunho. O registro de fontes tem 59 publicações registradas e 24 na fila de verificação. As especificações da planta, das daninhas e do relatório de safra da fase 1 foram corrigidas (decisões 60 a 63). Nada é produzido no Godot nesta fase.
+**Fase 0, Etapas B, V e C.** Quatro rodadas de pesquisa estão no `BASE_MODELOS`, com a maior parte dos valores da fase 1 conferida na publicação original. As pendências estão na `BASE_MODELOS` §10. A arquitetura de simulação está no `ARQUITETURA_SIMULACAO` e já tem núcleo C++ testado em `engine/native/`. Clima e solo passaram a ser a base do simulador, validada sem cultura na Etapa V. O fluxo de ingestão de cultura (documento 19) e a interface (documento 13) estão em rascunho. O registro de fontes tem 59 publicações registradas e 24 na fila de verificação. As especificações da planta, das daninhas e do relatório de safra da fase 1 foram corrigidas (decisões 60 a 63). Nada é produzido no Godot nesta fase.
 
 **Próximo passo.** B5 e V4 (astronomia e ET0 no núcleo, testadas contra os exemplos do FAO-56, esforço `extra`). Em paralelo, B1 (fila do registro e pendências da `BASE_MODELOS` §10, esforço `alto`) e V1 a V3 (cenários de referência e documento 22).
 
