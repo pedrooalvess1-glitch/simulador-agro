@@ -165,6 +165,7 @@ Formato: `_MODELO_DOCUMENTO.md`. Ordem, esforço e estado: `MAPA_DO_PROJETO` §3
 | 20 | Modo semiaberto, experimentos e eventos | Propriedade livre, delineamento de experimentos, ramificação do save e eventos aleatórios |
 | 21 | Roadmap | Sequência de entrega |
 | 22 | Validação do clima e do solo | Cenários de referência sem cultura, dados observados, métricas e limites de aceite |
+| 23 | Time de agentes | Quem executa cada passo, com quais arquivos e em que ordem |
 
 ---
 
