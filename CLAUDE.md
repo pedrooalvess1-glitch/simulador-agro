@@ -45,9 +45,10 @@ docs/referencias/ fontes.json (registro de fontes) · FONTES.md (como registrar)
 art/              blender/ (scripts .py) · glb/ · previews/ · fotos/ (local, ignorada)
 engine/           motor genérico (não conhece nenhuma cultura) · native/ núcleo C++ agro_core (detmath, agenda, relógio, ledger, alocação, RNG de eventos, testes, golden/)
 packs/            pacotes de conteúdo agronômico (culturas, solos, clima, pragas, insumos)
-tools/            conferir_fontes.py (+ teste) · checar_links.py (+ teste) · testar_nucleo.sh · medir_erro_detmath.py · ambiente/ (versões fixadas, instaladores, cena de fumaça)
+tools/            conferir_fontes.py (+ teste) · checar_links.py (+ teste) · conferir_agentes.py (+ teste) · testar_nucleo.sh · medir_erro_detmath.py · ambiente/ (versões fixadas, instaladores, cena de fumaça)
 .github/          CI · modelos de issue (bug, conteudo-tecnico, desempenho) e de PR
 .claude/agents/   um arquivo por agente do time (documento 23)
+.claude/commands/ /continuar (orquestrador), /revisar, /registrar-fonte
 ```
 
 ## 5. Comandos
@@ -56,6 +57,8 @@ tools/            conferir_fontes.py (+ teste) · checar_links.py (+ teste) · t
 python3 tools/conferir_fontes.py          # testes do próprio verificador: tools/test_conferir_fontes.py
 # Links internos entre os .md (também no CI)
 python3 tools/checar_links.py             # testes: tools/test_checar_links.py
+# Agentes do time contra o documento 23 (também no CI, no job de links)
+python3 tools/conferir_agentes.py         # testes: tools/test_conferir_agentes.py
 # Núcleo C++ (também no CI, Linux e Windows): testes, hash dos vetores do detmath e erro em ulp (pip install mpmath)
 tools/testar_nucleo.sh                    # --rapido = só g++ -O2; detalhes em engine/native/Makefile
 # Ferramentas na nuvem (versões e somas em tools/ambiente/versoes.env; Godot também no CI)
