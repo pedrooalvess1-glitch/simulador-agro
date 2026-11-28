@@ -411,7 +411,7 @@
       "url": "https://doi.org/10.1590/s0102-0536-2023-e2566",
       "acesso": "2026-11-22",
       "licenca": "acesso aberto (SciELO); licença a conferir",
-      "notas": "PAI 1, 3 e 3 dias, PTPI 37, 37 e 35 dias e PCPI 2-37, 3-37 e 3-35 dias após o transplante para Elisa, Lucy Brown e Solaris, com 5% de perda tolerada; perdas de 48, 40 e 33% na convivência total.",
+      "notas": "PAI 1, 3 e 3 dias, PTPI 37, 37 e 35 dias e PCPI 2-37, 3-37 e 3-35 dias após o transplante para Elisa, Lucy Brown e Solaris, com 5% de perda tolerada; perdas de 48, 40 e 33% na convivência total. Convivência ajustada por exponencial de três parâmetros y = y0 + a·exp(−b·x) e controle por reta; coeficientes não publicados. Maringá, junho e julho de 2016.",
       "culturas": [
         "lettuce"
       ]
@@ -649,7 +649,7 @@
       "url": "https://doi.org/10.1590/0102-7786344064",
       "acesso": "2026-11-22",
       "licenca": "SciELO, CC BY",
-      "notas": "Tabela 2: graus-dia por estádio; Simpson e Grand Rapids com 45 dias e 898 °C·dia, Bruna e Palmas com 52 dias e 1050 °C·dia (Bom Jesus, PI). Usou temperatura-base de 8 °C até o transplante e 10 °C depois.",
+      "notas": "Tabela 2: graus-dia por estádio; Simpson e Grand Rapids com 45 dias e 898 °C·dia, Bruna e Palmas com 52 dias e 1050 °C·dia (Bom Jesus, PI). Usou temperatura-base de 8 °C até o transplante e 10 °C depois. Totais por cultivar na Tabela 3 e no texto. Graus-dia sem temperatura superior; ensaio em março e abril de 2017.",
       "culturas": [
         "lettuce"
       ]
@@ -702,7 +702,7 @@
       "url": "https://doi.org/10.5433/1679-0359.2010v31n4Sup1p1299",
       "acesso": "2026-11-22",
       "licenca": "acesso aberto; licença a conferir",
-      "notas": "Resumo: PTPI de 21 dias após o transplante com 5% de perda tolerada; convivência no ciclo todo reduziu a produtividade em 25%.",
+      "notas": "Resumo: PTPI de 21 dias após o transplante com 5% de perda tolerada; convivência no ciclo todo reduziu a produtividade em 25%. Boltzmann na série de controle com x0 = 17,67 e dx = 2,18 (R² = 0,91); não estima o PAI. Londrina, outono e inverno de 2008.",
       "culturas": [
         "lettuce"
       ]
