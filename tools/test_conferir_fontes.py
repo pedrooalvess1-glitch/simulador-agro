@@ -67,6 +67,10 @@ CASOS = [  # (nome, fontes, arquivos, trechos esperados nos erros[, fila]; vazio
     ("item da fila incompleto", [BOA], {}, ["falta"], [{"id_proposto": "X-1", "referencia": "R"}]),
     ("item da fila não pode ser citado", [BOA], {"docs/a.md": "[FONTE:EMB-FILA-2020-X]"}, ["EMB-FILA-2020-X"], [FILA]),
     ("mesmo ID no registro e na fila", [BOA], {}, ["ao mesmo tempo"], [dict(FILA, id_proposto=BOA["id"])]),
+    ("contagens certas", [BOA], {"docs/s.md": "1 fontes registradas e 1 publicações na fila. 1 registradas, 1 na fila."}, [], [FILA]),
+    ("contagem de fontes errada", [BOA], {"docs/s.md": "O registro tem 59 publicações registradas."}, ["'59 publicações registradas' difere"]),
+    ("contagem da fila errada", [BOA], {"docs/m.md": "| 🔄 1 registradas, 13 na fila |"}, ["'1 registradas, 13 na fila' difere"], [FILA]),
+    ("contagem dentro de bloco de código é ignorada", [BOA], {"docs/c.md": "```\n9 fontes registradas\n```\n"}, []),
 ]
 
 falhas = []

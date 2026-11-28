@@ -16,7 +16,7 @@ O usuário não aprova passo a passo. A um "continue", o agente segue os passos 
 | P3 | Precisa do usuário fisicamente (foto, notebook ligado, aprovação de acesso, login no navegador) | Pede só isso e segue com outro item |
 | P4 | CI vermelho que não conserta em 3 tentativas, ou dado que não bate com a publicação citada | Para o item, explica a causa e passa ao seguinte |
 
-O orquestrador executa cada passo com o time de agentes, pela cadeia do esforço do passo (`23_TIME_DE_AGENTES` §5.2). Fora desses casos o agente decide, registra a decisão de projeto em `DECISOES.md` e segue. Para abrir uma sessão, anexe o repositório, escolha Opus 5.5 com o esforço do próximo passo (`STATUS` §1) e escreva "Claudinho, continue o simulador-agro." ou `/continuar` (`23_TIME_DE_AGENTES` §5.5).
+O orquestrador executa cada passo com o time de agentes, pela cadeia do esforço do passo (`.claude/time/PROTOCOLO.md` §2). Fora desses casos o agente decide, registra a decisão de projeto em `DECISOES.md` e segue. Para abrir uma sessão, anexe o repositório, escolha Opus 5.5 com o esforço do próximo passo (`STATUS` §1) e escreva "Claudinho, continue o simulador-agro." ou `/continuar`.
 
 ### 1.2 Esforço
 
@@ -252,7 +252,15 @@ Passo a passo (Etapa J). Detalhado quando a fase 4 terminar.
 - [ ] **F3.** 👤 U1 responde "parece / não parece".
 - [ ] **F4.** 🤖 `médio` Integrar ao catálogo, dentro do orçamento de polígonos (`00_INDICE` §3.3).
 
-## 10. O que precisa de melhora agora
+## 10. Etapa T. Time de agentes (contínua)
+
+O usuário quer agentes confiáveis e reaproveitáveis em outros projetos. A fonte do kit fica em `kit/time-de-agentes/` e a cópia instalada em `.claude/`.
+- [x] **T1.** 🤖 Kit 1.0.0 com protocolo, onze agentes genéricos, comandos, verificador e instalador. Vínculo do projeto em `.claude/time/PROJETO.md`.
+- [ ] **T2.** 🤖 `alto` Retrospectiva no fim de toda sessão com o auditor-processo. Lição geral muda o kit e sobe a versão.
+- [ ] **T3.** 👤 Decidir se a fonte do kit vai para um repositório próprio (P1).
+- [ ] **T4.** 🤖 `médio` A cada cinco passos, revisar o placar do `LICOES.md` e trocar o modelo ou a cadeia do papel com defeitos escapados.
+
+## 11. O que precisa de melhora agora
 
 | # | Ponto fraco | Por que importa | Onde se resolve |
 |---|---|---|---|

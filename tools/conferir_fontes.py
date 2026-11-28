@@ -15,7 +15,10 @@ O que faz:
   3. Percorre os .json de packs/ e confere cada objeto:
        - com a chave "fonte": o ID existe no registro e "local" não está vazio;
        - no formato de dado agronômico ({"value": número, "unit": ...}): precisa ter "fonte".
-  4. Sai com código 1 e lista os erros, para o CI barrar o PR.
+  4. Confere as contagens do registro escritas nos .md de docs/ ("N fontes registradas",
+     "N publicações na fila", "N registradas, M na fila", "N publicações sem dados mínimos"):
+     cada número precisa ser igual ao do registro.
+  5. Sai com código 1 e lista os erros, para o CI barrar o PR.
 
 Só lê arquivos; não altera nada. Requisito: Python 3.9+ (só biblioteca padrão).
 """
@@ -177,10 +180,37 @@ def conferir_json(ids: set[str], erros: list[str]) -> int:
     return total
 
 
+CONTAGENS = (  # (padrão, grupo -> "fontes" ou "fila")
+    (re.compile(r"\b(\d+) (?:fontes|publicações) registradas"), ("fontes",)),
+    (re.compile(r"\b(\d+) registradas, (\d+) na fila"), ("fontes", "fila")),
+    (re.compile(r"\b(\d+) (?:publicações|itens) na fila"), ("fila",)),
+    (re.compile(r"\b(\d+) na fila de verificação"), ("fila",)),
+    (re.compile(r"\b(\d+) publicações sem dados mínimos"), ("fila",)),
+)
+
+
+def conferir_contagens(n_fontes: int, n_fila: int, erros: list[str]) -> None:
+    """Número do registro escrito à mão nos documentos precisa bater com o registro."""
+    real = {"fontes": n_fontes, "fila": n_fila}
+    for arq in _arquivos("docs", ".md"):
+        texto = re.sub(r"```.*?```", "", arq.read_text(encoding="utf-8"), flags=re.S)
+        for padrao, grupos in CONTAGENS:
+            for m in padrao.finditer(texto):
+                for i, tipo in enumerate(grupos, 1):
+                    if int(m.group(i)) != real[tipo]:
+                        erros.append(f"{arq.relative_to(RAIZ)}: '{m.group(0)}' difere do registro "
+                                     f"({real[tipo]} {'fontes' if tipo == 'fontes' else 'na fila'})")
+
+
 def checar() -> tuple[list[str], int, int]:
     erros: list[str] = []
     ids = conferir_registro(erros)
     citacoes = conferir_md(ids, erros) + conferir_json(ids, erros)
+    try:
+        fila = json.loads((RAIZ / REGISTRO).read_text(encoding="utf-8")).get("fila_de_verificacao", [])
+        conferir_contagens(len(ids), len(fila) if isinstance(fila, list) else 0, erros)
+    except (FileNotFoundError, json.JSONDecodeError):
+        pass
     return erros, len(ids), citacoes
 
 
