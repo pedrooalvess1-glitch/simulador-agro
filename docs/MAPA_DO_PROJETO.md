@@ -16,7 +16,7 @@ O usuário não aprova passo a passo. A um "continue", o agente segue os passos 
 | P3 | Precisa do usuário fisicamente (foto, notebook ligado, aprovação de acesso, login no navegador) | Pede só isso e segue com outro item |
 | P4 | CI vermelho que não conserta em 3 tentativas, ou dado que não bate com a publicação citada | Para o item, explica a causa e passa ao seguinte |
 
-Fora desses casos o agente decide, registra a decisão de projeto em `DECISOES.md` e segue. Para abrir uma sessão, anexe o repositório, escolha Opus 5.5 com o esforço do próximo passo (`STATUS` §1) e escreva "Claudinho, continue o simulador-agro."
+O orquestrador executa cada passo com o time de agentes, pela cadeia do esforço do passo (`23_TIME_DE_AGENTES` §5.2). Fora desses casos o agente decide, registra a decisão de projeto em `DECISOES.md` e segue. Para abrir uma sessão, anexe o repositório, escolha Opus 5.5 com o esforço do próximo passo (`STATUS` §1) e escreva "Claudinho, continue o simulador-agro."
 
 ### 1.2 Esforço
 

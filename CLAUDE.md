@@ -1,6 +1,6 @@
 # CLAUDE.md — regras permanentes do projeto `simulador-agro`
 
-> Lido no início de toda sessão do Claude Code. Todo o projeto é conduzido no Claude Code; não há outro agente.
+> Lido no início de toda sessão do Claude Code. Todo o projeto é conduzido no Claude Code. A sessão principal é o **orquestrador** e chama o time de agentes de `.claude/agents/` (`docs/23_TIME_DE_AGENTES.md`).
 > Estado: `docs/STATUS.md`. Fases, entregáveis, passo a passo, esforço e regra de autonomia: `docs/MAPA_DO_PROJETO.md`. Planejamento: `docs/00_INDICE.md`. Arquitetura de simulação: `docs/ARQUITETURA_SIMULACAO.md`. Decisões: `docs/DECISOES.md`.
 
 ## 1. O projeto em resumo
@@ -16,7 +16,7 @@
 
 ## 2. Quem faz o quê e onde
 - **O usuário faz só quatro coisas:** U1 manda fotos de objetos (ferramenta, implemento, planta, praga) e aprova a prévia do modelo 3D; U2 usa o simulador e conta o que estranhou; U3 concede acesso (notebook ligado com o app Claude Desktop aberto quando avisado; aprova os pedidos de acesso); U4 responde perguntas essenciais e valida o conteúdo técnico.
-- **O agente faz todo o resto**, com permissão total, e pergunta só o essencial (decisão que só o usuário pode tomar, ou irreversível). A um "continue", segue o `MAPA_DO_PROJETO` sem pedir aprovação a cada passo, só nos passos do esforço escolhido para a sessão (Opus 5.5; `médio`, `alto` ou `extra`, `MAPA_DO_PROJETO` §1.2), e para só nos pontos P1–P4 (`MAPA_DO_PROJETO` §1.1).
+- **O orquestrador e o time de agentes fazem todo o resto** (papéis, donos de arquivo e cadeia por esforço no documento 23). Só o orquestrador faz commit, PR e *merge* e fala com o usuário. O agente trabalha com permissão total e pergunta só o essencial (decisão que só o usuário pode tomar, ou irreversível). A um "continue", segue o `MAPA_DO_PROJETO` sem pedir aprovação a cada passo, só nos passos do esforço escolhido para a sessão (Opus 5.5; `médio`, `alto` ou `extra`, `MAPA_DO_PROJETO` §1.2), e para só nos pontos P1–P4 (`MAPA_DO_PROJETO` §1.1).
 
 | Ambiente | Para quê |
 |---|---|
@@ -35,7 +35,7 @@
 7. Rótulos: **`[FONTE:ID]`** (dado de publicação registrada), **[PRÁTICA]** (só cenário, nunca cobrado), **[INFERÊNCIA]** (decisão de projeto), **[MODELO]** (simplificação matemática do simulador sobre um dado de fonte), **[VERIFICAR]** (fato externo a confirmar), **[VERIFICAR NA FONTE]** (número ainda não conferido na publicação), **[PROVISÓRIO]** (parâmetro estrangeiro ou sem calibração brasileira, sempre com fonte e a ser trocado).
 8. Os `.md` descrevem **só o estado atual** e os próximos passos, com o mínimo de texto: cada assunto num só lugar, sem tabela de revisões nem comparação com o passado. O histórico fica no Git.
 9. Limpe *builds* e arquivos temporários; no notebook, apague os executáveis de teste que saírem de uso.
-10. Limites da sessão na nuvem: sem API GraphQL do GitHub, sem mudar configurações do repositório e sem apagar *branches*. PR pela API REST (`gh api repos/pedrooalvess1-glitch/simulador-agro/pulls --input pr.json`); o resto pelo navegador, já logado no GitHub. Os nomes dos *jobs* do CI serão *checks* obrigatórios da regra da `main`: renomear um *job* exige atualizar a regra no mesmo PR.
+10. Limites da sessão na nuvem: sem API GraphQL do GitHub, sem mudar configurações do repositório e sem apagar *branches*. Se a API recusar o *merge*, o PR fica com CI verde e o usuário faz o *merge* pelo navegador. PR pela API REST (`gh api repos/pedrooalvess1-glitch/simulador-agro/pulls --input pr.json`); o resto pelo navegador, já logado no GitHub. Os nomes dos *jobs* do CI serão *checks* obrigatórios da regra da `main`: renomear um *job* exige atualizar a regra no mesmo PR.
 11. **Determinismo:** estado do mundo só no `agro_core`, compilado com `-ffp-contract=off` e sem `-ffast-math`; funções elementares só de `agro::detmath`; estoques conservados só por `Ledger::transfer`; nenhum estado calculado em GDScript nem dependente do tempo do quadro; sorteio só em eventos de jogo (`agro::rng`). Mudou o núcleo, rode `tools/testar_nucleo.sh`; mudou o detmath de propósito, atualize `engine/native/golden/` no mesmo PR e explique por quê.
 
 ## 4. Estrutura
@@ -47,6 +47,7 @@ engine/           motor genérico (não conhece nenhuma cultura) · native/ núc
 packs/            pacotes de conteúdo agronômico (culturas, solos, clima, pragas, insumos)
 tools/            conferir_fontes.py (+ teste) · checar_links.py (+ teste) · testar_nucleo.sh · medir_erro_detmath.py · ambiente/ (versões fixadas, instaladores, cena de fumaça)
 .github/          CI · modelos de issue (bug, conteudo-tecnico, desempenho) e de PR
+.claude/agents/   um arquivo por agente do time (documento 23)
 ```
 
 ## 5. Comandos
@@ -78,7 +79,7 @@ Versões fixadas: **Godot 4.7.2** (`4.7.2.stable.official.ed1daf0bf`), **Blender
 5. Plantas têm um modelo por estádio fenológico (ex.: muda, vegetativo, floração, frutificação, ponto de colheita), trocado pelo motor conforme o estado calculado.
 
 ## 7. Laço de trabalho
-ler `STATUS` e `MAPA_DO_PROJETO` → pegar o próximo passo do esforço da sessão → *branch* → implementar → testar → PR → CI verde → *merge* → atualizar `STATUS`, `MAPA_DO_PROJETO` e `DECISOES` → próximo passo. Cada Release é testada no notebook pelo agente. Ao fim da sessão, avisar o usuário em poucas linhas.
+ler `STATUS` e `MAPA_DO_PROJETO` → pegar o próximo passo do esforço da sessão → *branch* → chamar os agentes pela cadeia do esforço (documento 23 §5.2) → implementar → testar → PR → CI verde → *merge* → atualizar `STATUS`, `MAPA_DO_PROJETO` e `DECISOES` → próximo passo. Cada Release é testada no notebook pelo agente. Ao fim da sessão, avisar o usuário em poucas linhas.
 
 ## 8. Como falar com o usuário
 Português do Brasil; termos técnicos em inglês quando forem do jargão. Respostas numeradas, ponto a ponto, explicando o mecanismo de cada decisão ("use X porque é melhor" não serve). Passos bem separados, sem escrita compacta. Ele conhece LLMs; não explique IA. Ele chama o assistente de "Claudinho".

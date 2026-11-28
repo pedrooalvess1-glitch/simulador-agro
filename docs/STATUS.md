@@ -17,6 +17,7 @@
 | Núcleo C++ (`engine/native/`) | detmath, agenda de eventos, relógio, ledger, alocação por maior resto, RNG de eventos e hash de estado. 15 testes, incluindo 1x = 8x = dormir = pular até o evento = save/load. Hash dos vetores do detmath `41cbfb563eb7b91d` igual em todas as configurações Linux e no Windows (MinGW g++ 14.2.0, job do CI). |
 | Documentos | `00_INDICE`, `MAPA_DO_PROJETO`, `ARQUITETURA_SIMULACAO`, `BASE_MODELOS`, `DECISOES`, `CONVENCOES`, `GLOSSARIO_DO_PROJETO`, `_MODELO_DOCUMENTO`, `13_INTERFACE` (rascunho, com wireframes em `docs/interface/`), `19_INGESTAO_DE_CULTURA` (rascunho), este arquivo. Os demais documentos 01 a 21 ainda não existem. |
 | Registro de fontes | 59 fontes registradas e 24 publicações na fila de verificação (`docs/referencias/fontes.json`). |
+| Time de agentes | Onze agentes em `.claude/agents/`, orquestrados pela sessão principal (`23_TIME_DE_AGENTES`). |
 | Projeto Godot | Ainda não existe. `packs/` e `art/` só têm a estrutura de pastas. |
 | Regra da `main` | *Ruleset* "Proteção da main" ativo. PR, os cinco jobs do CI, histórico linear e só *squash*; sem *push* forçado nem exclusão. *Branch* apagada no *merge*. |
 
