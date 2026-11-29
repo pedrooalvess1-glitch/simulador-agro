@@ -42,7 +42,8 @@ CAMPOS = ("id", "titulo", "autoria", "tipo", "ano", "url", "acesso", "licenca")
 FORMATO_ID = re.compile(r"^[A-Z0-9]+(?:-[A-Z0-9]+)+$")
 CITACAO = re.compile(r"\[FONTE(?::([^\]]*))?\]")
 TEXTOS = ("id", "titulo", "autoria", "tipo", "url", "acesso", "licenca")
-CODIGO = re.compile(r"```.*?```|`[^`\n]*`", re.S)
+CODIGO = re.compile(r"```.*?```|~~~.*?~~~|`[^`\n]*`", re.S)
+ROTULO_ERRADO = re.compile(r"\[(?!(?-i:FONTE)[:\]])(?i:fonte)\b[^\]\n]*\]?|\[FONTE:[^\]\n]*$", re.M)
 
 
 def _ler(arq: Path, erros: list[str]) -> str | None:
@@ -76,6 +77,9 @@ def conferir_registro(erros: list[str]) -> set[str]:
         erros.append(f"{REGISTRO}: JSON inválido ({e})")
         return set()
 
+    if not isinstance(dados, dict):
+        erros.append(f"{REGISTRO}: o registro precisa ser um objeto JSON")
+        return set()
     dominios = dados.get("dominios_permitidos")
     fontes = dados.get("fontes")
     if not isinstance(dominios, list) or not all(isinstance(d, str) and d for d in dominios):
@@ -90,14 +94,23 @@ def conferir_registro(erros: list[str]) -> set[str]:
     if not isinstance(fila, list):
         erros.append(f"{REGISTRO}: 'fila_de_verificacao' precisa ser uma lista")
         fila = []
+    vistos_fila: set[str] = set()
     for i, item in enumerate(fila):
         onde = f"{REGISTRO} fila_de_verificacao[{i}]"
         if not isinstance(item, dict):
             erros.append(f"{onde}: cada item precisa ser um objeto")
             continue
-        faltam = [c for c in ("id_proposto", "referencia", "falta") if item.get(c) in (None, "")]
+        faltam = [c for c in ("id_proposto", "referencia", "falta")
+                  if not isinstance(item.get(c), str) or not item[c].strip()]
         if faltam:
-            erros.append(f"{onde}: campos obrigatórios ausentes: {', '.join(faltam)}")
+            erros.append(f"{onde}: campos obrigatórios ausentes ou fora do formato texto: {', '.join(faltam)}")
+        pid = item.get("id_proposto")
+        if isinstance(pid, str) and pid.strip():
+            if not FORMATO_ID.match(pid):
+                erros.append(f"{onde}: id_proposto '{pid}' fora do formato (maiúsculas, números e hífens)")
+            if pid in vistos_fila:
+                erros.append(f"{onde}: id_proposto '{pid}' repetido na fila")
+            vistos_fila.add(pid)
     for i, f in enumerate(fontes):
         onde = f"{REGISTRO} fontes[{i}]"
         if not isinstance(f, dict):
@@ -138,7 +151,7 @@ def conferir_registro(erros: list[str]) -> set[str]:
                 erros.append(f"{onde}: URL precisa ser https")
             elif not any(host == d or host.endswith("." + d) for d in dominios):
                 erros.append(f"{onde}: domínio '{host}' fora de 'dominios_permitidos'")
-    na_fila = {item.get("id_proposto") for item in fila if isinstance(item, dict)}
+    na_fila = {item.get("id_proposto") for item in fila if isinstance(item, dict) and isinstance(item.get("id_proposto"), str)}
     for fid in sorted(na_fila & ids):
         erros.append(f"{REGISTRO}: '{fid}' está no registro e na fila ao mesmo tempo")
     return ids
@@ -153,6 +166,8 @@ def conferir_md(ids: set[str], erros: list[str]) -> int:
                 continue
             texto = CODIGO.sub("", bruto)
             onde = md.relative_to(RAIZ)
+            for m in ROTULO_ERRADO.finditer(texto):
+                erros.append(f"{onde}: rótulo de fonte malformado '{m.group(0).strip()[:60]}'; use [FONTE:ID] em maiúsculas e com ']'")
             for m in CITACAO.finditer(texto):
                 dentro = m.group(1)
                 if dentro is None:
@@ -204,7 +219,7 @@ def conferir_json(ids: set[str], erros: list[str]) -> int:
     return total
 
 
-MARCADOR = re.compile(r"(\d+)\s*<!--\s*contagem:(fontes|fila)\s*-->")
+MARCADOR = re.compile(r"(\d{1,3}(?:\.\d{3})+|\d+)\s*<!--\s*contagem:(fontes|fila)\s*-->")
 NUMERO = r"(\d{1,3}(?:\.\d{3})+|\d+)"
 SUSPEITAS = (  # contagem escrita sem marcador: vira aviso, não erro
     re.compile(rf"(?<![\d.,]){NUMERO}\**\s+(?:fontes?|publicaç(?:ão|ões))\s+(?:registradas?|no registro)", re.I),
@@ -232,7 +247,7 @@ def conferir_contagens(n_fontes: int, n_fila: int, erros: list[str], avisos: lis
                 erros.append(f"{arq.relative_to(RAIZ)}: marcador de contagem malformado '{m.group(0)}'; "
                              f"use N<!-- contagem:fontes --> ou N<!-- contagem:fila --> com o número colado")
         for m in MARCADOR.finditer(texto):
-            if int(m.group(1)) != real[m.group(2)]:
+            if int(m.group(1).replace(".", "")) != real[m.group(2)]:
                 erros.append(f"{arq.relative_to(RAIZ)}: contagem '{m.group(2)}' = {m.group(1)} difere do registro "
                              f"({real[m.group(2)]})")
         if avisos is None:
@@ -250,7 +265,8 @@ def checar() -> tuple[list[str], int, int, list[str]]:
     ids = conferir_registro(erros)
     citacoes = conferir_md(ids, erros) + conferir_json(ids, erros)
     try:
-        fila = json.loads((RAIZ / REGISTRO).read_text(encoding="utf-8")).get("fila_de_verificacao", [])
+        dados = json.loads((RAIZ / REGISTRO).read_text(encoding="utf-8"))
+        fila = dados.get("fila_de_verificacao", []) if isinstance(dados, dict) else []
         conferir_contagens(len(ids), len(fila) if isinstance(fila, list) else 0, erros, avisos)
     except (FileNotFoundError, json.JSONDecodeError):
         pass

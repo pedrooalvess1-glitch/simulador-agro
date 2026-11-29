@@ -29,6 +29,8 @@
 | G21 | O selo sem a versão da base trava toda correção de uma versão ainda não publicada | Arquiteto, segunda rodada do T1 (N4) | `conferir_time.py selar --base` |
 | G22 | Hash de bytes crus acusa CRLF de um clone no Windows como edição | Arquiteto, segunda rodada do T1 (N3) | Hash com fim de linha normalizado |
 | G23 | O teste do QA também pode estar errado; o autor corrige a asserção, comenta e devolve ao QA | Caso "arquivo novo não rastreado" da segunda rodada do T1 | `PROTOCOLO.md` §5.9 |
+| G24 | O `--antes` vale só na pasta onde o agente trabalhou; cada worktree tem índice próprio | Arquiteto, terceira rodada do T1 (R1), confirmado pelo orquestrador | `PROTOCOLO.md` §4.9 e §7.6; `continuar.md` §2.4 e §2.6; `revisar.md` §7 e §8; teste com `git worktree add --detach` |
+| G25 | Defeito conhecido que não bloqueia precisa de lugar próprio no teste, separado da falha | QA, terceira rodada do T1 | Helper `limite()` nos testes do kit e do `conferir_fontes.py` |
 
 ## 2. Do projeto
 
@@ -44,10 +46,10 @@
 
 | Agente | Chamadas | Aprovado de primeira | Defeitos pegos | Defeitos escapados | Tokens |
 |---|---|---|---|---|---|
-| `orquestrador` | – | 0 de 3 (PR #13, kit T1 rodadas 1 e 2) | – | 67 (5 no PR #13, 35 e 27 no kit T1) | – |
+| `orquestrador` | – | 0 de 4 (PR #13, kit T1 rodadas 1, 2 e 3) | – | 71 (5 no PR #13, 35, 27 e 4 no kit T1) | – |
 | `revisor-dominio` | 1 | – | 11 (PR #13) | 0 | 65 mil |
-| `arquiteto` | 2 | – | 23 (14 e 9 no kit T1) | 0 | 242 mil |
-| `qa` | 2 | – | 40 (22 e 18 no kit T1) | 1 asserção impossível corrigida | 212 mil |
+| `arquiteto` | 3 | – | 27 (14, 9 e 4 no kit T1) | 0 | 366 mil |
+| `qa` | 3 | – | 57 (22, 18 e 17 limites no kit T1) | 1 asserção impossível corrigida | 334 mil |
 | `especialista-dominio` | 0 | – | 0 | 0 | 0 |
 | `curador-fontes` | 0 | – | 0 | 0 | 0 |
 | `dev` | 0 | – | 0 | 0 | 0 |

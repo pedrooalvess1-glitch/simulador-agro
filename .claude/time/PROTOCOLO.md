@@ -61,7 +61,7 @@ fontes:
 4. O pedido ao revisor-dominio leva só `agente`, `passo`, `esforco`, `branch`, `base`, `retrato` e `fontes` (§6).
 
 ## 4. Relatório do agente
-Todo agente termina a resposta com este bloco. O orquestrador grava a resposta inteira num arquivo e confere o bloco com `python3 .claude/time/conferir_time.py relatorio <arquivo> --raiz . --antes <status salvo antes>` antes de usar o conteúdo.
+Todo agente termina a resposta com este bloco. O orquestrador grava a resposta inteira num arquivo e confere o bloco com `python3 .claude/time/conferir_time.py relatorio <arquivo> --raiz <pasta do agente> --antes <status salvo nessa pasta>` antes de usar o conteúdo (item 9).
 
 ```relatorio
 agente: <nome do agente>
@@ -96,7 +96,7 @@ licoes:
 6. `bloqueado` e `precisa_decisao` exigem o motivo em `nao_conferido` ou em `perguntas_p1`.
 7. Quem dá veredito (§1) não usa `nao_se_aplica` quando conclui. Cada evidência dele traz um localizador (URL, `caminho:linha`, página, tabela ou §).
 8. Aprovação do revisor-dominio exige ao menos uma evidência.
-9. Com `--antes`, o verificador compara `git status --porcelain --untracked-files=all` de agora com o salvo antes do agente. Todo arquivo que mudou precisa estar em `alterados`.
+9. Com `--antes`, o verificador compara `git status --porcelain --untracked-files=all` de agora com o salvo antes do agente. Todo arquivo que mudou precisa estar em `alterados`. O `--raiz` e o status salvo são da pasta onde o agente trabalhou. Para o papel só de leitura é o retrato, para o agente isolado é a worktree dele e para os outros é a pasta do projeto. Cada worktree tem índice próprio, e a pasta errada acusa o agente errado. O `--antes` compara só caminhos. Arquivo que já estava mudado antes do agente não é acusado de novo, por isso o orquestrador faz commit antes de chamar agentes (§7.2).
 10. O orquestrador cola os relatórios no corpo do PR e guarda a resposta inteira para a revisão seguinte. O histórico do time fica nos PRs.
 
 ## 5. Regras comuns
@@ -123,7 +123,7 @@ licoes:
 3. Se a sessão recusar a worktree, os agentes que editam rodam um depois do outro na pasta do projeto.
 4. Agente só de leitura revisa um retrato do commit e não a pasta viva. O orquestrador cria o retrato com `git worktree add --detach <pasta> <commit>`, põe a pasta no campo `retrato` do pedido e remove o retrato depois com `git worktree remove`. Assim a revisão não vê trabalho em andamento de outro agente.
 5. Dois agentes nunca editam o mesmo arquivo no mesmo passo.
-6. Papel só de leitura tem Bash para git e testes. O `--antes` do §4.9 denuncia qualquer arquivo que ele mudou. Diferença é defeito e entra no placar.
+6. Papel só de leitura tem Bash para git e testes. O `--antes` do §4.9, rodado com `--raiz` no retrato, denuncia qualquer arquivo que ele mudou. Diferença é defeito e entra no placar.
 
 ## 8. Pontos de parada
 

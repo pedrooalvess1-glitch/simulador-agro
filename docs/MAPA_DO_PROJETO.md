@@ -259,6 +259,7 @@ O usuário quer agentes confiáveis e reaproveitáveis em outros projetos. A fon
 - [ ] **T2.** 🤖 `alto` Retrospectiva no fim de toda sessão com o auditor-processo. Lição geral muda o kit e sobe a versão.
 - [ ] **T3.** 👤 Decidir se a fonte do kit vai para um repositório próprio (P1).
 - [ ] **T4.** 🤖 `médio` A cada cinco passos, revisar o placar do `LICOES.md` e trocar o modelo ou a cadeia do papel com defeitos escapados.
+- [ ] **T5.** 🤖 `médio` Fechar os limites conhecidos que os testes imprimem como `limite:` (hoje um, o `--antes` que compara só caminhos).
 
 ## 11. O que precisa de melhora agora
 

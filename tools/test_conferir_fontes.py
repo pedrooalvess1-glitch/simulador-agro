@@ -39,6 +39,9 @@ def rodar(fontes, arquivos, fila=None):
             if nome.endswith("q.md") and conteudo == "é":
                 p.write_bytes("é".encode("latin-1"))
                 continue
+            if isinstance(conteudo, bytes):
+                p.write_bytes(conteudo)
+                continue
             p.write_text(conteudo if isinstance(conteudo, str) else json.dumps(conteudo), encoding="utf-8")
         cf.RAIZ = raiz
         return cf.checar()[0]
@@ -136,6 +139,41 @@ CASOS.extend([
     ("QA2: contagem de fontes ignora ID repetido", [BOA, BOA], {"docs/q.md": "2<!-- contagem:fontes -->"}, ["ID repetido", "difere"]),
 ])
 
+# Terceira rodada do QA (T1). Casos passam hoje e protegem contra regressão.
+CASOS.extend([
+    ("QA3: id da fonte em lista", [dict(BOA, id=["X-Y"])], {}, ["'id' precisa ser texto"]),
+    ("QA3: json fora de UTF-8 lista o arquivo", [BOA], {"packs/p/x.json": b"\xe9"}, ["UTF-8"]),
+    ("QA3: json com BOM é listado como inválido", [BOA], {"packs/p/x.json": "\ufeff{}"}, ["JSON inválido"]),
+    ("QA3: fonte null no json", [BOA], {"packs/p/x.json": {"a": {"fonte": None, "local": "p. 1"}}}, ["texto"]),
+    ("QA3: ano decimal", [dict(BOA, ano=2020.0)], {}, ["'ano'"]),
+    ("QA3: acesso com dia inexistente", [dict(BOA, acesso="2026-02-30")], {}, ["AAAA-MM-DD"]),
+    ("QA3: URL sem host", [dict(BOA, url="https://")], {}, ["fora de"]),
+    ("QA3: pendência só com espaços", [dict(BOA, pendencias=["  "])], {}, ["'pendencias'"]),
+    ("QA3: item da fila que não é objeto", [BOA], {}, ["objeto"], ["x"]),
+    ("QA3: fonte maiúscula em citação com dois pontos no fim", [BOA], {"docs/q.md": "Veja [FONTE:EMB-TESTE-2020-ALFACE]: p. 3."}, []),
+    ("QA3: citação em bloco de código não fechado é cobrada", [BOA], {"docs/q.md": "```\n[FONTE:EMB-X-2020-Y]\n"}, ["EMB-X-2020-Y"]),
+    ("QA3: marcador dentro de comentário HTML aberto é cobrado", [BOA], {"docs/q.md": "<!-- 7<!-- contagem:fontes -->"}, ["difere"]),
+])
+
+# Limites que não bloqueiam (o QA classificou assim no relatório): o caso descreve o comportamento certo, aparece na
+# saída como "limite" e não muda o código de saída. Cada um falha hoje por um motivo conhecido.
+LIMITES = [  # (nome, registro bruto ou lista de fontes, arquivos, trecho esperado; None = sem exceção e sem erro)
+    ("LIMITE: registro que é lista vira erro listado, não AttributeError", "[]", {}, "fontes.json"),
+    ("LIMITE: registro null vira erro listado, não AttributeError", "null", {}, "fontes.json"),
+    ("LIMITE: id_proposto em lista na fila vira erro listado, não TypeError", {"dominios_permitidos": ["embrapa.br"], "fontes": [BOA],
+     "fila_de_verificacao": [{"id_proposto": ["x"], "referencia": "r", "falta": "f"}]}, {}, "id_proposto"),
+    ("LIMITE: citação sem o colchete final", None, {"docs/q.md": "[FONTE:EMB-X-2020-Y e mais texto"}, "EMB-X-2020-Y"),
+    ("LIMITE: rótulo em minúsculas [fonte:ID]", None, {"docs/q.md": "[fonte:EMB-X-2020-Y]"}, "EMB-X-2020-Y"),
+    ("LIMITE: citação em cerca ~~~ é ignorada como código", None, {"docs/q.md": "~~~\n[FONTE:EMB-X-2020-Y]\n~~~\n"}, "ignorada"),
+    ("LIMITE: campo 'falta' da fila só com espaços", {"dominios_permitidos": ["embrapa.br"], "fontes": [BOA],
+     "fila_de_verificacao": [{"id_proposto": "A-B", "referencia": "r", "falta": "  "}]}, {}, "falta"),
+    ("LIMITE: id_proposto repetido na fila", {"dominios_permitidos": ["embrapa.br"], "fontes": [BOA],
+     "fila_de_verificacao": [{"id_proposto": "A-B", "referencia": "r", "falta": "f"}] * 2}, {}, "repetido"),
+    ("LIMITE: id_proposto fora do formato na fila", {"dominios_permitidos": ["embrapa.br"], "fontes": [BOA],
+     "fila_de_verificacao": [{"id_proposto": "ab", "referencia": "r", "falta": "f"}]}, {}, "formato"),
+    ("LIMITE: contagem com ponto de milhar", None, {"docs/q.md": "1.000<!-- contagem:fontes -->"}, "1.000"),
+]
+
 AVISOS = [  # (nome, arquivos, trecho esperado nos avisos; None = nenhum aviso)
     ("QA - milhar na contagem", {"docs/q.md": "1.200 fontes registradas"}, "'1.200 fontes registradas'"),
     ("QA - singular errado", {"docs/q.md": "99 fonte registrada"}, "sem marcador"),
@@ -179,8 +217,33 @@ for nome, arquivos, trecho in AVISOS:
         if trecho is not None and not any(trecho in a for a in avisos):
             falhas.append(f"{nome}: esperava aviso com {trecho!r}, veio {avisos}")
 
+limites = []
+for nome, reg, arquivos, trecho in LIMITES:
+    with tempfile.TemporaryDirectory() as d:
+        raiz = Path(d)
+        (raiz / "docs/referencias").mkdir(parents=True)
+        if reg is None:
+            reg = {"dominios_permitidos": ["embrapa.br"], "fontes": [BOA]}
+        (raiz / "docs/referencias/fontes.json").write_text(reg if isinstance(reg, str) else json.dumps(reg), encoding="utf-8")
+        for n, c in arquivos.items():
+            (raiz / n).parent.mkdir(parents=True, exist_ok=True)
+            (raiz / n).write_text(c, encoding="utf-8")
+        cf.RAIZ = raiz
+        try:
+            erros = cf.checar()[0]
+        except Exception as e:
+            limites.append(f"{nome}: exceção {type(e).__name__}")
+            continue
+        if trecho == "ignorada":
+            if erros:
+                limites.append(f"{nome}: veio {erros}")
+        elif not any(trecho in e for e in erros):
+            limites.append(f"{nome}: esperava erro com {trecho!r}, veio {erros}")
+
 for f in falhas:
     print("FALHOU:", f)
+for l in limites:
+    print("limite:", l)
 total = len(CASOS) + len(AVISOS)
 print(f"{len(falhas)} falha(s) em {total} casos" if falhas else f"{total}/{total} casos OK")
 sys.exit(1 if falhas else 0)

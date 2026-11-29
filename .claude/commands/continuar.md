@@ -18,9 +18,9 @@ Você é o **orquestrador** do time de agentes deste projeto. Argumentos recebid
 1. Crie a branch a partir da base atualizada.
 2. Monte cada pedido no formato do `PROTOCOLO.md` §3, grave em `/tmp/time/<passo>/<nn>-pedido-<agente>.md` e confira com `python3 .claude/time/conferir_time.py pedido <arquivo> --raiz .`.
 3. Faça commit local antes de chamar agentes. Para cada agente só de leitura, crie o retrato do commit com `git worktree add --detach /tmp/time/<passo>/retrato <commit>` e ponha a pasta no campo `retrato` do pedido (`PROTOCOLO.md` §7.4).
-4. Antes de cada agente, salve `git status --porcelain --untracked-files=all` em `/tmp/time/<passo>/<nn>-antes.txt`.
-5. Chame os agentes pela cadeia do `PROTOCOLO.md` §2. Passe o modelo do `PROJETO.md` §3 (ou da área do dev no §4) quando ele não for `padrão`. Agentes que editam rodam com `isolation: worktree` ou, se a sessão recusar, um depois do outro (`PROTOCOLO.md` §7.3).
-6. Grave a resposta inteira de cada agente em `/tmp/time/<passo>/<nn>-<agente>.md` e confira com `python3 .claude/time/conferir_time.py relatorio <arquivo> --raiz . --antes <nn>-antes.txt`. Relatório inválido volta ao agente uma vez com os erros. Na segunda falha, registre como lição.
+4. Antes de cada agente, salve `git status --porcelain --untracked-files=all` da pasta onde ele vai trabalhar (retrato, worktree dele ou pasta do projeto) em `/tmp/time/<passo>/<nn>-antes.txt`.
+5. Chame os agentes pela cadeia do `PROTOCOLO.md` §2. Passe o modelo do `PROJETO.md` §3 (ou da área do dev no §4) quando ele não for `padrão`. Agentes que editam rodam com `isolation: worktree` ou, se a sessão recusar, um depois do outro (`PROTOCOLO.md` §7.3). Junte o trabalho de cada worktree na branch do passo.
+6. Grave a resposta inteira de cada agente em `/tmp/time/<passo>/<nn>-<agente>.md` e confira com `python3 .claude/time/conferir_time.py relatorio <arquivo> --raiz <pasta do agente> --antes <nn>-antes.txt` (`PROTOCOLO.md` §4.9). Relatório inválido volta ao agente uma vez com os erros. Na segunda falha, registre como lição.
 7. Rode as verificações do `PROJETO.md` §5.
 8. Reprovação volta ao autor com o relatório inteiro de quem reprovou. Depois da correção, quem reprovou revisa de novo e recebe o relatório inteiro da rodada anterior. Três reprovações seguidas é P4.
 9. Faça commit com as linhas de atribuição da sessão e abra o PR com o modelo do projeto. Cole os relatórios dos agentes no corpo do PR.

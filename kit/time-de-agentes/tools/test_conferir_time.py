@@ -481,6 +481,15 @@ def _(kit, proj):
     return ct.checar_instalacao(proj, kit), "declarado como origem projeto, mas veio do kit"
 
 
+@caso("origem projeto com nome de agente do kit e sem linha no manifesto")
+def _(kit, proj):
+    editar(proj / ".claude" / "time" / "PROJETO.md", "| `dev` | kit |", "| `dev` | projeto |")
+    m = proj / ".claude" / "time" / "KIT_MANIFEST"
+    m.write_text("\n".join(l for l in m.read_text(encoding="utf-8").split("\n") if "agents/dev.md" not in l), encoding="utf-8")
+    editar(proj / ".claude" / "agents" / "dev.md", "Você é o **dev**", "Você é o **dev mexido**")
+    return ct.checar_instalacao(proj, kit), "tem origem projeto e o nome de um agente do kit"
+
+
 @caso("agente fora do manifesto e não declarado")
 def _(kit, proj):
     shutil.copyfile(proj / ".claude" / "agents" / "dev.md", proj / ".claude" / "agents" / "dev2.md")
@@ -1249,9 +1258,205 @@ with tempfile.TemporaryDirectory() as d:
     esperar("--antes com mudança não declarada", ct.checar_relatorio(bloco(DEVG), proj, antes), "'docs/b.md' mudou")
     REVG = com(agente="revisor-dominio", commit=head, alterados=["nenhum"], regras=["REVISOR-DOMINIO-1 ok"])
     esperar("--antes acusa mudança de papel só de leitura", ct.checar_relatorio(bloco(REVG), proj, antes), "mudou durante o agente")
+    # retrato do commit (PROTOCOLO.md §4.9 e §7.4): o --antes de quem trabalha no retrato usa a raiz do retrato
+    retrato = Path(d) / "retrato"
+    subprocess.run(g + ["worktree", "add", "-q", "--detach", str(retrato), head], check=True)
+    antes_r = subprocess.run(["git", "-C", str(retrato), "status", "--porcelain", "--untracked-files=all"], capture_output=True, text=True).stdout
+    esperar("--antes no retrato ignora mudança da pasta viva", ct.checar_relatorio(bloco(REVG), retrato, antes_r), None)
+    editar(retrato / ".claude" / "time" / "LICOES.md", "# L", "# L mexido")
+    esperar("--antes no retrato acusa mudança feita no retrato", ct.checar_relatorio(bloco(REVG), retrato, antes_r), "'.claude/time/LICOES.md' mudou")
+
+# ---------------------------------------------------------------- terceira rodada do QA (T1)
+# Casos "BUG:" revelam defeito que bloqueia e falham. Casos "LIMITE:" revelam defeito que não bloqueia: ficam
+# registrados em `limites`, aparecem na saída e não mudam o código de saída (ver o relatório do QA).
+
+limites = []
+
+
+def limite(caso, erros, trecho):
+    antes_f = len(falhas)
+    esperar(caso, erros, trecho)
+    if len(falhas) > antes_f:
+        limites.append(falhas.pop().replace(": esperado", ": LIMITE conhecido, esperado", 1))
+
+
+with tempfile.TemporaryDirectory() as d:
+    repo = Path(d) / "repo"
+    kit_g = copiar_kit_selado(repo / "kit" / "time-de-agentes")
+    g = ["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@t"]
+    subprocess.run(["git", "init", "-q", str(repo)], check=True)
+    instalar_sh(kit_g, repo, *PADRAO)
+    escrever_vinculo(repo, PADRAO)
+    (repo / "docs").mkdir()
+    (repo / "docs" / "ja.md").write_text("v1", encoding="utf-8")
+    (repo / "docs" / "solto.md").write_text("v1", encoding="utf-8")
+    subprocess.run(g + ["add", "-A"], check=True)
+    subprocess.run(g + ["commit", "-q", "-m", "base"], check=True)
+    head = subprocess.run(g + ["rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    ferr = kit_g / "tools" / "conferir_time.py"
+    QAG = com(agente="qa", commit=head, alterados=["nenhum"], regras=["QA-1 ok"])
+    REVG3 = com(agente="revisor-dominio", commit=head, alterados=["nenhum"], regras=["REVISOR-DOMINIO-1 ok"])
+
+    def status():
+        return subprocess.run(g + ["status", "--porcelain", "--untracked-files=all"], capture_output=True, text=True).stdout
+
+    # --antes: arquivo apagado pelo agente
+    antes = status()
+    (repo / "docs" / "ja.md").unlink()
+    esperar("QA3: --antes acusa arquivo rastreado apagado", ct.checar_relatorio(bloco(REVG3), repo, antes), "'docs/ja.md' mudou")
+    subprocess.run(g + ["checkout", "-q", "--", "docs/ja.md"], check=True)
+    # --antes: renomear com git mv mostra o destino
+    subprocess.run(g + ["mv", "docs/ja.md", "docs/novo.md"], check=True)
+    esperar("QA3: --antes acusa destino de git mv", ct.checar_relatorio(bloco(REVG3), repo, antes), "'docs/novo.md' mudou")
+    subprocess.run(g + ["mv", "docs/novo.md", "docs/ja.md"], check=True)
+    # --antes: status salvo com CRLF
+    (repo / "docs" / "b.md").write_text("x", encoding="utf-8")
+    esperar("QA3: --antes com status salvo em CRLF ainda acusa", ct.checar_relatorio(bloco(REVG3), repo, antes.replace("\n", "\r\n")), "'docs/b.md' mudou")
+    (repo / "docs" / "b.md").unlink()
+    # --antes: arquivo já modificado antes e editado de novo pelo agente
+    (repo / "docs" / "solto.md").write_text("v2", encoding="utf-8")
+    antes_sujo = status()
+    (repo / "docs" / "solto.md").write_text("v3 do agente", encoding="utf-8")
+    # BUG: o --antes compara só os caminhos. O agente que edita de novo um arquivo que já estava sujo não aparece.
+    limite("QA3 LIMITE: --antes com arquivo que já estava modificado", ct.checar_relatorio(bloco(REVG3), repo, antes_sujo), "'docs/solto.md' mudou")
+    subprocess.run(g + ["checkout", "-q", "--", "docs/solto.md"], check=True)
+    # --antes: nome com espaço e com acento, declarado como o agente o escreveria
+    (repo / "docs" / "a b.md").write_text("x", encoding="utf-8")
+    limite("QA3 LIMITE: --antes com nome de arquivo com espaço declarado",
+           ct.checar_mudancas({"alterados": ["docs/a b.md"]}, repo, antes), None)
+    (repo / "docs" / "a b.md").unlink()
+    (repo / "docs" / "é.md").write_text("x", encoding="utf-8")
+    limite("QA3 LIMITE: --antes com nome acentuado declarado", ct.checar_mudancas({"alterados": ["docs/é.md"]}, repo, antes), None)
+    (repo / "docs" / "é.md").unlink()
+    # --antes pelo CLI
+    arq = Path(d) / "r.md"
+    arq.write_text(bloco(REVG3), encoding="utf-8")
+    af = Path(d) / "antes.txt"
+    af.write_text(antes, encoding="utf-8")
+    r = subprocess.run([sys.executable, str(ferr), "relatorio", str(arq), "--antes", str(af)], capture_output=True, text=True)
+    esperar("QA3: --antes sem --raiz é erro de uso", [r.stdout + r.stderr] if r.returncode == 2 and "Traceback" not in r.stderr else ["passou"], "--raiz")
+    r = subprocess.run([sys.executable, str(ferr), "relatorio", str(arq), "--raiz", str(repo), "--antes", str(Path(d) / "nada.txt")], capture_output=True, text=True)
+    esperar("QA3: --antes com arquivo inexistente sem traceback", [r.stdout + r.stderr] if r.returncode == 2 and "Traceback" not in r.stderr else ["passou"], "nada.txt")
+    r = subprocess.run([sys.executable, str(ferr), "relatorio", str(arq), "--raiz", str(repo), "--antes", str(af)], capture_output=True, text=True)
+    esperar("QA3: --antes igual ao estado atual passa pelo CLI", [] if r.returncode == 0 else [r.stdout], None)
+    (repo / "docs" / "c.md").write_text("x", encoding="utf-8")
+    r = subprocess.run([sys.executable, str(ferr), "relatorio", str(arq), "--raiz", str(repo), "--antes", str(af)], capture_output=True, text=True)
+    esperar("QA3: --antes com mudança não declarada falha pelo CLI", [r.stdout] if r.returncode == 1 else ["passou"], "'docs/c.md' mudou")
+    (repo / "docs" / "c.md").unlink()
+    fora = Path(d) / "fora"
+    fora.mkdir()
+    esperar("QA3: --antes fora de repositório git", ct.checar_relatorio(bloco(com(REVG3, commit=head)), fora, antes), "repositório git")
+
+    # selar --base
+    def selar_cli(*args):
+        return subprocess.run([sys.executable, str(ferr), "selar", *args], capture_output=True, text=True)
+
+    r = selar_cli("--base")
+    esperar("QA3: selar --base sem valor é erro de uso", [r.stdout + r.stderr] if r.returncode == 2 and "Traceback" not in r.stderr else ["passou"], "base")
+    r = selar_cli("--base", "HEAD")
+    esperar("QA3: selar --base com selo já atualizado", [r.stdout] if r.returncode == 0 else ["falhou " + r.stdout + r.stderr], "já atualizado")
+    # base sem o kit: qualquer versão pode ser selada
+    vazio = subprocess.run(g + ["commit-tree", "-m", "vazio", "4b825dc642cb6eb9a060e54bf8d69288fbee4904"], capture_output=True, text=True).stdout.strip()
+    editar(kit_g / "agents" / "dev.md", "Você é o **dev**", "Você é o **dev v3**")
+    r = selar_cli("--base", vazio)
+    esperar("QA3: selar --base com base sem o kit refaz o selo", [] if r.returncode == 0 else [r.stdout + r.stderr], None)
+    editar(kit_g / "agents" / "dev.md", "**dev v3**", "**dev**")
+    r = selar_cli("--base", vazio)
+    esperar("QA3: selar --base desfaz a edição e volta ao selo", [] if r.returncode == 0 else [r.stdout + r.stderr], None)
+    # versão igual à da base com o selo velho: conteúdo novo sob versão já publicada
+    (kit_g / "VERSION").write_text("1.0.1\n", encoding="utf-8")
+    calado(ct.selar, kit_g)
+    subprocess.run(g + ["add", "-A"], check=True)
+    subprocess.run(g + ["commit", "-q", "-m", "publica 1.0.1"], check=True)
+    editar(kit_g / "agents" / "dev.md", "Você é o **dev**", "Você é o **dev clandestino**")
+    (kit_g / "CONTEUDO").write_text("1.0.0 " + "0" * 64 + "\n", encoding="utf-8")
+    r = selar_cli("--base", "HEAD")
+    # LIMITE: o selo compara a versão da base, não o selo da base. Com o selo local velho, aceita conteúdo novo sob 1.0.1 já publicada.
+    # O CI pega no comparar-base (mesma VERSION com fonte mudada), então não bloqueia.
+    limite("QA3 LIMITE: selar --base recusa conteúdo novo sob versão já publicada com selo local velho",
+           [r.stdout] if r.returncode == 2 else ["selou"], "suba a versão")
+    r = subprocess.run([sys.executable, str(ferr), "comparar-base", "HEAD"], capture_output=True, text=True)
+    esperar("QA3: comparar-base pega o que o selar --base deixou passar", [r.stdout] if r.returncode == 1 else ["passou"], "VERSION continua")
+    subprocess.run(g + ["checkout", "-q", "--", "."], check=False)
+
+# ---- retrato no pedido
+
+PEDR = {"agente": "revisor-dominio", "passo": "B5", "esforco": "alto", "branch": "feat/b5", "base": "main",
+        "retrato": "/tmp/retratos/b5"}
+PEDA = {"agente": "arquiteto", "passo": "B5", "esforco": "alto", "branch": "feat/b5", "base": "main", "retrato": "/tmp/retratos/b5",
+        "entradas": ["x"], "entregar": ["y"], "criterio_de_pronto": ["z"]}
+PEDD = {"agente": "dev", "passo": "B5", "esforco": "alto", "area": "nucleo", "branch": "feat/b5", "base": "main",
+        "entradas": ["x"], "entregar": ["y"], "criterio_de_pronto": ["z"]}
+for nome, texto, trecho, rotulo in [
+    ("revisor com retrato", bloco(PEDR, tipo="pedido"), None, esperar),
+    ("revisor com retrato vazio", bloco(com(PEDR, retrato=""), tipo="pedido"), "retrato", esperar),
+    ("revisor com retrato como lista", bloco(com(PEDR, retrato=["/tmp/x"]), tipo="pedido"), "retrato", esperar),
+    ("revisor com o texto do modelo no retrato", bloco(com(PEDR, retrato="<pasta do retrato do commit; só para quem só lê>"), tipo="pedido"), "texto do modelo", esperar),
+    ("revisor com retrato repetido", bloco(PEDR, "retrato: /tmp/outro", tipo="pedido"), "repetido", esperar),
+    ("arquiteto com retrato", bloco(PEDA, tipo="pedido"), None, esperar),
+    ("revisor sem retrato (obrigatoriedade do §3.3 depende de contexto)", bloco(com(PEDR, retrato=None), tipo="pedido"), None, esperar),
+    ("dev com retrato (PROTOCOLO §3: só para quem só lê)", bloco(com(PEDD, retrato="/tmp/x"), tipo="pedido"), "retrato", limite),
+    ("qa com retrato (PROTOCOLO §3: só para quem só lê)", bloco(com(PEDA, agente="qa"), tipo="pedido"), "retrato", limite),
+]:
+    rotulo(f"QA3 {'LIMITE: ' if rotulo is limite else ''}pedido: {nome}", ct.checar_pedido(texto), trecho)
+with tempfile.TemporaryDirectory() as d:
+    kit3, proj3 = montar(Path(d))
+    limite("QA3 LIMITE: pedido com --raiz e retrato que não existe", ct.checar_pedido(bloco(PEDR, tipo="pedido"), proj3), "retrato")
+
+# ---- comparação das cópias com a fonte (hash regravado no manifesto)
+
+
+def regravar(proj, rel):
+    m = proj / ".claude" / "time" / "KIT_MANIFEST"
+    arq = proj / rel
+    linhas = [f"{ct.sha256(arq)}  {rel}" if l.endswith(" " + rel) else l for l in m.read_text(encoding="utf-8").split("\n")]
+    m.write_text("\n".join(linhas), encoding="utf-8")
+
+
+for rel, antigo in [(".claude/commands/revisar.md", "Revise"), (".claude/time/conferir_time.py", "import"),
+                    (".claude/agents/arquiteto.md", "arquiteto"), (".claude/agents/dev.md", "dev")]:
+    with tempfile.TemporaryDirectory() as d:
+        kit3, proj3 = montar(Path(d))
+        arq = proj3 / rel
+        arq.write_text(arq.read_text(encoding="utf-8") + "\nlinha clandestina\n", encoding="utf-8")
+        regravar(proj3, rel)
+        esperar(f"QA3: {rel} editado com hash regravado", ct.checar_instalacao(proj3, kit3), "difere da fonte do kit")
+        # sem a fonte, só o manifesto: o hash regravado engana, e isso é o limite documentado do PROTOCOLO §10.6
+        esperar(f"QA3: {rel} editado com hash regravado e sem a fonte (limite do desenho)", ct.checar_instalacao(proj3, None), None)
+
+with tempfile.TemporaryDirectory() as d:
+    kit3, proj3 = montar(Path(d))
+    (proj3 / ".claude" / "commands" / "revisar.md").unlink()
+    esperar("QA3: comando instalado apagado", ct.checar_instalacao(proj3, kit3), "revisar.md: ausente")
+with tempfile.TemporaryDirectory() as d:
+    kit3, proj3 = montar(Path(d))
+    arq = proj3 / ".claude" / "time" / "conferir_time.py"
+    arq.write_bytes(arq.read_bytes().replace(b"\n", b"\r\n"))
+    esperar("QA3: ferramenta instalada com CRLF não é edição", ct.checar_instalacao(proj3, kit3), None)
+with tempfile.TemporaryDirectory() as d:
+    kit3, proj3 = montar(Path(d))
+    m = proj3 / ".claude" / "time" / "KIT_MANIFEST"
+    m.write_text(m.read_text(encoding="utf-8") + "0" * 64 + "  ../fora.md\n", encoding="utf-8")
+    esperar("QA3: linha do manifesto fora do projeto não gera traceback", ct.checar_instalacao(proj3, kit3), "fora.md")
+with tempfile.TemporaryDirectory() as d:
+    kit3, proj3 = montar(Path(d))
+    arq = proj3 / ".claude" / "agents" / "dev.md"
+    texto = arq.read_text(encoding="utf-8")
+    arq.write_text(texto.replace("## Limites", "## Limites\n0. nota clandestina", 1), encoding="utf-8")
+    esperar("QA3: agente do kit editado e manifesto intacto", ct.checar_instalacao(proj3, kit3), "difere do manifesto")
+with tempfile.TemporaryDirectory() as d:
+    kit3, proj3 = montar(Path(d))
+    editar(kit3 / "agents" / "dev.md", "Você é o **dev**", "Você é o **dev novo**")
+    subir_versao(kit3)
+    calado(ct.selar, kit3)
+    esperar("QA3: fonte nova selada e cópia velha acusa desatualizada", ct.checar_instalacao(proj3, kit3), "desatualizada")
+    calado(ct.instalar, proj3, [], kit3)
+    esperar("QA3: depois de reinstalar tudo confere", ct.checar_instalacao(proj3, kit3), None)
 
 for f in falhas:
     print(f)
+for lim in limites:
+    print("limite:", lim)
 if falhas:
     print(f"{len(falhas)} de {total} caso(s) falharam.")
     sys.exit(1)

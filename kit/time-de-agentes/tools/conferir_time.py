@@ -88,13 +88,21 @@ def git(pasta, *args):
         return None
 
 
+def caminho_git(texto):
+    """Desfaz as aspas e os escapes em octal que o git põe em nome com espaço ou acento."""
+    texto = texto.strip()
+    if len(texto) >= 2 and texto[0] == texto[-1] == '"':
+        import codecs
+        texto = codecs.escape_decode(texto[1:-1].encode("ascii", "backslashreplace"))[0].decode("utf-8", "replace")
+    return texto
+
+
 def caminhos_status(texto):
     """Caminhos da saída de `git status --porcelain --untracked-files=all`."""
     saida = set()
     for linha in normalizar(texto).split("\n"):
         if len(linha) > 3:
-            caminho = linha[3:].split(" -> ")[-1].strip().strip('"')
-            saida.add(caminho)
+            saida.add(caminho_git(linha[3:].split(" -> ")[-1]))
     return saida
 
 
@@ -545,6 +553,9 @@ def checar_instalacao(raiz, kit=None):
                          f"fonte {ler_versao(kit)} (reinstale o kit)")
         elif instalado:
             erros += checar_copias_contra_fonte(raiz, kit, tabela)
+        for nome, p in sorted(tabela.items()):
+            if p["origem"] == "projeto" and (kit / "agents" / f"{nome}.md").is_file():
+                erros.append(f".claude/time/PROJETO.md §3: '{nome}' tem origem projeto e o nome de um agente do kit")
     return erros
 
 
@@ -713,8 +724,11 @@ def checar_mudancas(campos, raiz, antes):
     if agora is None or agora.returncode != 0:
         return ["--antes precisa de um repositório git"]
     novos = caminhos_status(agora.stdout) - caminhos_status(antes)
-    declarados = {normalizar_caminho(i.split()[0]) for i in real(campos["alterados"])}
-    return [f"'{c}' mudou durante o agente e não está em alterados" for c in sorted(novos - declarados)]
+    itens = [i.strip() for i in real(campos["alterados"])]
+
+    def declarado(c):
+        return any(normalizar_caminho(i) == c or (i.startswith(c + " ") or i.startswith("./" + c + " ")) for i in itens)
+    return [f"'{c}' mudou durante o agente e não está em alterados" for c in sorted(novos) if not declarado(c)]
 
 
 def checar_relatorio_no_projeto(campos, agente, regras, raiz):
@@ -767,6 +781,13 @@ def checar_pedido(texto, raiz=None):
         erros.append("pedido ao dev precisa do campo 'area'")
     if agente not in ("dev", "revisor-dominio") and "area" in campos:
         erros.append("campo 'area' só existe no pedido ao dev")
+    so_leitura = agente in SO_LEITURA_KIT
+    if raiz is not None and ler_projeto(raiz) is not None:
+        so_leitura = so_leitura or papeis(ler_projeto(raiz)).get(agente, {}).get("dono") == SO_LEITURA_DONO
+    if "retrato" in campos and not so_leitura:
+        erros.append("campo 'retrato' só existe no pedido a papel só de leitura (PROTOCOLO.md §3.3)")
+    if "retrato" in campos and raiz is not None and not Path(campos["retrato"]).is_dir():
+        erros.append(f"retrato '{campos['retrato']}' não existe")
     if raiz is not None:
         projeto = ler_projeto(raiz)
         if projeto is None:
@@ -855,6 +876,12 @@ def versao_tupla(v):
     return tuple(int(x) for x in v.split(".")) if SEMVER.match(v or "") else None
 
 
+def selo_na_base(raiz, rel, ref):
+    r = git(raiz, "show", f"{ref}:{rel}/CONTEUDO")
+    partes = r.stdout.split() if r is not None and r.returncode == 0 else []
+    return partes[1] if len(partes) == 2 else None
+
+
 def versao_na_base(kit, ref):
     """Devolve (raiz do repositório, caminho do kit no repositório, VERSION em ref ou None)."""
     kit = validar_kit(kit)
@@ -899,11 +926,14 @@ def selar(kit, base=None):
     if not SEMVER.match(versao):
         raise ErroUso(f"{kit.name}/VERSION fora do formato N.N.N")
     publicada = True
-    if base is not None:
-        _, _, v_base = versao_na_base(kit, base)
-        publicada = v_base == versao
-    v_selo, h_selo = ler_selo(kit)
     novo = conteudo_do_kit(kit)
+    if base is not None:
+        raiz_git, rel, v_base = versao_na_base(kit, base)
+        publicada = v_base == versao
+        h_base = selo_na_base(raiz_git, rel, base) if publicada else None
+        if publicada and h_base is not None and h_base != novo:
+            raise ErroUso(f"a versão {versao} já está publicada em {base} com outro conteúdo; suba a versão (PROTOCOLO.md §10)")
+    v_selo, h_selo = ler_selo(kit)
     if h_selo == novo and v_selo == versao:
         print(f"Selo já atualizado: {versao}.")
         return 0
