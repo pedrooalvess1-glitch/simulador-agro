@@ -55,7 +55,9 @@ def _ler(arq: Path, erros: list[str]) -> str | None:
     try:
         return arq.read_text(encoding="utf-8")
     except UnicodeDecodeError:
-        erros.append(f"{arq.relative_to(RAIZ)}: arquivo fora de UTF-8")
+        msg = f"{arq.relative_to(RAIZ)}: arquivo fora de UTF-8"
+        if msg not in erros:
+            erros.append(msg)
         return None
 
 
@@ -71,8 +73,8 @@ def _arquivos(pasta: str, sufixo: str) -> list[Path]:
 
 MAPA = Path("docs/MAPA_DO_PROJETO.md")
 DECISOES = Path("docs/DECISOES.md")
-PASSO_NEGRITO = re.compile(r"\*\*([A-Z]\d+[a-z]?(?:\.\d+)?)\.\*\*")
-LINHA_DECISAO = re.compile(r"^\|\s*(\d+)\s*\|", re.M)
+PASSO_NEGRITO = re.compile(r"^[ \t]*-[ \t]+(?:\[[ xX]\][ \t]+)?\*\*([A-Z]\d+[a-z]?(?:\.\d+)?)\.\*\*", re.M)
+LINHA_DECISAO = re.compile(r"^ {0,3}\|[ \t]*(\d+)[ \t]*\|", re.M)
 
 
 def _passos_do_mapa(erros: list[str]) -> set[str] | None:
@@ -81,7 +83,7 @@ def _passos_do_mapa(erros: list[str]) -> set[str] | None:
     if not arq.is_file():
         return None
     texto = _ler(arq, erros)
-    return None if texto is None else set(PASSO_NEGRITO.findall(texto))
+    return None if texto is None else set(PASSO_NEGRITO.findall(CODIGO.sub("", texto.lstrip("\ufeff"))))
 
 
 def conferir_decisoes(erros: list[str]) -> None:
@@ -92,8 +94,8 @@ def conferir_decisoes(erros: list[str]) -> None:
     texto = _ler(arq, erros)
     if texto is None:
         return
-    numeros = [int(n) for n in LINHA_DECISAO.findall(texto)]
-    for n in sorted({n for n in numeros if numeros.count(n) > 1}):
+    numeros = [n.lstrip("0") or "0" for n in LINHA_DECISAO.findall(CODIGO.sub("", texto.lstrip("\ufeff")))]
+    for n in sorted({n for n in numeros if numeros.count(n) > 1}, key=lambda n: (len(n), n)):
         erros.append(f"{DECISOES}: decisão {n} repetida")
 
 
@@ -178,7 +180,7 @@ def conferir_registro(erros: list[str]) -> set[str]:
             except ValueError:
                 erros.append(f"{onde}: 'acesso' precisa estar no formato AAAA-MM-DD")
         lic = f.get("licenca")
-        if isinstance(lic, str) and "a conferir" in lic.lower():
+        if isinstance(lic, str) and "a conferir" in re.sub(r"\s+", " ", lic.lower()):
             erros.append(f"{onde}: 'licenca' ainda 'a conferir' (FONTES.md §4)")
         pend = f.get("pendencias")
         if pend is not None and (not isinstance(pend, list) or not all(isinstance(x, str) and x.strip() for x in pend)):
