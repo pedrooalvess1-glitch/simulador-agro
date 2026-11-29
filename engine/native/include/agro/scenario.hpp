@@ -2,32 +2,63 @@
 // weather series, run by the core models and written as a daily CSV (MAPA_DO_PROJETO, step V2).
 //
 // This file only wires existing models; it adds no model and no agronomic number:
-//   - ea from the daily mean relative humidity, FAO-56 Eq. 19 (fao56::ea_from_rh_mean).
+//   - ea from the daily mean relative humidity, FAO-56 Eq. 19 (fao56::ea_from_rh_mean). Which
+//     daily mean the grid's RH is (FAO-56 defines RHmean as (RHmax + RHmin)/2) is
+//     [VERIFICAR NA FONTE] in IJOC-2022-XAVIER.
 //   - ET0 by FAO Penman-Monteith with the daily chain fao56::et0_day and G = 0 (FAO-56 Eq. 42).
-//   - Potential soil evaporation = kc_max * ET0. This is FAO-56 Eqs. 71 to 73 with Kcb = 0 and
-//     few = 1 (bare soil, whole surface exposed and wetted); Kc max comes from the scenario.
+//   - Potential soil evaporation E_pot = Ke * ET0 with Ke = Kr * Kc max (FAO-56 Eqs. 71 and 77
+//     with Kcb = 0 and few = 1, bare soil wholly exposed and wetted). Kc max is Eq. 72 and comes
+//     from the scenario; on bare soil Eq. 72 gives Kc max = 1.20 (FAO-56 ch. 7, Examples 31 and 35).
 //   - Kr through the evaporation sink of water::SingleLayer with p = REW / TEW and
-//     TEW = (theta_fc - theta_dry) * depth_m * 1000 mm: the whole layer plays the role of the
-//     evaporable layer [MODELO] (DECISOES 73; BASE_MODELOS §10, row 21).
+//     TEW = (theta_fc - theta_dry) * depth_m * 1000 mm. This is the form of the TEW of FAO-56
+//     Eq. 73 with theta_dry in place of 0.5 theta_wp and the whole layer in place of Ze: the whole
+//     layer plays the role of the evaporable layer [MODELO] (DECISOES 73; BASE_MODELOS §10, row 21).
+//   - Kr comes from the water at the START of the day, before the day's rain. This is the
+//     "rain late in the day" option of the notes of FAO-56 Example 35 [MODELO]; the water module
+//     is not changed here.
 //   - Rain = the grid's pr, split by the NRCS curve number of the core (NEH-630 ch. 10).
 // Every value of the scenario (site, soil, CN, Kc max, REW) and of the weather series comes
 // from the input files, which carry their own sources.
 //
-// Scenario file: UTF-8 text, one "key = value" per line, '#' starts a comment (whole line or
-// after the value), blank lines ignored, optional UTF-8 BOM, LF or CRLF. Every key of
+// Scenario file, format 1: UTF-8 text, one "key = value" per line, '#' starts a comment (whole
+// line or after the value), blank lines ignored, optional UTF-8 BOM, LF or CRLF. Every key of
 // kScenarioKeys is required exactly once; an unknown, repeated or missing key is an error.
-// weather is a path relative to the folder of the scenario file.
+//   format          integer, must be 1 (kFormat)
+//   name            [a-z0-9][a-z0-9.-]*, at most 64 characters
+//   latitude_deg    degrees in [-90, 90], south negative
+//   altitude_m      m
+//   area_m2         m2, > 0
+//   depth_m         m, > 0
+//   theta_fc, theta_wp, theta_dry   m3/m3, 0 <= dry <= wp < fc <= 1
+//   theta_initial   m3/m3 in [theta_dry, theta_fc], at the start of start_date
+//   curve_number    NRCS CN in (0, 100]
+//   kc_max          >= 0, Kc max of FAO-56 Eq. 72
+//   rew_mm          mm, 0 <= rew_mm < TEW
+//   weather         path of the series, relative to the folder of the scenario file
+//   weather_sha256  64 lowercase hex digits: SHA-256 of the series after removing a UTF-8 BOM
+//                   and turning CRLF into LF. A different series is an input error.
+//   start_date, end_date   YYYY-MM-DD, both present in the series, end_date >= start_date.
+//                   Only this interval is run.
 //
-// Weather series: CSV with a header and the BR-DWGD variable names (IJOC-2022-XAVIER) date
-// (YYYY-MM-DD), pr, Tmax, Tmin, Rs, RH, u2 and the optional ETo, in any order. Lines starting
-// with '#' and blank lines are skipped; fields are trimmed of spaces and tabs. An unknown or
-// repeated column is an error. Dates are consecutive without gaps. An empty or non-numeric
-// value is an error.
+// Weather series: CSV with a header and the BR-DWGD variable names (IJOC-2022-XAVIER), in any
+// order. Lines starting with '#' and blank lines are skipped; fields are trimmed of spaces and
+// tabs. An unknown or repeated column is an error. Dates are consecutive without gaps. An empty
+// or non-numeric value is an error.
+//   column  unit                 range
+//   date    YYYY-MM-DD           consecutive days
+//   pr      mm/day               >= 0
+//   Tmax    degC                 finite, >= Tmin
+//   Tmin    degC                 finite
+//   Rs      MJ m-2 day-1         >= 0
+//   RH      %, daily mean        [0, 100]  (which mean: [VERIFICAR NA FONTE])
+//   u2      m/s at 2 m           >= 0
+//   ETo     mm/day (optional)    finite; only copied to eto_grade_mm for comparison
 //
 // Numbers are read with std::from_chars and written with std::to_chars in fixed notation with
 // kDecimals decimals, so the CSV does not depend on the locale or on the C library.
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <stdexcept>
 #include <string>
@@ -39,13 +70,20 @@
 
 namespace agro::scenario {
 
+// Version of the scenario file and of the output CSV.
+inline constexpr int kFormat = 1;
+
 // Decimals of every floating-point column of the output CSV.
 inline constexpr int kDecimals = 6;
 
-// Keys of the scenario file, in the order of the Scenario fields.
+// Longest accepted scenario name.
+inline constexpr std::size_t kMaxNameLength = 64;
+
+// Keys of the scenario file, in the order a generator writes them.
 inline constexpr const char* kScenarioKeys[] = {
-    "name",     "latitude_deg", "altitude_m",    "area_m2",      "depth_m", "theta_fc", "theta_wp",
-    "theta_dry", "theta_initial", "curve_number", "kc_max",       "rew_mm",  "weather"};
+    "format",       "name",    "latitude_deg", "altitude_m", "area_m2",        "depth_m",
+    "theta_fc",     "theta_wp", "theta_dry",   "theta_initial", "curve_number", "kc_max",
+    "rew_mm",       "weather", "weather_sha256", "start_date", "end_date"};
 inline constexpr int kScenarioKeyCount = sizeof(kScenarioKeys) / sizeof(kScenarioKeys[0]);
 
 // Columns of the output CSV, in order. Units are in the names: mm per day or mm of storage,
@@ -58,9 +96,16 @@ inline constexpr const char* kCsvColumns[] = {
     "drainage_ml", "storage_ml"};
 inline constexpr int kCsvColumnCount = sizeof(kCsvColumns) / sizeof(kCsvColumns[0]);
 
+// Footer of the output CSV, one "# key = value" line each, in this order; the last line is the
+// ledger hash.
+inline constexpr const char* kCsvFooter[] = {"format", "scenario", "scenario_sha256", "weather_sha256",
+                                             "ledger_fnv1a64"};
+inline constexpr int kCsvFooterCount = sizeof(kCsvFooter) / sizeof(kCsvFooter[0]);
+
 // ------------------------------------------------------------------------------- errors
 // Invalid input: file that cannot be read, syntax, unknown/repeated/missing key or column,
-// value out of its definition range. line is 1-based; 0 means the whole file.
+// value out of its definition range, wrong format, series that does not match weather_sha256.
+// line is 1-based; 0 means the whole file.
 class InputError : public std::runtime_error {
  public:
   InputError(std::string source, int line, std::string reason);
@@ -94,13 +139,23 @@ struct Date {
   int year = 0, month = 0, day = 0;
 };
 bool operator==(const Date& a, const Date& b);
-bool parse_date(std::string_view text, Date& out);  // strict YYYY-MM-DD, proleptic Gregorian
+bool operator<(const Date& a, const Date& b);
+bool is_valid_date(const Date& d);                  // proleptic Gregorian, years 1 to 9999
+bool parse_date(std::string_view text, Date& out);  // strict YYYY-MM-DD
 int day_of_year(const Date& d);                     // 1 to 366
 Date next_day(const Date& d);
 std::string format_date(const Date& d);
 
+// ---------------------------------------------------------------------------- provenance
+// Text as hashed for weather_sha256 and scenario_sha256: a leading UTF-8 BOM removed and every
+// CRLF turned into LF (a lone CR stays).
+std::string normalized_text(std::string_view text);
+// SHA-256 of normalized_text(text), 64 lowercase hex digits.
+std::string text_sha256(std::string_view text);
+
 // ------------------------------------------------------------------------------ scenario
 struct Scenario {
+  int format = 0;
   std::string name;
   double latitude_deg = 0.0;   // degrees, south negative
   double altitude_m = 0.0;     // m above sea level
@@ -109,12 +164,15 @@ struct Scenario {
   double theta_fc = 0.0;       // m3/m3 at field capacity
   double theta_wp = 0.0;       // m3/m3 at the wilting point
   double theta_dry = 0.0;      // m3/m3 air-dry, floor of evaporation
-  double theta_initial = 0.0;  // m3/m3 at the start of the first day
+  double theta_initial = 0.0;  // m3/m3 at the start of start_date
   double curve_number = 0.0;   // NRCS CN of bare soil
   double kc_max = 0.0;         // Kc max of FAO-56 Eq. 72, from the scenario
   double rew_mm = 0.0;         // readily evaporable water, mm
   std::string weather;         // path relative to the scenario folder
+  std::string weather_sha256;  // expected text_sha256 of the series
+  Date start_date, end_date;   // interval run, both inclusive
   std::string source;          // name of the scenario file, for messages
+  std::string sha256;          // text_sha256 of the scenario file (empty when built in code)
   int lines[kScenarioKeyCount] = {};  // line of each key in the file (0 when built in code)
 };
 
@@ -135,6 +193,7 @@ struct WeatherDay {
 };
 struct Weather {
   std::string source;
+  std::string sha256;  // text_sha256 of the parsed text
   bool has_eto = false;
   std::vector<WeatherDay> days;
 };
@@ -159,12 +218,13 @@ struct Result {
   std::uint64_t ledger_hash = 0;  // FNV-1a of the water ledger after the last day
 };
 
-// Runs the scenario day by day. Throws InputError for scenario values the water balance
-// refuses and BalanceError when a day fails.
+// Runs the days from start_date to end_date. Throws InputError when the series does not match
+// weather_sha256, when the interval is not in the series or for scenario values the water
+// balance refuses, and BalanceError when a day fails.
 Result run(const Scenario& s, const Weather& w);
 
-// Writes the CSV: header, one row per day, then "# scenario = <name>" and, as the last line,
-// "# ledger_fnv1a64 = <16 hex digits>". Lines end with LF.
+// Writes the CSV: header, one row per day, then the kCsvFooter lines "# key = value". Lines end
+// with LF.
 std::string to_csv(const Scenario& s, const Weather& w, const Result& r);
 
 // ------------------------------------------------------------------------------- files

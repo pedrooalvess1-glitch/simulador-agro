@@ -8,6 +8,7 @@
 #include <system_error>
 
 #include "agro/hash.hpp"
+#include "agro/sha256.hpp"
 
 namespace agro::scenario {
 
@@ -108,12 +109,35 @@ int days_in_month(int y, int m) {
 // ------------------------------------------------------------------- scenario checking
 // Range checks are the definition ranges the core models require (water.hpp, fao56.hpp),
 // repeated here so that the message points to the line of the key.
+// Indices into kScenarioKeys.
+enum Key { kFormatKey, kName, kLat, kAlt, kArea, kDepth, kFc, kWp, kDry, kInit, kCn, kKc, kRew, kWeather,
+           kWeatherSha, kStart, kEnd };
+static_assert(kEnd + 1 == kScenarioKeyCount, "Key follows kScenarioKeys");
+
+bool is_name_char(char c, bool first) {
+  const bool alnum = (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9');
+  return first ? alnum : alnum || c == '.' || c == '-';
+}
+bool is_sha256_hex(std::string_view h) {
+  if (h.size() != 64) return false;
+  for (char c : h)
+    if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'))) return false;
+  return true;
+}
+
 void check_scenario(const Scenario& s) {
   auto fail = [&](int key, const std::string& reason) { throw InputError(s.source, s.lines[key], reason); };
-  enum { kName, kLat, kAlt, kArea, kDepth, kFc, kWp, kDry, kInit, kCn, kKc, kRew, kWeather };
+  if (s.format != kFormat) fail(kFormatKey, "format " + std::to_string(s.format) + " is not supported (this build reads format " + std::to_string(kFormat) + ")");
   if (s.name.empty()) fail(kName, "name is empty");
+  if (s.name.size() > kMaxNameLength) fail(kName, "name longer than " + std::to_string(kMaxNameLength) + " characters");
+  for (std::size_t i = 0; i < s.name.size(); ++i)
+    if (!is_name_char(s.name[i], i == 0)) fail(kName, "name must match [a-z0-9][a-z0-9.-]*");
   if (s.weather.empty()) fail(kWeather, "weather is empty");
   if (is_absolute_path(s.weather)) fail(kWeather, "weather must be a path relative to the scenario folder");
+  if (!is_sha256_hex(s.weather_sha256)) fail(kWeatherSha, "weather_sha256 must be 64 lowercase hex digits");
+  if (!is_valid_date(s.start_date)) fail(kStart, "start_date is not a valid date");
+  if (!is_valid_date(s.end_date)) fail(kEnd, "end_date is not a valid date");
+  if (s.end_date < s.start_date) fail(kEnd, "end_date " + format_date(s.end_date) + " is before start_date " + format_date(s.start_date));
   if (!(s.latitude_deg >= -90.0 && s.latitude_deg <= 90.0)) fail(kLat, "latitude_deg outside [-90, 90]");
   if (!(s.area_m2 > 0.0)) fail(kArea, "area_m2 must be positive");
   if (!(s.depth_m > 0.0)) fail(kDepth, "depth_m must be positive");
@@ -143,6 +167,15 @@ BalanceError::BalanceError(std::string source, int line, std::string reason)
 
 // --------------------------------------------------------------------------------- dates
 bool operator==(const Date& a, const Date& b) { return a.year == b.year && a.month == b.month && a.day == b.day; }
+bool operator<(const Date& a, const Date& b) {
+  if (a.year != b.year) return a.year < b.year;
+  if (a.month != b.month) return a.month < b.month;
+  return a.day < b.day;
+}
+bool is_valid_date(const Date& d) {
+  return d.year >= 1 && d.year <= 9999 && d.month >= 1 && d.month <= 12 && d.day >= 1 &&
+         d.day <= days_in_month(d.year, d.month);
+}
 
 bool parse_date(std::string_view t, Date& out) {
   if (t.size() != 10 || t[4] != '-' || t[7] != '-') return false;
@@ -154,7 +187,7 @@ bool parse_date(std::string_view t, Date& out) {
     return v;
   };
   Date d{num(0, 4), num(5, 2), num(8, 2)};
-  if (d.year < 1 || d.month < 1 || d.month > 12 || d.day < 1 || d.day > days_in_month(d.year, d.month)) return false;
+  if (!is_valid_date(d)) return false;
   out = d;
   return true;
 }
@@ -188,6 +221,21 @@ std::string format_date(const Date& d) {
   return s;
 }
 
+// ---------------------------------------------------------------------------- provenance
+std::string normalized_text(std::string_view text) {
+  if (text.size() >= 3 && static_cast<unsigned char>(text[0]) == 0xEF &&
+      static_cast<unsigned char>(text[1]) == 0xBB && static_cast<unsigned char>(text[2]) == 0xBF)
+    text.remove_prefix(3);
+  std::string out;
+  out.reserve(text.size());
+  for (std::size_t i = 0; i < text.size(); ++i) {
+    if (text[i] == '\r' && i + 1 < text.size() && text[i + 1] == '\n') continue;  // CRLF -> LF
+    out += text[i];
+  }
+  return out;
+}
+std::string text_sha256(std::string_view text) { return sha256_hex(normalized_text(text)); }
+
 // ------------------------------------------------------------------------------ scenario
 double total_evaporable_water_mm(const Scenario& s) { return (s.theta_fc - s.theta_dry) * s.depth_m * 1000.0; }
 double evaporation_p(const Scenario& s) { return s.rew_mm / total_evaporable_water_mm(s); }
@@ -195,9 +243,27 @@ double evaporation_p(const Scenario& s) { return s.rew_mm / total_evaporable_wat
 Scenario parse_scenario(std::string_view text, const std::string& source) {
   Scenario s;
   s.source = source;
-  double* numbers[kScenarioKeyCount] = {nullptr,       &s.latitude_deg,  &s.altitude_m,   &s.area_m2, &s.depth_m,
-                                        &s.theta_fc,   &s.theta_wp,      &s.theta_dry,    &s.theta_initial,
-                                        &s.curve_number, &s.kc_max,      &s.rew_mm,       nullptr};
+  s.sha256 = text_sha256(text);
+  double* numbers[kScenarioKeyCount] = {};
+  numbers[kLat] = &s.latitude_deg;
+  numbers[kAlt] = &s.altitude_m;
+  numbers[kArea] = &s.area_m2;
+  numbers[kDepth] = &s.depth_m;
+  numbers[kFc] = &s.theta_fc;
+  numbers[kWp] = &s.theta_wp;
+  numbers[kDry] = &s.theta_dry;
+  numbers[kInit] = &s.theta_initial;
+  numbers[kCn] = &s.curve_number;
+  numbers[kKc] = &s.kc_max;
+  numbers[kRew] = &s.rew_mm;
+
+  // Syntax first, so that every later message can point to a key.
+  struct Entry {
+    int line;
+    std::string key;
+    std::string_view value;
+  };
+  std::vector<Entry> entries;
   const std::vector<std::string_view> lines = split_lines(text);
   for (std::size_t i = 0; i < lines.size(); ++i) {
     const int ln = static_cast<int>(i) + 1;
@@ -208,24 +274,49 @@ Scenario parse_scenario(std::string_view text, const std::string& source) {
     if (line.empty()) continue;
     const std::size_t eq = line.find('=');
     if (eq == std::string_view::npos) throw InputError(source, ln, "expected 'key = value'");
-    const std::string key(trim(line.substr(0, eq)));
-    const std::string_view value = trim(line.substr(eq + 1));
-    if (key.empty()) throw InputError(source, ln, "expected 'key = value'");
+    Entry e{ln, std::string(trim(line.substr(0, eq))), trim(line.substr(eq + 1))};
+    if (e.key.empty()) throw InputError(source, ln, "expected 'key = value'");
+    entries.push_back(e);
+  }
+  // The format is checked before the keys, so a file of another format is reported as such and
+  // not by its first key this build does not know.
+  for (const Entry& e : entries) {
+    if (e.key != kScenarioKeys[kFormatKey]) continue;
+    int f = 0;
+    const auto r = std::from_chars(e.value.data(), e.value.data() + e.value.size(), f);
+    if (e.value.empty() || r.ec != std::errc() || r.ptr != e.value.data() + e.value.size())
+      throw InputError(source, e.line, "format must be the integer " + std::to_string(kFormat) + ": '" + std::string(e.value) + "'");
+    if (f != kFormat)
+      throw InputError(source, e.line, "format " + std::string(e.value) + " is not supported (this build reads format " +
+                                           std::to_string(kFormat) + ")");
+    break;
+  }
+  for (const Entry& e : entries) {
+    const int ln = e.line;
+    const std::string_view value = e.value;
     int k = -1;
     for (int j = 0; j < kScenarioKeyCount; ++j)
-      if (key == kScenarioKeys[j]) k = j;
-    if (k < 0) throw InputError(source, ln, "unknown key '" + key + "'");
+      if (e.key == kScenarioKeys[j]) k = j;
+    if (k < 0) throw InputError(source, ln, "unknown key '" + e.key + "'");
     if (s.lines[k] != 0)
-      throw InputError(source, ln, "key '" + key + "' repeated (first at line " + std::to_string(s.lines[k]) + ")");
+      throw InputError(source, ln, "key '" + e.key + "' repeated (first at line " + std::to_string(s.lines[k]) + ")");
     s.lines[k] = ln;
-    if (value.empty()) throw InputError(source, ln, "empty value for '" + key + "'");
+    if (value.empty()) throw InputError(source, ln, "empty value for '" + e.key + "'");
     if (numbers[k] != nullptr) {
       if (!parse_number(value, *numbers[k]))
-        throw InputError(source, ln, "value of '" + key + "' is not a finite number: '" + std::string(value) + "'");
-    } else if (key == "name") {
+        throw InputError(source, ln, "value of '" + e.key + "' is not a finite number: '" + std::string(value) + "'");
+    } else if (k == kFormatKey) {
+      s.format = kFormat;  // value checked above
+    } else if (k == kName) {
       s.name = std::string(value);
-    } else {
+    } else if (k == kWeather) {
       s.weather = std::string(value);
+    } else if (k == kWeatherSha) {
+      s.weather_sha256 = std::string(value);
+    } else {
+      Date& d = k == kStart ? s.start_date : s.end_date;
+      if (!parse_date(value, d))
+        throw InputError(source, ln, "value of '" + e.key + "' is not a valid YYYY-MM-DD: '" + std::string(value) + "'");
     }
   }
   std::string missing;
@@ -242,6 +333,7 @@ Weather parse_weather(std::string_view text, const std::string& source) {
   static const char* const names[kColCount] = {"date", "pr", "Tmax", "Tmin", "Rs", "RH", "u2", "ETo"};
   Weather w;
   w.source = source;
+  w.sha256 = text_sha256(text);
   const std::vector<std::string_view> lines = split_lines(text);
   std::vector<int> column_of;  // header position -> Col
   int header_line = 0;
@@ -309,6 +401,19 @@ Weather parse_weather(std::string_view text, const std::string& source) {
 Result run(const Scenario& s, const Weather& w) {
   check_scenario(s);
   if (w.days.empty()) throw InputError(w.source, 0, "no daily rows");
+  if (w.sha256 != s.weather_sha256)
+    throw InputError(s.source, s.lines[kWeatherSha], "weather_sha256 does not match the series " + w.source +
+                                                         " (its sha256 is " + w.sha256 + ")");
+  // Interval to run. The series has consecutive dates, so both ends are searched once.
+  std::size_t first = w.days.size(), last = w.days.size();
+  for (std::size_t i = 0; i < w.days.size(); ++i) {
+    if (w.days[i].date == s.start_date) first = i;
+    if (w.days[i].date == s.end_date) last = i;
+  }
+  const std::string span = " is not in the series " + w.source + " (" + format_date(w.days.front().date) + " to " +
+                           format_date(w.days.back().date) + ")";
+  if (first == w.days.size()) throw InputError(s.source, s.lines[kStart], "start_date " + format_date(s.start_date) + span);
+  if (last == w.days.size()) throw InputError(s.source, s.lines[kEnd], "end_date " + format_date(s.end_date) + span);
   const double p = evaporation_p(s);
   const water::CellSoil soil{s.area_m2, s.depth_m, s.theta_fc, s.theta_wp, s.theta_dry, s.curve_number};
   std::optional<water::SingleLayer> holder;  // constructed in a try block, used outside it
@@ -324,15 +429,16 @@ Result run(const Scenario& s, const Weather& w) {
 
   Result r;
   r.initial_storage_ml = layer.storage(0);
-  r.days.reserve(w.days.size());
-  for (const WeatherDay& d : w.days) {
+  r.days.reserve(last - first + 1);
+  for (std::size_t i = first; i <= last; ++i) {
+    const WeatherDay& d = w.days[i];
     const std::string when = format_date(d.date) + ": ";
     DayRow row;
     row.weather = d;
     row.doy = day_of_year(d.date);
     row.ea_kpa = fao56::ea_from_rh_mean(d.tmax_c, d.tmin_c, d.rh_pct);                       // Eq. 19
     row.et0 = fao56::et0_day(site, fao56::DailyWeather{row.doy, d.tmax_c, d.tmin_c, row.ea_kpa, d.u2_ms, d.rs_mj, 0.0});
-    row.e_pot_mm = s.kc_max * row.et0.et0;                                                     // Eqs. 71-73
+    row.e_pot_mm = s.kc_max * row.et0.et0;  // Ke = Kr Kc max applied by the sink (Eqs. 71, 72, 77)
     if (!(row.e_pot_mm >= 0.0))
       throw BalanceError(w.source, d.line, when + "potential evaporation " + fixed_text(row.e_pot_mm) +
                                                " mm is negative or undefined; the one-layer balance has no condensation");
@@ -396,8 +502,10 @@ std::string to_csv(const Scenario& s, const Weather& w, const Result& r) {
     }
     out += '\n';
   }
-  out += "# scenario = " + s.name + "\n";
-  out += "# ledger_fnv1a64 = " + hex64(r.ledger_hash) + "\n";
+  const std::string values[] = {std::to_string(kFormat), s.name, s.sha256, w.sha256, hex64(r.ledger_hash)};
+  static_assert(sizeof values / sizeof values[0] == kCsvFooterCount, "one value per footer key");
+  for (int i = 0; i < kCsvFooterCount; ++i)
+    out += std::string("# ") + kCsvFooter[i] + " = " + values[i] + "\n";
   return out;
 }
 

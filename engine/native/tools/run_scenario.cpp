@@ -9,6 +9,7 @@
 //   1  wrong usage, or the output cannot be written
 //   2  invalid input (file, line and reason on standard error)
 //   3  the water balance failed on a day (file, line of the day and reason)
+//   4  internal error (a defect of the program, not of the input)
 #include <cstdio>
 #include <exception>
 #include <string>
@@ -64,8 +65,11 @@ int main(int argc, char** argv) {
     std::fprintf(stderr, "run_scenario: water balance failed: %s\n", e.what());
     return 3;
   } catch (const std::exception& e) {
-    std::fprintf(stderr, "run_scenario: run failed: %s\n", e.what());
-    return 3;
+    std::fprintf(stderr, "run_scenario: internal error: %s\n", e.what());
+    return 4;
+  } catch (...) {
+    std::fprintf(stderr, "run_scenario: internal error\n");
+    return 4;
   }
 
   if (have_output) {
