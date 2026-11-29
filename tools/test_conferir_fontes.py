@@ -323,6 +323,95 @@ CASOS.extend([
 ])
 
 
+# V1: o verificador passa a cobrir tools/validacao/ (catálogo dos cenários de referência). Cada regra tem o caso
+# negativo que falha sem ela (G29) e as entradas hostis do QA-4 que valem para esses arquivos.
+CAT = "tools/validacao/cenarios.json"
+def obj(**kw):
+    """Objeto de catálogo válido (fonte, local, valor) com campos trocados ou removidos (valor None remove a chave)."""
+    base = {"fonte": ID_B, "local": "p. 3", "valor": 5, "unidade": "mm"}
+    base.update(kw)
+    return {k: v for k, v in base.items() if v is not None}
+def cat(*objetos):
+    return {"cenarios": [{"id": "x", "dado": o} for o in objetos]}
+DERIV = dict(derivado=True, metodo="conversão UTM para WGS-84", rotulo="[INFERÊNCIA]")
+CASOS.extend([
+    ("V1: catálogo válido (fonte, local, valor e derivado completos)", [BOA], {CAT: cat(obj(), obj(**DERIV), obj(valor=None, lacuna="x"))}, []),
+    ("V1: catálogo com derivado [MODELO]", [BOA], {CAT: cat(obj(**dict(DERIV, rotulo="[MODELO]")))}, []),
+    ("V1: derivado falso não exige método nem rótulo", [BOA], {CAT: cat(obj(derivado=False))}, []),
+    # fonte e local
+    ("V1: catálogo com fonte inexistente", [BOA], {CAT: cat(obj(fonte="EMB-X-2020-Y"))}, ["cenarios.json /cenarios/0/dado", "'EMB-X-2020-Y' não existe"]),
+    ("V1: catálogo com fonte em outra caixa", [BOA], {CAT: cat(obj(fonte=ID_B.lower()))}, ["não existe"]),
+    ("V1: catálogo com fonte da fila", [BOA], {CAT: cat(obj(fonte=FILA["id_proposto"]))}, ["não existe no registro"], [FILA]),
+    ("V1: catálogo com fonte vazia", [BOA], {CAT: cat(obj(fonte=""))}, ["não existe"]),
+    ("V1: catálogo com fonte em lista", [BOA], {CAT: cat(obj(fonte=[ID_B]))}, ["'fonte' precisa ser um ID em texto"]),
+    ("V1: catálogo com fonte numérica", [BOA], {CAT: cat(obj(fonte=7))}, ["'fonte' precisa ser um ID em texto"]),
+    ("V1: catálogo sem local", [BOA], {CAT: cat(obj(local=None))}, ["'local'"]),
+    ("V1: catálogo com local vazio", [BOA], {CAT: cat(obj(local=""))}, ["'local'"]),
+    ("V1: catálogo com local só espaço", [BOA], {CAT: cat(obj(local="  \t"))}, ["'local'"]),
+    ("V1: catálogo com local que não é texto", [BOA], {CAT: cat(obj(local=3))}, ["'local'"]),
+    ("V1: fonte e local conferidos em objeto aninhado em lista", [BOA], {CAT: {"a": [[{"b": obj(fonte="EMB-X-2020-Y")}]]}}, ["/a/0/0/b", "não existe"]),
+    # valor numérico exige fonte
+    ("V1: valor inteiro sem fonte", [BOA], {CAT: cat(obj(fonte=None, local=None))}, ["'valor' numérico sem 'fonte'"]),
+    ("V1: valor decimal sem fonte", [BOA], {CAT: cat({"valor": 0.1})}, ["'valor' numérico sem 'fonte'"]),
+    ("V1: valor zero sem fonte", [BOA], {CAT: cat({"valor": 0})}, ["'valor' numérico sem 'fonte'"]),
+    ("V1: valor negativo sem fonte", [BOA], {CAT: cat({"valor": -8.4})}, ["'valor' numérico sem 'fonte'"]),
+    ("V1: valor em lista de números sem fonte", [BOA], {CAT: cat({"valor": [5, 10]})}, ["'valor' numérico sem 'fonte'"]),
+    ("V1: valor em lista de listas sem fonte", [BOA], {CAT: cat({"valor": [[0, 15], [15, 30]]})}, ["'valor' numérico sem 'fonte'"]),
+    ("V1: valor em lista mista sem fonte", [BOA], {CAT: cat({"valor": ["a", 3]})}, ["'valor' numérico sem 'fonte'"]),
+    ("V1: valor em lista de números com fonte", [BOA], {CAT: cat(obj(valor=[5, 10]))}, []),
+    ("V1: valor booleano sem fonte não conta", [BOA], {CAT: cat({"valor": True})}, []),
+    ("V1: valor texto sem fonte não conta", [BOA], {CAT: cat({"valor": "2001-11-15 a 2002-02-23"})}, []),
+    ("V1: valor texto parecido com número não conta", [BOA], {CAT: cat({"valor": "1.5"})}, []),
+    ("V1: valor nulo, lista vazia e lista de textos não contam", [BOA], {CAT: cat({"valor": None}, {"valor": []}, {"valor": ["a"]}, {"valor": [True]})}, []),
+    ("V1: número fora de 'valor' não é conferido", [BOA], {CAT: cat({"dia_do_ano_inicio": 192})}, []),
+    ("V1: a regra do 'valor' é só do catálogo (packs/ não a aplica)", [BOA], {"packs/p/x.json": {"valor": 5}}, []),
+    ("V1: a regra do 'valor' vale em subpasta do catálogo", [BOA], {"tools/validacao/sub/c.json": {"valor": 5}}, ["sub/c.json", "'valor' numérico"]),
+    ("V1: json fora de tools/validacao não é conferido", [BOA], {"tools/outra/x.json": {"valor": 5}}, []),
+    # derivado exige método e rótulo
+    ("V1: derivado sem método", [BOA], {CAT: cat(obj(derivado=True, rotulo="[MODELO]"))}, ["sem 'metodo'"]),
+    ("V1: derivado com método vazio", [BOA], {CAT: cat(obj(**dict(DERIV, metodo="")))}, ["sem 'metodo'"]),
+    ("V1: derivado com método só espaço", [BOA], {CAT: cat(obj(**dict(DERIV, metodo=" \n ")))}, ["sem 'metodo'"]),
+    ("V1: derivado com método que não é texto", [BOA], {CAT: cat(obj(**dict(DERIV, metodo=["x"])))}, ["sem 'metodo'"]),
+    ("V1: derivado sem rótulo", [BOA], {CAT: cat(obj(derivado=True, metodo="m"))}, ["'rotulo'"]),
+    ("V1: derivado com rótulo em minúsculas", [BOA], {CAT: cat(obj(**dict(DERIV, rotulo="[modelo]")))}, ["'rotulo'"]),
+    ("V1: derivado com rótulo sem colchetes", [BOA], {CAT: cat(obj(**dict(DERIV, rotulo="MODELO")))}, ["'rotulo'"]),
+    ("V1: derivado com rótulo [INFERENCIA] sem acento", [BOA], {CAT: cat(obj(**dict(DERIV, rotulo="[INFERENCIA]")))}, ["'rotulo'"]),
+    ("V1: derivado com rótulo de outro tipo", [BOA], {CAT: cat(obj(**dict(DERIV, rotulo="[PROVISÓRIO]")))}, ["'rotulo'"]),
+    ("V1: derivado sem método e sem rótulo dá os dois erros", [BOA], {CAT: cat(obj(derivado=True))}, ["sem 'metodo'", "'rotulo'"]),
+    ("V1: derivado como texto é erro", [BOA], {CAT: cat(obj(derivado="true", **{"metodo": "m", "rotulo": "[MODELO]"}))}, ["'derivado' precisa ser verdadeiro ou falso"]),
+    ("V1: derivado numérico é erro", [BOA], {CAT: cat(obj(derivado=1, metodo="m", rotulo="[MODELO]"))}, ["'derivado' precisa ser verdadeiro ou falso"]),
+    ("V1: derivado nulo é erro", [BOA], {CAT: cat(obj(derivado=None, metodo="m", rotulo="[MODELO]") | {"derivado": None})}, ["'derivado' precisa ser verdadeiro ou falso"]),
+    ("V1: derivado sem valor também exige método e rótulo", [BOA], {CAT: cat({"derivado": True})}, ["sem 'metodo'", "'rotulo'"]),
+    # entradas hostis do arquivo (QA-4)
+    ("V1: catálogo vazio é JSON inválido", [BOA], {CAT: ""}, ["JSON inválido"]),
+    ("V1: catálogo só com espaço é JSON inválido", [BOA], {CAT: " \n\t "}, ["JSON inválido"]),
+    ("V1: catálogo com JSON inválido", [BOA], {CAT: "{nao json"}, ["cenarios.json: JSON inválido"]),
+    ("V1: catálogo com BOM é listado como inválido", [BOA], {CAT: "\ufeff{}"}, ["JSON inválido"]),
+    ("V1: catálogo fora de UTF-8", [BOA], {CAT: b'{"a": "\xe9"}'}, ["cenarios.json: arquivo fora de UTF-8"]),
+    ("V1: catálogo com CRLF e dado válido", [BOA], {CAT: json.dumps(cat(obj()), indent=1).replace("\n", "\r\n")}, []),
+    ("V1: catálogo com CRLF e dado sem fonte", [BOA], {CAT: json.dumps(cat({"valor": 3}), indent=1).replace("\n", "\r\n")}, ["'valor' numérico"]),
+    ("V1: catálogo com raiz lista, nula ou número", [BOA], {CAT: "[]", "tools/validacao/b.json": "null", "tools/validacao/c.json": "7"}, []),
+    ("V1: catálogo com nome com espaço e acento", [BOA], {"tools/validacao/cenário um.json": cat({"valor": 3})}, ["cenário um.json", "'valor' numérico"]),
+    ("V1: catálogo com chaves em outra caixa não são as chaves do contrato", [BOA], {CAT: cat({"Valor": 3, "Fonte": "X"})}, []),
+    # .md de tools/validacao: as citações valem como nos docs/
+    ("V1: README do catálogo com citação válida", [BOA], {"tools/validacao/README.md": "Dado [FONTE:" + ID_B + "].\n"}, []),
+    ("V1: README do catálogo com citação a ID inexistente", [BOA], {"tools/validacao/README.md": "Dado [FONTE:EMB-X-2020-Y].\n"}, ["tools/validacao/README.md", "EMB-X-2020-Y"]),
+    ("V1: README do catálogo com citação de item da fila", [BOA], {"tools/validacao/README.md": "[FONTE:" + FILA["id_proposto"] + "]\n"}, ["EMB-FILA-2020-X"], [FILA]),
+    ("V1: README do catálogo com [FONTE] sem ID", [BOA], {"tools/validacao/README.md": "isto [FONTE] solto\n"}, ["sem ID"]),
+    ("V1: README do catálogo com rótulo em minúsculas", [BOA], {"tools/validacao/README.md": "[fonte:" + ID_B + "]\n"}, ["malformado"]),
+    ("V1: README do catálogo com citação sem o colchete final", [BOA], {"tools/validacao/README.md": "[FONTE:" + ID_B + " e mais\n"}, ["malformado"]),
+    ("V1: README do catálogo vazio", [BOA], {"tools/validacao/README.md": ""}, []),
+    ("V1: README do catálogo com BOM e CRLF", [BOA], {"tools/validacao/README.md": ("\ufeffDado [FONTE:" + ID_B + "].\r\n").encode("utf-8")}, []),
+    ("V1: README do catálogo com CRLF e ID inexistente", [BOA], {"tools/validacao/README.md": "a\r\nDado [FONTE:EMB-X-2020-Y].\r\n"}, ["EMB-X-2020-Y"]),
+    ("V1: README do catálogo fora de UTF-8", [BOA], {"tools/validacao/README.md": b"\xe9"}, ["tools/validacao/README.md: arquivo fora de UTF-8"]),
+    ("V1: citação em bloco de código do README é ignorada", [BOA], {"tools/validacao/README.md": "```\n[FONTE:EMB-X-2020-Y]\n```\n"}, []),
+    ("V1: .md em subpasta e com nome com espaço e acento é conferido", [BOA], {"tools/validacao/sub/nota técnica.md": "[FONTE:EMB-X-2020-Y]\n"}, ["nota técnica.md", "EMB-X-2020-Y"]),
+    ("V1: .md fora de tools/validacao não é conferido", [BOA], {"tools/outra/README.md": "[FONTE:EMB-X-2020-Y]\n"}, []),
+    ("V1: fonte pendente citada no README do catálogo sem rótulo", [BOA], {"docs/BASE_MODELOS.md": SEC10, "tools/validacao/README.md": "Kc [FONTE:" + ID_B + "].\n"}, ["tools/validacao/README.md:1", "pendente na BASE_MODELOS §10"]),
+    ("V1: fonte pendente citada no README do catálogo com rótulo", [BOA], {"docs/BASE_MODELOS.md": SEC10, "tools/validacao/README.md": "Kc [FONTE:" + ID_B + "] [VERIFICAR NA FONTE].\n"}, []),
+])
+
+
 # Limites que não bloqueiam (o QA classificou assim no relatório): o caso descreve o comportamento certo, aparece na
 # saída como "limite" e não muda o código de saída. Cada um falha hoje por um motivo conhecido.
 LIMITES = [  # (nome, registro bruto ou lista de fontes, arquivos, trecho esperado; None = sem exceção e sem erro)
@@ -359,6 +448,20 @@ LIMITES = [  # (nome, registro bruto ou lista de fontes, arquivos, trecho espera
     # Lição REV18: BASE_MODELOS.md:188 citava "o capítulo IntechOpen" sem [FONTE:ID] e escapou da varredura.
     ("LIMITE: fonte pendente citada só pelo nome do autor ou da editora, sem [FONTE:ID]", None,
      {"docs/BASE_MODELOS.md": SEC10, "docs/a.md": "Segundo o capítulo IntechOpen, o Kc é 0,85.\n"}, "pendente"),
+    # V1: o catálogo cita fontes só nos .json; a pendência da §10 não chega lá (mesmo limite dos .json de packs/).
+    ("LIMITE: dado do catálogo com fonte pendente na §10 não exige o rótulo", None,
+     {"docs/BASE_MODELOS.md": SEC10, "tools/validacao/c.json": json.dumps({"a": {"valor": 1, "fonte": ID_B, "local": "p. 1"}})}, "pendente"),
+    # V1: json.loads guarda a última chave repetida; a primeira, que pode ser a inválida, escapa.
+    ("LIMITE: chave repetida no catálogo esconde o valor sem fonte", None,
+     {"tools/validacao/c.json": '{"a": {"valor": 1, "valor": "x"}}'}, "'valor' numérico"),
+    ("LIMITE: chave 'derivado' repetida no catálogo esconde o valor verdadeiro", None,
+     {"tools/validacao/c.json": '{"a": {"derivado": true, "derivado": false}}'}, "sem 'metodo'"),
+    # V1: cenarios.json:193 cita [FONTE:FAO-1998-FAO56] dentro de um texto; só o .md tem a citação conferida.
+    ("LIMITE: [FONTE:ID] inexistente dentro de texto do catálogo não é conferido", None,
+     {"tools/validacao/c.json": json.dumps({"a": {"lacuna": "x", "onde_procurar": "ver [FONTE:EMB-X-2020-Y]"}})}, "EMB-X-2020-Y"),
+    # V1: README do catálogo diz que nenhum número entra sem objeto de fonte; o verificador só confere o 'valor'.
+    ("LIMITE: número fora de 'valor' em objeto sem fonte nem ancestral com fonte não é conferido", None,
+     {"tools/validacao/c.json": json.dumps({"a": {"inicio_dia": 319}})}, "sem 'fonte'"),
 ]
 
 AVISOS = [  # (nome, arquivos, trecho esperado nos avisos; None = nenhum aviso)

@@ -19,6 +19,13 @@ O que faz:
   3. Percorre os .json de packs/ e confere cada objeto:
        - com a chave "fonte": o ID existe no registro e "local" não está vazio;
        - no formato de dado agronômico ({"value": número, "unit": ...}): precisa ter "fonte".
+  3b. Percorre também tools/validacao/ (catálogo dos cenários de referência da Etapa V). Os .md valem como no item 2
+     e entram na conferência do item 5. Nos .json, além do item 3:
+       - todo objeto com "fonte" tem ID do registro (um item da fila não vale) e "local" não vazio;
+       - todo objeto cujo "valor" é número, ou lista com número, tem "fonte". "valor" booleano ou texto não conta;
+       - objeto com "derivado" verdadeiro tem "metodo" não vazio e "rotulo" exatamente [MODELO] ou [INFERÊNCIA];
+         "derivado" que não é verdadeiro nem falso é erro.
+     Número solto fora de "valor" (por exemplo dia do ano em "janelas") não é conferido.
   4. Confere as contagens do registro marcadas nos .md de docs/ com N<!-- contagem:fontes --> ou
      N<!-- contagem:fila -->: cada número precisa ser igual ao do registro. Contagem que parece do
      registro e não tem marcador sai como aviso, sem barrar o PR.
@@ -47,8 +54,10 @@ from urllib.parse import urlparse
 
 RAIZ = Path(__file__).resolve().parent.parent
 REGISTRO = Path("docs/referencias/fontes.json")
-PASTAS_MD = ("docs", "packs")
+PASTAS_MD = ("docs", "packs", "tools/validacao")
 PASTA_JSON = "packs"
+PASTA_CATALOGO = "tools/validacao"
+ROTULOS_DERIVADO = ("[MODELO]", "[INFERÊNCIA]")
 IGNORAR = {".git", "node_modules", ".godot", "__pycache__", "pdf"}
 
 CAMPOS = ("id", "titulo", "autoria", "tipo", "ano", "url", "acesso", "licenca")
@@ -331,7 +340,14 @@ def conferir_md(ids: set[str], erros: list[str]) -> int:
     return total
 
 
-def _percorrer(no, caminho: str, arquivo: Path, ids: set[str], erros: list[str]) -> int:
+def _tem_numero(v) -> bool:
+    """True para número (não booleano) ou lista, em qualquer nível, que contém número."""
+    if isinstance(v, list):
+        return any(_tem_numero(x) for x in v)
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+def _percorrer(no, caminho: str, arquivo: Path, ids: set[str], erros: list[str], catalogo: bool = False) -> int:
     total = 0
     if isinstance(no, dict):
         onde = f"{arquivo.relative_to(RAIZ)} {caminho or '/'}"
@@ -346,17 +362,29 @@ def _percorrer(no, caminho: str, arquivo: Path, ids: set[str], erros: list[str])
                 erros.append(f"{onde}: 'local' (página, tabela ou seção) ausente")
         elif "value" in no and "unit" in no and isinstance(no["value"], (int, float)) and not isinstance(no["value"], bool):
             erros.append(f"{onde}: dado agronômico sem 'fonte' (CONVENCOES §4)")
+        if catalogo:
+            if "valor" in no and _tem_numero(no["valor"]) and "fonte" not in no:
+                erros.append(f"{onde}: 'valor' numérico sem 'fonte' (catálogo de validação)")
+            if "derivado" in no:
+                if not isinstance(no["derivado"], bool):
+                    erros.append(f"{onde}: 'derivado' precisa ser verdadeiro ou falso")
+                elif no["derivado"]:
+                    if not isinstance(no.get("metodo"), str) or not no["metodo"].strip():
+                        erros.append(f"{onde}: valor derivado sem 'metodo'")
+                    if no.get("rotulo") not in ROTULOS_DERIVADO:
+                        erros.append(f"{onde}: valor derivado precisa de 'rotulo' {' ou '.join(ROTULOS_DERIVADO)}")
         for k, v in no.items():
-            total += _percorrer(v, f"{caminho}/{k}", arquivo, ids, erros)
+            total += _percorrer(v, f"{caminho}/{k}", arquivo, ids, erros, catalogo)
     elif isinstance(no, list):
         for i, v in enumerate(no):
-            total += _percorrer(v, f"{caminho}/{i}", arquivo, ids, erros)
+            total += _percorrer(v, f"{caminho}/{i}", arquivo, ids, erros, catalogo)
     return total
 
 
 def conferir_json(ids: set[str], erros: list[str]) -> int:
     total = 0
-    for arq in _arquivos(PASTA_JSON, ".json"):
+    arquivos = [(a, False) for a in _arquivos(PASTA_JSON, ".json")] + [(a, True) for a in _arquivos(PASTA_CATALOGO, ".json")]
+    for arq, catalogo in arquivos:
         bruto = _ler(arq, erros)
         if bruto is None:
             continue
@@ -365,7 +393,7 @@ def conferir_json(ids: set[str], erros: list[str]) -> int:
         except json.JSONDecodeError as e:
             erros.append(f"{arq.relative_to(RAIZ)}: JSON inválido ({e})")
             continue
-        total += _percorrer(dados, "", arq, ids, erros)
+        total += _percorrer(dados, "", arq, ids, erros, catalogo)
     return total
 
 
