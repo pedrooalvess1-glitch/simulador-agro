@@ -84,7 +84,7 @@ flowchart LR
 - [x] **B0.3.** 👤 Validação das decisões 26 a 34 (o usuário acatou todas as recomendações).
 - [x] **B0.4.** 🤖 Terceira pesquisa (dados da alface, descompactação, determinismo, Terrain3D) e nova análise da arquitetura.
 - [x] **B0.5.** 🤖 Quarta pesquisa incorporada. Fontes conferidas na publicação original e registradas; decisões 55 a 59.
-- [x] **B1.** 🤖 `alto` Fila de verificação da fase 1 resolvida, com página ou tabela de cada valor da `BASE_MODELOS` §4. Ficou um item da fase 1 bloqueado por acesso fechado (Parton e Logan, passo D8); os outros itens da fila têm a etapa que os usa (`etapa`). As lacunas que continuam abertas estão na `BASE_MODELOS` §10.
+- [x] **B1.** 🤖 `alto` Fila de verificação da fase 1 resolvida, com página ou tabela de cada valor da `BASE_MODELOS` §4. Ficaram sem conferência por falta de acesso Parton e Logan (passo D8), a Tabela 1 de Amirouche 2020 e a base de radiação de Tei 1996 (`BASE_MODELOS` §10, linhas 19 e 20); os outros itens da fila têm a etapa que os usa (`etapa`). As lacunas que continuam abertas estão na `BASE_MODELOS` §10.
 - [x] **B2.** 🤖 `alto` Licença e condição de uso de cada publicação no campo `licenca`, com a regra de uso por citação (`referencias/FONTES.md` §4, Lei 9.610/1998). O verificador barra "a conferir".
 - [x] **B3.** 🤖 `médio` Fontes da fase 2 levantadas (`BASE_MODELOS` §3.2). Registradas as do tomate cereja, da beterraba, da compostagem, da aspersão e do protocolo de solo do APSIM; a leitura com página dos valores fica nos passos G3, G6, G7 e G9, e quatro publicações esperam na fila com a etapa.
 - [x] **B4.** 🤖 Núcleo C++ determinístico com testes e jobs de CI no Linux e no Windows (`engine/native/`).

@@ -660,7 +660,10 @@
       "culturas": [
         "lettuce"
       ],
-      "regiao": "Argélia"
+      "regiao": "Argélia",
+      "pendencias": [
+        "Tabela 1 não conferida: o capítulo não abriu pelo IntechOpen nem pelo DOI (BASE_MODELOS §10, linha 20)"
+      ]
     },
     {
       "id": "ISHS-2003-TEI",
