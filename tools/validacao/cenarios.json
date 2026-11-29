@@ -776,7 +776,7 @@
    "periodo_da_medida": {
     "fonte": "PAB-2010-DALMAGO",
     "local": "Tabela 1 (p. 782) e texto",
-    "descricao": "verões de 2001/2002, 2002/2003 e 2004/2005; cada período de secagem começa após chuva de 15 mm ou mais ou após irrigação",
+    "descricao": "verões de 2001/2002 e 2002/2003 (Tabelas 1 e 2); o verão de 2004/2005 não tem dado do tratamento sem plantas e entra só na comparação do microlisímetro sob milho, de 06/01 a 02/02/2005 (p. 783); cada período de secagem começa após chuva de 15 mm ou mais ou após irrigação",
     "limiar_de_chuva": {
      "valor": 15,
      "unidade": "mm",
@@ -970,7 +970,7 @@
     ]
    },
    "pendencias": [
-    "a Tabela 2 (p. 784) concorda com o texto: sete períodos sem irrigação e dois com, em 2001/2002 e 2002/2003; a Tabela 1 diz o contrário nos dois anos; usar o texto e a Tabela 2",
+    "a Tabela 2 (p. 784) concorda com o texto: em 2001/2002 são sete períodos sem irrigação e dois com; em 2002/2003 são três sem irrigação e dois com (texto da p. 782 e Tabela 2 da p. 784); a Tabela 1 diz o contrário nos dois anos; usar o texto e a Tabela 2",
     "confirmar o eixo da Fig. 1 (taxa diária ou acumulada)",
     "transcrever as Tabelas 1, 2 e 3",
     "extrair a série da célula da BR-DWGD"

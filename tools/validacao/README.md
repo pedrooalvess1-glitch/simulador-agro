@@ -31,7 +31,7 @@ A Amazônia espera a resposta à pergunta P1 (km 77 só nos períodos sem cultur
 2. **Semiárido.** Digitalizar as Figs. 6, 7B e 9B. Transcrever da p. 300 os parâmetros de van Genuchten, que são calibrados e não medidos. Ler a altitude no artigo completo. Confirmar zona UTM e datum.
 3. **Cerrado.** Abrir as Figs. 6 e 7 e registrar eixos, unidades e passo de tempo. Achar as coordenadas do ponto. Converter o potencial em umidade pela curva das Figs. 3 e 4.
 4. **Sudeste.** Digitalizar as Figs. 16 e 17. Transcrever a Tabela 5. Confirmar páginas e a retirada da lona na Tabela 4 (20/10/03 com dia 294, e o calendário dá 293). A CAD de 75 mm vale para 0,5 m de solo, e não para o tanque de 0,8 m.
-5. **Sul.** Transcrever as Tabelas 1, 2 e 3. Usar o texto e a Tabela 2 (p. 784) para a irrigação, porque a Tabela 1 os contradiz. O viés de 11% do microlisímetro vale sob milho e não se transfere sem ressalva ao solo sem plantas.
+5. **Sul.** Transcrever as Tabelas 1, 2 e 3. Usar o texto e a Tabela 2 (p. 784) para a irrigação, porque a Tabela 1 os contradiz (2001/2002 tem sete períodos sem irrigação e dois com; 2002/2003 tem três e dois). O verão de 2004/2005 não tem dado sem plantas. O viés de 11% do microlisímetro vale sob milho e não se transfere sem ressalva ao solo sem plantas.
 6. **Amazônia.** Baixar os CSV de 2001 e 2002 do ORNL. Conferir a coluna de cobertura e a profundidade de Fsoil. Obter a resposta do usuário à P1.
 
 ## Conferência
