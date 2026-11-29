@@ -1,7 +1,7 @@
 # Catálogo dos cenários de referência
 
 ## O que é
-O arquivo `cenarios.json` lista os cinco cenários sem cultura da Etapa V (semiárido, Cerrado, Sudeste, Sul e Amazônia). Cada cenário traz o local, o período da medida, a classe de solo, a regra da série climática, as variáveis observadas e os parâmetros de solo. Todo valor numérico é um objeto com `fonte` (ID do registro) e `local` (página, tabela, figura ou seção). Valor derivado leva também `metodo` e o rótulo [MODELO] ou [INFERÊNCIA]. Valor que a fonte não dá entra como `lacuna` com `onde_procurar`.
+O arquivo `cenarios.json` lista os cinco cenários sem cultura da Etapa V (semiárido, Cerrado, Sudeste, Sul e Amazônia). Cada cenário traz o local, o período da medida, a classe de solo, a regra da série climática, as variáveis observadas e os parâmetros de solo. Todo número fica num objeto com `fonte` (ID do registro) e `local` (página, tabela, figura ou seção), ou com `lacuna`. O objeto pode ser o próprio do número ou um ancestral dele (por exemplo, as janelas bare herdam a fonte do objeto do período). Valor derivado leva também `metodo` e o rótulo [MODELO] ou [INFERÊNCIA]. Valor que a fonte não dá entra como `lacuna` com `onde_procurar`.
 
 ## Série climática
 A decisão 80 manda usar a série da célula de 0,1° da grade BR-DWGD que contém o ponto da medida. A média do município não entra na validação. Os índices da célula saem da latitude e da longitude do ponto sobre o NetCDF da BR-DWGD.
@@ -32,4 +32,4 @@ A Amazônia espera a resposta à pergunta P1 (km 77 só nos períodos sem cultur
 6. **Amazônia.** Baixar os CSV de 2001 e 2002 do ORNL. Conferir a coluna de cobertura e a profundidade de Fsoil. Obter a resposta do usuário à P1.
 
 ## Conferência
-`python3 -m json.tool tools/validacao/cenarios.json` valida a sintaxe. Cada `fonte` existe em `docs/referencias/fontes.json` e não é item da fila. Nenhum número entra sem objeto de fonte.
+`python3 -m json.tool tools/validacao/cenarios.json` valida a sintaxe. Cada `fonte` existe em `docs/referencias/fontes.json` e não é item da fila. Nenhum número fica fora de um objeto com fonte ou lacuna, no próprio objeto ou num ancestral.

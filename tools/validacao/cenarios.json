@@ -586,8 +586,8 @@
    "condicao_sem_cultura": {
     "fonte": "USP-2005-QUAGLIA",
     "local": "texto, métodos e figuras (páginas não confirmadas)",
-    "descricao": "superfície do solo exposta nos lisímetros. Desde 09/09/2003 (dia 252) as paredes laterais ficaram sombreadas com sombrite e palha. Em 15/10/2003 (dia 288) lona e palha cobriram os lisímetros até 20/10 para parar a evaporação durante a irrigação; excluir essa janela da comparação.",
-    "observacao_data": "20/10 é o dia 293 em 2003, e a nota do registro diz dia 294; conferir no texto"
+    "descricao": "superfície do solo exposta nos lisímetros. Desde 09/09/2003 (dia 252) as paredes laterais ficaram sombreadas com sombrite e palha. Em 15/10/2003 (dia 288, texto da seção 4.3 e Tabela 4) lona e palha cobriram os lisímetros para parar a evaporação durante a irrigação. A Tabela 4 registra a retirada em 20/10/03 com dia do ano 294, como o autor escreveu. Excluir essa janela da comparação.",
+    "observacao_data": "inconsistência na fonte: a Tabela 4 dá a retirada como 20/10/03 e dia 294, mas 20/10/2003 é o dia 293 e o dia 294 é 21/10; data e dia mantidos como a fonte escreve, sem conversão; confirmar no PDF qual vale (nota de USP-2005-QUAGLIA no registro)"
    },
    "variaveis_observadas": [
     {
@@ -728,7 +728,7 @@
     "decidir se a comparação usa Es + D ou só os dias sem drenagem",
     "digitalizar as Figs. 16 e 17",
     "transcrever a Tabela 5",
-    "conferir 20/10/2003 como dia 293 ou 294",
+    "confirmar no PDF qual vale na Tabela 4 (retirada da lona em 20/10/03 com dia 294; o calendário dá 293 para 20/10)",
     "extrair a série da célula da BR-DWGD"
    ]
   },
@@ -1182,6 +1182,7 @@
       "local": "p. 83 (métodos)"
      },
      "metodo": "FDR CS615",
+    "ressalva_profundidades": "a nota do registro diz que o perfil B teve só quatro profundidades; quais das seis profundidades listadas o perfil B cobre não está registrado, então nem toda profundidade vale para todo perfil",
      "resolucao": {
       "fonte": "ESPCIENT-2010-OLIVEIRAJUNIOR",
       "local": "p. 83",
