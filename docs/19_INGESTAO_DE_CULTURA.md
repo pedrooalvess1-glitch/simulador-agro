@@ -28,7 +28,7 @@ Fora.
 | MAPA-2026-AGROFIT | Produtos registrados por cultura, em dados abertos CC BY atualizados todo dia | [FONTE:MAPA-2026-AGROFIT] |
 | Publicações da cultura | Todo valor da ficha | registradas no passo 2 do fluxo |
 
-Os parâmetros padrão por tipo de cultura do manual do AquaCrop 7.3 estão na fila de verificação [VERIFICAR].
+O Anexo I do manual do AquaCrop 7.3 traz parâmetros de 17 culturas, entre elas beterraba açucareira (p. 28) e tomate para indústria (p. 36), e não traz alface nem outras folhosas. O Anexo II dá durações indicativas dos estádios (p. 66) [FONTE:FAO-2026-AQUACROP73].
 
 ## 4. Dependências
 Precisa de 04 (formato do pacote), 05 (parâmetros do modelo genérico), 10 (fitossanidade), 17 (arte por estádio) e 22 (cenários de referência da base de clima e solo). Alimenta 14 (pacote inicial) e todas as culturas novas.
@@ -50,7 +50,7 @@ flowchart TD
   H --> I["9. U4 valida o conteúdo técnico<br/>U1 manda fotos por estádio"]
 ```
 
-1. **Coleta.** O usuário manda os PDFs ou pede a busca. O agente busca primeiro na Embrapa (`docs/referencias/FONTES.md` §4) e depois nas fontes complementares (`00_INDICE` §1.4). Os PDFs ficam em `docs/referencias/pdf/`, fora do Git.
+1. **Coleta.** O usuário manda os PDFs ou pede a busca. O agente busca primeiro na Embrapa (`docs/referencias/FONTES.md` §5) e depois nas fontes complementares (`00_INDICE` §1.4). Os PDFs ficam em `docs/referencias/pdf/`, fora do Git.
 2. **Registro.** Cada publicação lida entra no registro com URL, ano e licença. Publicação incompleta vai para a fila de verificação e não pode ser citada.
 3. **Leitura e extração.** O agente preenche a ficha da cultura (§5.2). Cada valor leva unidade, ID da fonte, página ou tabela e rótulo. Texto didático (descrição de sintoma, recomendação) leva a mesma citação.
 4. **Conflitos.** Quando fontes divergem, a ficha guarda todas as leituras com a região de cada uma. O pacote escolhe pela ordem Embrapa, depois outra fonte brasileira da mesma região, depois a mais recente, depois a estrangeira [INFERÊNCIA].
@@ -91,7 +91,7 @@ flowchart TD
 | Simulação de referência compara ciclo e produtividade com as próprias publicações | Pega erro de unidade e de leitura que o esquema não pega | Só validação de esquema | agente [INFERÊNCIA] |
 
 ## 7. Exemplos
-Piloto planejado com a beterraba no passo G9 do `MAPA_DO_PROJETO`, depois do tomate cereja.
+Piloto planejado com a beterraba no passo G9 do `MAPA_DO_PROJETO`, depois do tomate cereja. A primeira fonte do piloto já está registrada [FONTE:IAC-2011-TIVELLI].
 
 ## 8. Casos de teste
 1. Ficha com um valor sem fonte → o validador recusa.

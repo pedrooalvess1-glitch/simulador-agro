@@ -7,9 +7,11 @@ Uso (na raiz do repositório):
 O que faz:
   1. Lê docs/referencias/fontes.json e confere cada fonte: campos obrigatórios, ID no formato
      da CONVENCOES §1, ID único, ano inteiro, data de acesso AAAA-MM-DD, URL https num domínio
-     da lista "dominios_permitidos" e, se houver, "pendencias" como lista de textos.
+     da lista "dominios_permitidos", "licenca" sem "a conferir" e, se houver, "pendencias"
+     como lista de textos.
      Confere também a "fila_de_verificacao" (publicações achadas e ainda não registradas):
-     cada item tem "id_proposto", "referencia" e "falta". Item da fila não pode ser citado.
+     cada item tem "id_proposto", "referencia" e "falta" e, se tiver, "etapa" não vazia.
+     Item da fila não pode ser citado.
   2. Percorre os .md de docs/ e packs/ (fora de blocos de código) e confere cada citação
      [FONTE:ID]: o ID precisa existir no registro. Rótulo [FONTE] sem ID é erro.
   3. Percorre os .json de packs/ e confere cada objeto:
@@ -111,6 +113,8 @@ def conferir_registro(erros: list[str]) -> set[str]:
             if pid in vistos_fila:
                 erros.append(f"{onde}: id_proposto '{pid}' repetido na fila")
             vistos_fila.add(pid)
+        if "etapa" in item and (not isinstance(item["etapa"], str) or not item["etapa"].strip()):
+            erros.append(f"{onde}: 'etapa' precisa ser o passo do MAPA_DO_PROJETO que usa a publicação")
     for i, f in enumerate(fontes):
         onde = f"{REGISTRO} fontes[{i}]"
         if not isinstance(f, dict):
@@ -140,6 +144,9 @@ def conferir_registro(erros: list[str]) -> set[str]:
                     erros.append(f"{onde}: data de acesso no futuro")
             except ValueError:
                 erros.append(f"{onde}: 'acesso' precisa estar no formato AAAA-MM-DD")
+        lic = f.get("licenca")
+        if isinstance(lic, str) and "a conferir" in lic.lower():
+            erros.append(f"{onde}: 'licenca' ainda 'a conferir' (FONTES.md §4)")
         pend = f.get("pendencias")
         if pend is not None and (not isinstance(pend, list) or not all(isinstance(x, str) and x.strip() for x in pend)):
             erros.append(f"{onde}: 'pendencias' precisa ser uma lista de textos")
