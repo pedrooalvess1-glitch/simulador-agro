@@ -25,7 +25,12 @@ O que faz:
   5. Fonte pendente: toda fonte citada como [FONTE:ID] numa linha da tabela da docs/BASE_MODELOS.md §10
      que leva [VERIFICAR NA FONTE] está pendente. Cada linha dos .md de docs/ e packs/ que cita essa fonte
      precisa levar também [VERIFICAR NA FONTE]. Os .json de packs/ ainda não são conferidos nesse item.
-  6. Sai com código 1 e lista os erros, para o CI barrar o PR.
+  6. Confere o "Próximo passo" do docs/STATUS.md (lição G32). O parágrafo que começa com **Próximo passo.**
+     cita ao menos um ID de passo (V1, B4, T2b); cada ID citado existe como **ID.** no docs/MAPA_DO_PROJETO.md;
+     cada esforço (`médio`, `alto` ou `extra`) que o MAPA dá a esses IDs aparece no parágrafo; e o parágrafo não
+     cita esforço que nenhum deles tem. Sem STATUS ou sem MAPA a verificação não roda. Passo do MAPA sem esforço
+     fica de fora. Esforço conta como palavra solta em minúsculas, com ou sem crases.
+  7. Sai com código 1 e lista os erros, para o CI barrar o PR.
 
 Só lê arquivos; não altera nada. Requisito: Python 3.9+ (só biblioteca padrão).
 """
@@ -35,6 +40,7 @@ import json
 import os
 import re
 import sys
+import unicodedata
 from datetime import date
 from pathlib import Path
 from urllib.parse import urlparse
@@ -87,6 +93,64 @@ def _passos_do_mapa(erros: list[str]) -> set[str] | None:
         return None
     texto = _ler(arq, erros)
     return None if texto is None else set(PASSO_NEGRITO.findall(CODIGO.sub("", texto.lstrip("\ufeff"))))
+
+
+STATUS = Path("docs/STATUS.md")
+FENCAS = re.compile(r"```.*?```|~~~.*?~~~", re.S)
+ESFORCO_NA_LINHA = re.compile(r"`(médio|alto|extra)`")
+ESFORCO_NO_TEXTO = re.compile(r"(?<!\w)(médio|alto|extra)(?!\w)")
+ID_NO_TEXTO = re.compile(r"(?<![\w.])[A-Z]\d+[a-z]?(?:\.\d+)?(?!\w)")
+PROXIMO_PASSO = "**Próximo passo.**"
+
+
+def _sem_cercas(texto: str) -> str:
+    """Texto NFC sem BOM e sem blocos cercados, mantendo as quebras de linha."""
+    texto = unicodedata.normalize("NFC", texto.lstrip("\ufeff"))
+    return FENCAS.sub(lambda c: "\n" * c.group(0).count("\n"), texto)
+
+
+def conferir_proximo_passo(erros: list[str]) -> None:
+    """O "Próximo passo" do STATUS cita passos que existem no MAPA e os esforços deles, e só esses (G32)."""
+    arq_status, arq_mapa = RAIZ / STATUS, RAIZ / MAPA
+    if not arq_status.is_file() or not arq_mapa.is_file():
+        return
+    bruto_status, bruto_mapa = _ler(arq_status, erros), _ler(arq_mapa, erros)
+    if bruto_status is None or bruto_mapa is None:
+        return
+    esforco_de: dict[str, str | None] = {}
+    mapa = _sem_cercas(bruto_mapa)
+    for m in PASSO_NEGRITO.finditer(mapa):
+        fim = mapa.find("\n", m.end())
+        e = ESFORCO_NA_LINHA.search(mapa[m.end():fim if fim >= 0 else len(mapa)])
+        esforco_de[m.group(1)] = e.group(1) if e else None
+    paragrafos, atual = [], None
+    for linha in _sem_cercas(bruto_status).splitlines():
+        if linha.strip() == "":
+            atual = None
+        elif atual is not None:
+            atual.append(linha)
+        elif linha.lstrip().startswith(PROXIMO_PASSO):
+            atual = [linha]
+            paragrafos.append(atual)
+    if not paragrafos:
+        erros.append(f"{STATUS}: não há parágrafo que comece com {PROXIMO_PASSO}")
+        return
+    for par in paragrafos:
+        texto = " ".join(par)
+        resto = texto.lstrip()[len(PROXIMO_PASSO):]
+        ids = sorted(set(ID_NO_TEXTO.findall(resto)))
+        if not ids:
+            erros.append(f"{STATUS}: o Próximo passo não cita nenhum ID de passo do MAPA_DO_PROJETO")
+            continue
+        for i in ids:
+            if i not in esforco_de:
+                erros.append(f"{STATUS}: o Próximo passo cita '{i}', que não existe no MAPA_DO_PROJETO")
+        esperados = {esforco_de[i] for i in ids if esforco_de.get(i)}
+        citados = set(ESFORCO_NO_TEXTO.findall(resto))
+        for e in sorted(esperados - citados):
+            erros.append(f"{STATUS}: o Próximo passo não cita o esforço `{e}` de {', '.join(i for i in ids if esforco_de.get(i) == e)}")
+        for e in sorted(citados - esperados):
+            erros.append(f"{STATUS}: o Próximo passo cita o esforço `{e}`, que nenhum dos passos citados tem no MAPA_DO_PROJETO")
 
 
 def conferir_decisoes(erros: list[str]) -> None:
@@ -350,6 +414,7 @@ def checar() -> tuple[list[str], int, int, list[str]]:
     avisos: list[str] = []
     ids = conferir_registro(erros)
     conferir_decisoes(erros)
+    conferir_proximo_passo(erros)
     citacoes = conferir_md(ids, erros) + conferir_json(ids, erros)
     conferir_pendentes(fontes_pendentes(erros), erros)
     try:
