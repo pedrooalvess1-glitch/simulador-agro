@@ -170,6 +170,54 @@ CASOS.extend([
     ("QA3: marcador dentro de comentário HTML aberto é cobrado", [BOA], {"docs/q.md": "<!-- 7<!-- contagem:fontes -->"}, ["difere"]),
 ])
 
+# Quarta rodada do QA (REV18): licença, campo etapa da fila, passos do MAPA e número único das decisões.
+# Todos os casos passam hoje e protegem contra regressão. Os defeitos achados estão em LIMITES.
+MAPA_T = "- [ ] **B1.** a\n- [ ] **B10.** b\n- [ ] **B0.1.** c\n- [ ] **D1a.** d\n"
+CASOS.extend([
+    ("QA4: licença a conferir em maiúsculas", [dict(BOA, licenca="A CONFERIR")], {}, ["a conferir"]),
+    ("QA4: licença a conferir com espaço no fim", [dict(BOA, licenca="a conferir ")], {}, ["a conferir"]),
+    ("QA4: licença a conferir no meio da frase", [dict(BOA, licenca="Embrapa; licença a conferir depois")], {}, ["a conferir"]),
+    ("QA4: licença numa segunda fonte aponta o ID dela", [BOA, dict(BOA, id="EMB-OUTRA-2020-X", licenca="a conferir")], {}, ["EMB-OUTRA-2020-X: 'licenca' ainda"]),
+    ("QA4: licença em lista vira erro de tipo", [dict(BOA, licenca=["a conferir"])], {}, ["'licenca' precisa ser texto"]),
+    ("QA4: licença nula vira campo ausente", [dict(BOA, licenca=None)], {}, ["licenca"]),
+    ("QA4: licença com palavra parecida é aceita", [dict(BOA, licenca="Domínio público (conferida em 2026-11-22)")], {}, []),
+    ("QA4: etapa nula", [BOA], {}, ["'etapa' precisa ser"], [dict(FILA, etapa=None)]),
+    ("QA4: etapa booleana", [BOA], {}, ["'etapa' precisa ser"], [dict(FILA, etapa=True)]),
+    ("QA4: etapa em lista", [BOA], {}, ["'etapa' precisa ser"], [dict(FILA, etapa=["B1"])]),
+    ("QA4: etapa string vazia", [BOA], {}, ["'etapa' precisa ser"], [dict(FILA, etapa="")]),
+    ("QA4: etapa de tabulação e quebra de linha", [BOA], {}, ["'etapa' precisa ser"], [dict(FILA, etapa="\t\n")]),
+    ("QA4: etapa com espaço não separável nas pontas é aceita", [BOA], {"docs/MAPA_DO_PROJETO.md": MAPA_T}, [], [dict(FILA, etapa="B1\u00a0")]),
+    ("QA4: etapa em minúscula não vale", [BOA], {"docs/MAPA_DO_PROJETO.md": MAPA_T}, ["etapa 'b1' não existe"], [dict(FILA, etapa="b1")]),
+    ("QA4: etapa com ponto final não vale", [BOA], {"docs/MAPA_DO_PROJETO.md": MAPA_T}, ["etapa 'B1.' não existe"], [dict(FILA, etapa="B1.")]),
+    ("QA4: etapa escrita com negrito não vale", [BOA], {"docs/MAPA_DO_PROJETO.md": MAPA_T}, ["não existe"], [dict(FILA, etapa="**B1.**")]),
+    ("QA4: pai B0 não vale quando só existe B0.1", [BOA], {"docs/MAPA_DO_PROJETO.md": MAPA_T}, ["etapa 'B0' não existe"], [dict(FILA, etapa="B0")]),
+    ("QA4: filho B0.1 vale", [BOA], {"docs/MAPA_DO_PROJETO.md": MAPA_T}, [], [dict(FILA, etapa="B0.1")]),
+    ("QA4: passo com letra e ponto B1a.2", [BOA], {"docs/MAPA_DO_PROJETO.md": "- **B1a.2.** x\n"}, [], [dict(FILA, etapa="B1a.2")]),
+    ("QA4: passo com três níveis não é lido", [BOA], {"docs/MAPA_DO_PROJETO.md": "- **B1.2.3.** x\n"}, ["etapa 'B1.2.3' não existe"], [dict(FILA, etapa="B1.2.3")]),
+    ("QA4: passo de duas letras não é lido", [BOA], {"docs/MAPA_DO_PROJETO.md": "- **AB1.** x\n"}, ["etapa 'AB1' não existe"], [dict(FILA, etapa="AB1")]),
+    ("QA4: passo sem ponto no negrito não conta", [BOA], {"docs/MAPA_DO_PROJETO.md": "- **B1** x\n"}, ["etapa 'B1' não existe"], [dict(FILA, etapa="B1")]),
+    ("QA4: MAPA vazio faz toda etapa ser inexistente", [BOA], {"docs/MAPA_DO_PROJETO.md": ""}, ["etapa 'B1' não existe"], [dict(FILA, etapa="B1")]),
+    ("QA4: MAPA vazio sem etapa na fila é válido", [BOA], {"docs/MAPA_DO_PROJETO.md": ""}, [], [FILA]),
+    ("QA4: MAPA com BOM e CRLF", [BOA], {"docs/MAPA_DO_PROJETO.md": "\ufeff- **B1.** a\r\n- **B2.** b\r\n"}, [], [dict(FILA, etapa="B2")]),
+    ("QA4: MAPA fora de UTF-8 é listado", [BOA], {"docs/MAPA_DO_PROJETO.md": b"**B1.** \xe9"}, ["UTF-8"], [dict(FILA, etapa="B1")]),
+    ("QA4: erro de etapa aponta o índice do item", [BOA], {"docs/MAPA_DO_PROJETO.md": MAPA_T},
+     ["fila_de_verificacao[1]: etapa 'Z9'"], [dict(FILA, etapa="B1"), dict(FILA, id_proposto="EMB-FILA-2020-Y", etapa="Z9")]),
+    ("QA4: item incompleto ainda tem a etapa conferida", [BOA], {"docs/MAPA_DO_PROJETO.md": MAPA_T},
+     ["referencia, falta", "etapa 'Z1' não existe"], [{"id_proposto": "A-B", "etapa": "Z1"}]),
+    ("QA4: etapa não exige MAPA quando o arquivo falta mesmo com ID de passo", [BOA], {}, [], [dict(FILA, etapa="B1")]),
+    ("QA4: item da fila sem etapa é válido com MAPA presente", [BOA], {"docs/MAPA_DO_PROJETO.md": MAPA_T}, [], [FILA]),
+    ("QA4: decisões com CRLF e número repetido", [BOA], {"docs/DECISOES.md": "| 1 | a |\r\n| 1 | b |\r\n"}, ["decisão 1 repetida"]),
+    ("QA4: decisões com zero à esquerda contam como o mesmo número", [BOA], {"docs/DECISOES.md": "| 02 | a |\n| 2 | b |\n"}, ["decisão 2 repetida"]),
+    ("QA4: decisões com tabulação nas células", [BOA], {"docs/DECISOES.md": "|\t1\t| a |\n|\t1\t| b |\n"}, ["decisão 1 repetida"]),
+    ("QA4: decisões repetidas em duas tabelas separadas", [BOA], {"docs/DECISOES.md": "| 1 | a |\n\ntexto\n\n| 1 | b |\n"}, ["decisão 1 repetida"]),
+    ("QA4: três ocorrências geram um só erro por número", [BOA], {"docs/DECISOES.md": "| 2 | a |\n| 2 | b |\n| 2 | c |\n"}, ["decisão 2 repetida"]),
+    ("QA4: dois números repetidos geram dois erros", [BOA], {"docs/DECISOES.md": "| 2 | a |\n| 2 | b |\n| 3 | a |\n| 3 | b |\n"}, ["decisão 2 repetida", "decisão 3 repetida"]),
+    ("QA4: DECISOES vazio", [BOA], {"docs/DECISOES.md": ""}, []),
+    ("QA4: cabeçalho de texto não conta", [BOA], {"docs/DECISOES.md": "| # | Data |\n| # | Data |\n|---|---|\n| 1 | a |\n"}, []),
+    ("QA4: células de texto com número no meio não contam", [BOA], {"docs/DECISOES.md": "| ver 1 | a |\n| ver 1 | b |\n"}, []),
+    ("QA4: DECISOES só em docs/ (fora dela é ignorado)", [BOA], {"packs/DECISOES.md": "| 1 | a |\n| 1 | b |\n"}, []),
+])
+
 # Limites que não bloqueiam (o QA classificou assim no relatório): o caso descreve o comportamento certo, aparece na
 # saída como "limite" e não muda o código de saída. Cada um falha hoje por um motivo conhecido.
 LIMITES = [  # (nome, registro bruto ou lista de fontes, arquivos, trecho esperado; None = sem exceção e sem erro)
@@ -187,6 +235,19 @@ LIMITES = [  # (nome, registro bruto ou lista de fontes, arquivos, trecho espera
     ("LIMITE: id_proposto fora do formato na fila", {"dominios_permitidos": ["embrapa.br"], "fontes": [BOA],
      "fila_de_verificacao": [{"id_proposto": "ab", "referencia": "r", "falta": "f"}]}, {}, "formato"),
     ("LIMITE: contagem com ponto de milhar", None, {"docs/q.md": "1.000<!-- contagem:fontes -->"}, "1.000"),
+    # REV18: defeitos de licença, decisões e MAPA achados pelo QA.
+    ("LIMITE: licença 'a  conferir' com dois espaços escapa da checagem", {"dominios_permitidos": ["embrapa.br"], "fontes": [dict(BOA, licenca="licença a  conferir")]}, {}, "a conferir"),
+    ("LIMITE: licença 'a conferir' com espaço não separável escapa", {"dominios_permitidos": ["embrapa.br"], "fontes": [dict(BOA, licenca="licença a\u00a0conferir")]}, {}, "a conferir"),
+    ("LIMITE: decisão repetida com BOM na primeira linha escapa", None, {"docs/DECISOES.md": "\ufeff| 1 | a |\n| 1 | b |\n"}, "decisão 1 repetida"),
+    ("LIMITE: decisão repetida em linha recuada escapa", None, {"docs/DECISOES.md": "  | 1 | a |\n  | 1 | b |\n"}, "decisão 1 repetida"),
+    ("LIMITE: tabela de exemplo em bloco de código conta como decisão real", None, {"docs/DECISOES.md": "```\n| 1 | a |\n```\n| 1 | b |\n"}, "ignorada"),
+    ("LIMITE: número de 5000 dígitos na tabela quebra com ValueError", None, {"docs/DECISOES.md": "| " + "9" * 5000 + " | a |\n"}, "ignorada"),
+    ("LIMITE: MAPA fora de UTF-8 lista o erro uma vez só", None, {"docs/MAPA_DO_PROJETO.md": b"**B1.** \xe9"}, ("unico", "UTF-8")),
+    ("LIMITE: DECISOES fora de UTF-8 lista o erro uma vez só", None, {"docs/DECISOES.md": b"| 1 | \xe9 |\n"}, ("unico", "UTF-8")),
+    ("LIMITE: passo só escrito em bloco de código do MAPA não é passo", {"dominios_permitidos": ["embrapa.br"], "fontes": [BOA], "fila_de_verificacao": [dict(FILA, etapa="Z9")]},
+     {"docs/MAPA_DO_PROJETO.md": "```\n- **Z9.** exemplo\n```\n"}, "etapa 'Z9' não existe"),
+    ("LIMITE: negrito **Z9.** citado no texto vira passo", {"dominios_permitidos": ["embrapa.br"], "fontes": [BOA], "fila_de_verificacao": [dict(FILA, etapa="Z9")]},
+     {"docs/MAPA_DO_PROJETO.md": "- **B1.** a\nO passo **Z9.** ainda não existe.\n"}, "etapa 'Z9' não existe"),
 ]
 
 AVISOS = [  # (nome, arquivos, trecho esperado nos avisos; None = nenhum aviso)
@@ -242,14 +303,18 @@ for nome, reg, arquivos, trecho in LIMITES:
         (raiz / "docs/referencias/fontes.json").write_text(reg if isinstance(reg, str) else json.dumps(reg), encoding="utf-8")
         for n, c in arquivos.items():
             (raiz / n).parent.mkdir(parents=True, exist_ok=True)
-            (raiz / n).write_text(c, encoding="utf-8")
+            (raiz / n).write_bytes(c) if isinstance(c, bytes) else (raiz / n).write_text(c, encoding="utf-8")
         cf.RAIZ = raiz
         try:
             erros = cf.checar()[0]
         except Exception as e:
             limites.append(f"{nome}: exceção {type(e).__name__}")
             continue
-        if trecho == "ignorada":
+        if isinstance(trecho, tuple):
+            achados = [e for e in erros if trecho[1] in e]
+            if len(achados) != 1:
+                limites.append(f"{nome}: esperava um só erro com {trecho[1]!r}, vieram {len(achados)}: {achados}")
+        elif trecho == "ignorada":
             if erros:
                 limites.append(f"{nome}: veio {erros}")
         elif not any(trecho in e for e in erros):

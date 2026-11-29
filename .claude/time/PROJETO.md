@@ -55,6 +55,7 @@ O arquiteto propõe o texto de `docs/ARQUITETURA_SIMULACAO.md` e dos documentos 
 5. `ESP-5` Perda ou explicação no relatório de safra só com função de estresse definida (decisão 60).
 6. `ESP-6` Fonte primária vence citação secundária, salvo valor usado num cálculo da própria fonte secundária (decisão 58).
 7. `ESP-7` Lacunas ficam na `BASE_MODELOS` §10.
+8. `ESP-8` A daninha tem dois modelos separados. O crescimento emerge do banco de sementes e segue solo e clima com parâmetros próprios, sem regra que cite a cultura. A competição tira luz, água e nutrientes da cultura só pelos árbitros dos recursos da célula. A perda da cultura nunca vem de bônus fixo nem de curva de outra cultura (`BASE_MODELOS` §7.6).
 
 ### curador-fontes
 1. `CUR-1` Formato do registro em `docs/referencias/FONTES.md`. Item da fila de verificação não pode ser citado.

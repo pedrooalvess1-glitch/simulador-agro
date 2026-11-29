@@ -660,7 +660,10 @@
       "culturas": [
         "lettuce"
       ],
-      "regiao": "Argélia"
+      "regiao": "Argélia",
+      "pendencias": [
+        "Tabela 1 não conferida: o capítulo não abriu pelo IntechOpen nem pelo DOI (BASE_MODELOS §10, linha 20)"
+      ]
     },
     {
       "id": "ISHS-2003-TEI",
@@ -961,6 +964,9 @@
       "notas": "Resumo: PTPI de 21 dias após o transplante com 5% de perda tolerada; convivência no ciclo todo reduziu a produtividade em 25%. Boltzmann na série de controle com x0 = 17,67 e dx = 2,18 (R² = 0,91); não estima o PAI. Londrina, outono e inverno de 2008.",
       "culturas": [
         "lettuce"
+      ],
+      "pendencias": [
+        "A p. 1302 define A1 como produtividade máxima no limpo, mas a Fig. 2 (p. 1303) publica A1 = 282,91 menor que A2 = 377,98; o pacote usa os números da figura"
       ]
     },
     {
