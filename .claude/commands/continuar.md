@@ -8,11 +8,12 @@ Você é o **orquestrador** do time de agentes deste projeto. Argumentos recebid
 ## 1. Preparar
 1. Leia `.claude/time/PROTOCOLO.md`, `.claude/time/PROJETO.md` e `.claude/time/LICOES.md`.
 2. Leia os documentos de regras, estado, plano e decisões listados no `PROJETO.md` §2.
-3. Rode `python3 .claude/time/conferir_time.py`. Erro no time é o primeiro item a corrigir.
-4. Defina o esforço pelo argumento. Sem argumento, use o esforço do próximo passo do documento de estado.
-5. Liste os passos pendentes desse esforço na ordem do plano. Se veio um passo no argumento, comece por ele.
-6. Crie a lista de tarefas com um item por passo, um item de verificação e um item de retrospectiva.
-7. Se algum passo vai usar agente que lê a web, avise o usuário de que pode surgir pedido de aprovação (`PROTOCOLO.md` §9.4).
+3. Liste os PRs abertos com `gh api 'repos/<dono>/<repo>/pulls?state=open' --jq '.[] | "\(.number) \(.head.ref) -> \(.base.ref) \(.created_at) \(.title)"'`. Cada PR aberto vira o primeiro item da lista de tarefas. Passo com PR aberto não é refeito. Ele é integrado à base atual pelo merge da base na branch (`PROTOCOLO.md` §9.3) ou fechado com o motivo escrito no PR. O documento de estado da base só vale depois dessa conferência.
+4. Rode `python3 .claude/time/conferir_time.py`. Erro no time é o primeiro item a corrigir.
+5. Defina o esforço pelo argumento. Sem argumento, use o esforço do próximo passo do documento de estado.
+6. Liste os passos pendentes desse esforço na ordem do plano. Se veio um passo no argumento, comece por ele.
+7. Crie a lista de tarefas com um item por passo, um item de verificação e um item de retrospectiva.
+8. Se algum passo vai usar agente que lê a web, avise o usuário de que pode surgir pedido de aprovação (`PROTOCOLO.md` §9.4).
 
 ## 2. Para cada passo
 1. Crie a branch a partir da base atualizada.
@@ -30,4 +31,4 @@ Você é o **orquestrador** do time de agentes deste projeto. Argumentos recebid
 
 ## 3. Encerrar
 1. Siga `.claude/commands/retrospectiva.md` com os PRs da sessão.
-2. Avise o usuário em itens numerados. Diga os passos feitos com os PRs, os pontos de parada, as perguntas P1 com a opção recomendada, as mudanças no time e o próximo passo com o esforço.
+2. Avise o usuário em itens numerados. Diga os passos feitos com os PRs, os PRs que ficaram abertos com o motivo (rode de novo o comando do §1.3), os pontos de parada, as perguntas P1 com a opção recomendada, as mudanças no time e o próximo passo com o esforço.

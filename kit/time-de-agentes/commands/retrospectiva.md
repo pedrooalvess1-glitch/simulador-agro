@@ -6,7 +6,7 @@ argument-hint: "[números dos PRs | sessão]"
 Faça a retrospectiva de $ARGUMENTS.
 
 1. Junte os relatórios da sessão em `/tmp/time/` ou os PRs indicados.
-2. Liste os defeitos que o usuário apontou na sessão, com as palavras dele, e o custo em tokens de cada chamada de agente.
+2. Liste os defeitos que o usuário apontou na sessão, com as palavras dele, o custo em tokens de cada chamada de agente e os PRs que estavam abertos no início da sessão.
 3. Monte o pedido ao `auditor-processo` com os PRs, os relatórios e essa lista. Não mande a conversa. Crie o retrato do commit e ponha a pasta no campo `retrato` (`PROTOCOLO.md` §7.4).
 4. Confira o pedido com `conferir_time.py pedido <arquivo> --raiz .`. Salve o status do retrato, chame o agente e confira o relatório com `conferir_time.py relatorio <arquivo> --raiz <retrato> --antes <status salvo>`.
 5. Lição do projeto entra no `.claude/time/LICOES.md` §2. Atualize o placar do §3.
