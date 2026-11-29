@@ -1,0 +1,1261 @@
+{
+ "versao_esquema": "1",
+ "descricao": "Catálogo dos cinco cenários de referência sem cultura da Etapa V. Valor numérico é objeto com fonte (ID do registro) e local. Lacuna é objeto com lacuna e onde_procurar.",
+ "convencoes": {
+  "valor_derivado": "objeto com derivado, metodo e rotulo ([MODELO] ou [INFERÊNCIA])",
+  "situacao": "recomendado (dado na fonte e solo nu) ou a_validar_usuario (pergunta P1 aberta)",
+  "serie_climatica": "decisão 80: célula de 0,1° da BR-DWGD que contém o ponto"
+ },
+ "metricas_de_referencia": {
+  "fonte_do_metodo": "EMB-CPAC-2021-DOC381",
+  "nota": "viés médio, RQME, eficiência, índice d e índice c; limites no documento 22 (passo V3)"
+ },
+ "cenarios": [
+  {
+   "id": "semiarido-pesqueira-pe",
+   "regiao": "semiárido",
+   "local": {
+    "municipio": {
+     "fonte": "AGRARIA-2015-SILVA",
+     "local": "texto, descrição da área (Bacia do Mimoso, Pesqueira, PE; pp. 295 a 297)",
+     "nome": "Pesqueira",
+     "uf": "PE"
+    },
+    "coordenadas_utm_originais": {
+     "fonte": "AGRARIA-2015-SILVA",
+     "local": "texto, descrição da área e da parcela (pp. 295 a 297; página exata de cada item não confirmada)",
+     "leste_m": 733983,
+     "norte_m": 9071150,
+     "observacao": "o artigo dá só UTM, sem zona nem datum"
+    },
+    "latitude_deg": {
+     "valor": -8.397,
+     "unidade": "grau",
+     "fonte": "AGRARIA-2015-SILVA",
+     "local": "texto, descrição da área e da parcela (pp. 295 a 297; página exata de cada item não confirmada)",
+     "derivado": true,
+     "metodo": "conversão de UTM (E 733983, N 9071150) para WGS-84 pela fórmula de Krüger/Snyder, supondo zona 24 S; zona e datum não vêm do artigo, a conferir",
+     "rotulo": "[INFERÊNCIA]"
+    },
+    "longitude_deg": {
+     "valor": -36.875,
+     "unidade": "grau",
+     "fonte": "AGRARIA-2015-SILVA",
+     "local": "texto, descrição da área e da parcela (pp. 295 a 297; página exata de cada item não confirmada)",
+     "derivado": true,
+     "metodo": "mesma conversão de UTM, zona 24 S e WGS-84 supostos",
+     "rotulo": "[INFERÊNCIA]"
+    },
+    "altitude_m": {
+     "lacuna": "altitude da parcela não lida no artigo",
+     "onde_procurar": "texto completo do artigo (descrição da bacia) ou modelo de elevação do ponto; registrar a fonte do modelo de elevação no registro"
+    }
+   },
+   "periodo_da_medida": {
+    "fonte": "AGRARIA-2015-SILVA",
+    "local": "texto, período de monitoramento (pp. 295 a 297; página exata não confirmada)",
+    "inicio": "2012-01-01",
+    "fim": "2013-05-31",
+    "dias_2012": {
+     "valor": 366,
+     "unidade": "dia",
+     "fonte": "AGRARIA-2015-SILVA",
+     "local": "texto, período de monitoramento (pp. 295 a 297)"
+    },
+    "dias_2013": {
+     "valor": 151,
+     "unidade": "dia",
+     "fonte": "AGRARIA-2015-SILVA",
+     "local": "texto, período de monitoramento (pp. 295 a 297)"
+    }
+   },
+   "classe_de_solo": {
+    "fonte": "AGRARIA-2015-SILVA",
+    "local": "legenda da Fig. 4",
+    "classe": "Argissolo Amarelo Distrófico típico",
+    "observacao": "nomenclatura do SiBCS 2018 [EMB-CNPS-2018-SIBCS]; a legenda dá a classe, o artigo não traz perfil completo na leitura feita"
+   },
+   "serie_climatica": {
+    "regra": "Série diária da célula de 0,1° da grade BR-DWGD que contém o ponto da medida. A média do município não entra na validação (decisão 80).",
+    "decisao": "docs/DECISOES.md, decisão 80",
+    "resolucao_espacial": {
+     "valor": 0.1,
+     "unidade": "grau",
+     "fonte": "IJOC-2022-XAVIER",
+     "local": "descrição da grade BR-DWGD (resumo e seção de dados; página não confirmada); registro fontes.json, notas"
+    },
+    "variaveis_e_colunas": [
+     "date",
+     "pr",
+     "Tmax",
+     "Tmin",
+     "Rs",
+     "RH",
+     "u2",
+     "ETo"
+    ],
+    "versao_da_grade": "v3.2.4 (IJOC-2022-XAVIER); a série municipal do ZENODO-2024-BRDWGDMUN é v3.2.3 e não serve à validação (decisão 80)",
+    "indice_da_celula": {
+     "lacuna": "índices de linha e coluna da célula que contém o ponto, a calcular da latitude e da longitude do ponto sobre a grade de 0,1° do NetCDF",
+     "onde_procurar": "arquivos NetCDF da BR-DWGD (página do autor, DataClimaBR ou Google Earth Engine, conforme IJOC-2022-XAVIER)"
+    },
+    "extracao_da_serie": {
+     "lacuna": "série diária da célula não extraída (o shell da sessão não alcança a BR-DWGD)",
+     "onde_procurar": "tarefa do usuário ou do V2 com acesso à BR-DWGD; salvar o CSV com as colunas date, pr, Tmax, Tmin, Rs, RH, u2 e ETo"
+    }
+   },
+   "condicao_sem_cultura": {
+    "fonte": "AGRARIA-2015-SILVA",
+    "local": "texto, descrição da parcela (pp. 295 a 297)",
+    "descricao": "parcela de solo descoberto; o texto só diz que ela foi mantida descoberta, sem dizer o método de controle",
+    "declive_pct": {
+     "valor": 5,
+     "unidade": "%",
+     "fonte": "AGRARIA-2015-SILVA",
+     "local": "texto, descrição da parcela (p. 297)"
+    }
+   },
+   "variaveis_observadas": [
+    {
+     "variavel": "umidade do solo",
+     "unidade": "m3 m-3 ou % vol. (eixo da Fig. 6 não lido)",
+     "profundidade": {
+      "valor": 20,
+      "unidade": "cm",
+      "fonte": "AGRARIA-2015-SILVA",
+      "local": "texto, métodos (página não confirmada)"
+     },
+     "metodo": "TDR Campbell CS616 com datalogger CR1000",
+     "resolucao": {
+      "fonte": "AGRARIA-2015-SILVA",
+      "local": "texto (p. 295)",
+      "descricao": "o texto fala em monitoramento diário contínuo e usa valores médios"
+     },
+     "forma_do_dado": "figura",
+     "fonte": "AGRARIA-2015-SILVA",
+     "local": "Fig. 6 (umidade medida, solo descoberto; p. 298 ou 299), Fig. 7B (2012, p. 299), Fig. 9B (2013, p. 300); correlações nas Figs. 8B e 10B (p. 301 para a 10B)"
+    },
+    {
+     "variavel": "chuva e evapotranspiração de referência observadas no local",
+     "unidade": "mm (a confirmar)",
+     "profundidade": null,
+     "metodo": "estação climatológica automática perto da parcela (texto)",
+     "resolucao": "a confirmar na Fig. 5",
+     "forma_do_dado": "figura",
+     "fonte": "AGRARIA-2015-SILVA",
+     "local": "Fig. 5 (p. 298)",
+     "uso": "conferir a série da célula da BR-DWGD; não substitui a série padrão (decisão 80)"
+    }
+   ],
+   "parametros_solo": {
+    "name": {
+     "lacuna": "nome do arquivo de cenário",
+     "onde_procurar": "decisão do V2; sugestão: usar o id do cenário"
+    },
+    "latitude_deg": "ver local.latitude_deg",
+    "longitude_deg": "ver local.longitude_deg",
+    "altitude_m": "ver local.altitude_m (lacuna)",
+    "area_m2": {
+     "valor": 49.5,
+     "unidade": "m2",
+     "fonte": "AGRARIA-2015-SILVA",
+     "local": "texto, descrição da área e da parcela (pp. 295 a 297; página exata de cada item não confirmada)",
+     "derivado": true,
+     "metodo": "produto de 4,5 m por 11,0 m da parcela de solo descoberto (valor impresso no registro como 49,5 m2)",
+     "rotulo": "[INFERÊNCIA]"
+    },
+    "depth_m": {
+     "lacuna": "profundidade da camada do modelo para este solo (o sensor TDR está a 20 cm; a profundidade do solo e a da raiz não constam)",
+     "onde_procurar": "texto completo do artigo e levantamento do solo da Bacia do Mimoso (Embrapa Solos/UFRPE); a escolha da camada do modelo é do especialista-dominio"
+    },
+    "theta_fc": {
+     "lacuna": "umidade na capacidade de campo",
+     "onde_procurar": "artigo completo (tabela de parâmetros do solo usada no modelo hidrológico) e Montenegro/UFPE da Bacia do Mimoso"
+    },
+    "theta_wp": {
+     "lacuna": "umidade no ponto de murcha",
+     "onde_procurar": "mesma fonte da capacidade de campo"
+    },
+    "theta_dry": {
+     "lacuna": "umidade seca ao ar",
+     "onde_procurar": "mesma fonte; se faltar, decisão do especialista-dominio com rótulo [MODELO]"
+    },
+    "theta_initial": {
+     "lacuna": "umidade inicial em 01/01/2012",
+     "onde_procurar": "primeiro ponto da Fig. 6 ou 7B por digitalização; entra como [INFERÊNCIA]"
+    },
+    "curve_number": {
+     "lacuna": "curva-número da parcela",
+     "onde_procurar": "NRCS NEH-630 por classe hidrológica do solo, escolhida pelo especialista-dominio (decisão de projeto, não do artigo)"
+    },
+    "kc_max": {
+     "lacuna": "Kc máximo do solo nu",
+     "onde_procurar": "decisão do especialista-dominio; FAO-56 [FONTE:FAO-1998-FAO56]; não é parâmetro do artigo"
+    },
+    "rew_mm": {
+     "lacuna": "água facilmente evaporável (REW)",
+     "onde_procurar": "FAO-56 Tabela 19 por textura; decisão do especialista-dominio"
+    }
+   },
+   "situacao": "recomendado",
+   "risco": {
+    "nivel": "médio",
+    "motivos": [
+     "umidade observada só em figuras (Figs. 6, 7B e 9B); exige digitalização",
+     "coordenadas derivadas de UTM com zona e datum supostos",
+     "nenhum parâmetro hidráulico do solo lido; todos em lacuna",
+     "série de 20 cm de TDR é uma profundidade só; o balanço do modelo é de uma camada"
+    ]
+   },
+   "pendencias": [
+    "confirmar a página da Fig. 6 (p. 298 ou 299), o eixo e a unidade da umidade",
+    "confirmar zona UTM e datum da parcela",
+    "ler no artigo completo os parâmetros hidráulicos do solo e a altitude",
+    "extrair a série da célula da BR-DWGD",
+    "digitalizar as Figs. 6, 7B e 9B"
+   ]
+  },
+  {
+   "id": "cerrado-planaltina-df",
+   "regiao": "Cerrado",
+   "local": {
+    "municipio": {
+     "fonte": "PAB-1980-ESPINOZA",
+     "local": "rodapé da p. 283 (só caixa postal e CEP) e texto",
+     "nome": "Planaltina",
+     "uf": "DF",
+     "observacao": "Embrapa CPAC; o artigo não dá coordenadas nem altitude"
+    },
+    "latitude_deg": {
+     "lacuna": "coordenadas da parcela do CPAC em Planaltina",
+     "onde_procurar": "Embrapa Cerrados (localização da sede e do campo experimental) ou estação do INMET Planaltina; registrar a fonte antes de usar"
+    },
+    "longitude_deg": {
+     "lacuna": "idem",
+     "onde_procurar": "idem"
+    },
+    "altitude_m": {
+     "lacuna": "altitude da parcela",
+     "onde_procurar": "idem"
+    }
+   },
+   "periodo_da_medida": {
+    "fonte": "PAB-1980-ESPINOZA",
+    "local": "texto, métodos (p. 285; período da estação chuvosa pela nota do registro)",
+    "descricao": "estação chuvosa de dezembro de 1978 a março de 1979",
+    "leituras_diarias_veranico": {
+     "inicio": "1979-02-23",
+     "fim": "1979-03-05"
+    },
+    "observacao": "não confirmado se as leituras diárias do veranico valem para a parcela nua"
+   },
+   "classe_de_solo": {
+    "fonte": "PAB-1980-ESPINOZA",
+    "local": "texto e Tabela 1 (p. 285)",
+    "classes": [
+     "Latossolo Vermelho-Escuro (LVE)",
+     "Latossolo Vermelho-Amarelo (LVA)"
+    ],
+    "observacao": "siglas e nomes dos autores; o Anexo I do SiBCS 2018 (p. 342, EMB-CNPS-2018-SIBCS) só correlaciona no nível de ordem, então a correspondência com as classes de 2018 fica em aberto"
+   },
+   "serie_climatica": {
+    "regra": "Série diária da célula de 0,1° da grade BR-DWGD que contém o ponto da medida. A média do município não entra na validação (decisão 80).",
+    "decisao": "docs/DECISOES.md, decisão 80",
+    "resolucao_espacial": {
+     "valor": 0.1,
+     "unidade": "grau",
+     "fonte": "IJOC-2022-XAVIER",
+     "local": "descrição da grade BR-DWGD (resumo e seção de dados; página não confirmada); registro fontes.json, notas"
+    },
+    "variaveis_e_colunas": [
+     "date",
+     "pr",
+     "Tmax",
+     "Tmin",
+     "Rs",
+     "RH",
+     "u2",
+     "ETo"
+    ],
+    "versao_da_grade": "v3.2.4 (IJOC-2022-XAVIER); a série municipal do ZENODO-2024-BRDWGDMUN é v3.2.3 e não serve à validação (decisão 80)",
+    "indice_da_celula": {
+     "lacuna": "índices de linha e coluna da célula que contém o ponto, a calcular da latitude e da longitude do ponto sobre a grade de 0,1° do NetCDF",
+     "onde_procurar": "arquivos NetCDF da BR-DWGD (página do autor, DataClimaBR ou Google Earth Engine, conforme IJOC-2022-XAVIER)"
+    },
+    "extracao_da_serie": {
+     "lacuna": "série diária da célula não extraída (o shell da sessão não alcança a BR-DWGD)",
+     "onde_procurar": "tarefa do usuário ou do V2 com acesso à BR-DWGD; salvar o CSV com as colunas date, pr, Tmax, Tmin, Rs, RH, u2 e ETo"
+    }
+   },
+   "condicao_sem_cultura": {
+    "fonte": "PAB-1980-ESPINOZA",
+    "local": "texto, métodos (pp. 285 e 288)",
+    "descricao": "parcela nua limpa à mão da vegetação rasteira de Cerrado, sem irrigação suplementar; o LVA só foi estudado nu",
+    "dimensoes_parcela_m": {
+     "valor": [
+      20,
+      10
+     ],
+     "unidade": "m",
+     "fonte": "PAB-1980-ESPINOZA",
+     "local": "texto, métodos (p. 285), valor aproximado"
+    }
+   },
+   "variaveis_observadas": [
+    {
+     "variavel": "potencial matricial da água no solo (LVE nu)",
+     "unidade": "bar",
+     "profundidade": {
+      "valor": [
+       5,
+       10,
+       20,
+       30,
+       50,
+       75,
+       90,
+       120
+      ],
+      "unidade": "cm",
+      "fonte": "PAB-1980-ESPINOZA",
+      "local": "texto, métodos (página não confirmada)"
+     },
+     "metodo": "tensiômetros em duas baterias por parcela",
+     "resolucao": {
+      "lacuna": "passo de tempo plotado (diário ou periódico) não confirmado",
+      "onde_procurar": "Fig. 6 aberta como imagem, e o texto das pp. 285 a 289"
+     },
+     "forma_do_dado": "figura",
+     "fonte": "PAB-1980-ESPINOZA",
+     "local": "Fig. 6 (p. 287)"
+    },
+    {
+     "variavel": "potencial matricial da água no solo (LVA nu)",
+     "unidade": "bar",
+     "profundidade": {
+      "valor": [
+       5,
+       10,
+       20,
+       30,
+       50,
+       75,
+       90,
+       120
+      ],
+      "unidade": "cm",
+      "fonte": "PAB-1980-ESPINOZA",
+      "local": "texto, métodos (página não confirmada)"
+     },
+     "metodo": "tensiômetros em duas baterias por parcela",
+     "resolucao": {
+      "lacuna": "idem",
+      "onde_procurar": "Fig. 7 aberta como imagem"
+     },
+     "forma_do_dado": "figura",
+     "fonte": "PAB-1980-ESPINOZA",
+     "local": "Fig. 7 (p. 288)"
+    },
+    {
+     "variavel": "umidade gravimétrica",
+     "unidade": "a confirmar (fração da massa seca)",
+     "profundidade": {
+      "valor": [
+       [
+        0,
+        15
+       ],
+       [
+        15,
+        30
+       ],
+       [
+        30,
+        45
+       ],
+       [
+        45,
+        60
+       ],
+       [
+        60,
+        90
+       ],
+       [
+        90,
+        120
+       ]
+      ],
+      "unidade": "cm",
+      "fonte": "PAB-1980-ESPINOZA",
+      "local": "texto, métodos (página não confirmada), camadas de amostragem"
+     },
+     "metodo": "amostragem gravimétrica diária no veranico (a confirmar para a parcela nua)",
+     "resolucao": "diária no veranico, não confirmada para a parcela nua",
+     "forma_do_dado": "não localizada em tabela",
+     "fonte": "PAB-1980-ESPINOZA",
+     "local": "texto, métodos (p. 285)"
+    },
+    {
+     "variavel": "chuva diária (estações Principal para o LVE e Chapada para o LVA)",
+     "unidade": "mm (a confirmar)",
+     "profundidade": null,
+     "metodo": "pluviômetro",
+     "resolucao": "a confirmar",
+     "forma_do_dado": "figura",
+     "fonte": "PAB-1980-ESPINOZA",
+     "local": "Fig. 2 (p. 285)",
+     "uso": "conferir a série da célula; não substitui a série padrão (decisão 80)"
+    },
+    {
+     "variavel": "curva potencial x umidade e densidade do solo",
+     "unidade": "a confirmar",
+     "profundidade": null,
+     "metodo": "calibração em laboratório e amostragem",
+     "resolucao": "não se aplica",
+     "forma_do_dado": "figura",
+     "fonte": "PAB-1980-ESPINOZA",
+     "local": "Figs. 3 e 4 (p. 286) e Fig. 5 (p. 287)",
+     "uso": "base para derivar theta_fc, theta_wp e theta_initial dos valores de potencial, com o método e as condições do artigo"
+    }
+   ],
+   "parametros_solo": {
+    "name": {
+     "lacuna": "nome do arquivo de cenário",
+     "onde_procurar": "decisão do V2"
+    },
+    "latitude_deg": "ver local (lacuna)",
+    "longitude_deg": "ver local (lacuna)",
+    "altitude_m": "ver local (lacuna)",
+    "area_m2": {
+     "valor": 200,
+     "unidade": "m2",
+     "fonte": "PAB-1980-ESPINOZA",
+     "local": "texto, métodos (p. 285)",
+     "derivado": true,
+     "metodo": "produto de 20 m por 10 m, valor aproximado do artigo",
+     "rotulo": "[INFERÊNCIA]"
+    },
+    "depth_m": {
+     "lacuna": "profundidade do solo do modelo",
+     "onde_procurar": "Tabela 1 (p. 285) e as camadas de amostragem até 120 cm; escolha do especialista-dominio"
+    },
+    "theta_fc": {
+     "lacuna": "capacidade de campo",
+     "onde_procurar": "Tabela 1 (p. 285) e Figs. 3 e 4 (p. 286) com a tensão de capacidade de campo escolhida pelo especialista-dominio e rotulada"
+    },
+    "theta_wp": {
+     "lacuna": "ponto de murcha",
+     "onde_procurar": "Figs. 3 e 4 (p. 286), com a tensão de 15 bar convertida pela curva do artigo"
+    },
+    "theta_dry": {
+     "lacuna": "umidade seca ao ar",
+     "onde_procurar": "decisão do especialista-dominio [MODELO]"
+    },
+    "theta_initial": {
+     "lacuna": "umidade inicial",
+     "onde_procurar": "primeira leitura de potencial da Fig. 6 ou 7 convertida pela curva das Figs. 3 e 4 [INFERÊNCIA]"
+    },
+    "curve_number": {
+     "lacuna": "curva-número",
+     "onde_procurar": "NRCS NEH-630 por classe hidrológica (decisão de projeto)"
+    },
+    "kc_max": {
+     "lacuna": "Kc máximo do solo nu",
+     "onde_procurar": "FAO-56 (decisão do especialista-dominio)"
+    },
+    "rew_mm": {
+     "lacuna": "REW",
+     "onde_procurar": "FAO-56 Tabela 19 por textura (decisão do especialista-dominio)"
+    }
+   },
+   "situacao": "recomendado",
+   "risco": {
+    "nivel": "alto",
+    "motivos": [
+     "observada só em figuras, com eixos, unidades e passo de tempo não confirmados",
+     "variável é potencial matricial, não umidade; a conversão depende da curva do artigo",
+     "coordenadas e altitude ausentes; a célula da BR-DWGD depende de fonte externa para o ponto",
+     "leituras diárias confirmadas só para o veranico, e não para a parcela nua"
+    ]
+   },
+   "pendencias": [
+    "abrir as Figs. 6 e 7 como imagem e registrar eixos, unidades e passo de tempo",
+    "confirmar se há leitura diária na parcela nua de 23/02 a 05/03/1979",
+    "registrar coordenadas do ponto em fonte aberta",
+    "transcrever a Tabela 1 (p. 285)",
+    "extrair a série da célula da BR-DWGD"
+   ]
+  },
+  {
+   "id": "sudeste-piracicaba-sp",
+   "regiao": "Sudeste",
+   "local": {
+    "municipio": {
+     "fonte": "USP-2005-QUAGLIA",
+     "local": "seção 3.1 (Local)",
+     "nome": "Piracicaba",
+     "uf": "SP",
+     "observacao": "ESALQ/USP; a leitura não trouxe número de página; só seção e figura"
+    },
+    "latitude_deg": {
+     "valor": -22.7083,
+     "unidade": "grau",
+     "fonte": "USP-2005-QUAGLIA",
+     "local": "seção 3.1 (Local)",
+     "derivado": true,
+     "metodo": "22° 42' 30'' S convertido para graus decimais (22 + 42/60 + 30/3600), sinal negativo para o sul",
+     "rotulo": "[INFERÊNCIA]"
+    },
+    "longitude_deg": {
+     "valor": -47.6333,
+     "unidade": "grau",
+     "fonte": "USP-2005-QUAGLIA",
+     "local": "seção 3.1 (Local)",
+     "derivado": true,
+     "metodo": "47° 38' 0'' O convertido para graus decimais (47 + 38/60), sinal negativo para o oeste",
+     "rotulo": "[INFERÊNCIA]"
+    },
+    "altitude_m": {
+     "valor": 546,
+     "unidade": "m",
+     "fonte": "USP-2005-QUAGLIA",
+     "local": "seção 3.1 (Local)"
+    }
+   },
+   "periodo_da_medida": {
+    "fonte": "USP-2005-QUAGLIA",
+    "local": "texto, monitoramento (página não confirmada) e Figs. 16 e 17",
+    "monitoramento": {
+     "inicio": "2003-06-20",
+     "fim": "2003-10-31"
+    },
+    "janelas_das_figuras": [
+     {
+      "figura": "Fig. 16",
+      "dia_do_ano_inicio": 192,
+      "dia_do_ano_fim": 218,
+      "data_inicio": "2003-07-11",
+      "data_fim": "2003-08-06"
+     },
+     {
+      "figura": "Fig. 17",
+      "dia_do_ano_inicio": 262,
+      "dia_do_ano_fim": 279,
+      "data_inicio": "2003-09-19",
+      "data_fim": "2003-10-06"
+     }
+    ],
+    "metodo_das_datas": "datas derivadas do dia do ano de 2003 (ano não bissexto) [INFERÊNCIA]"
+   },
+   "classe_de_solo": {
+    "fonte": "USP-2005-QUAGLIA",
+    "local": "seção 3.3 (Solo)",
+    "classe": "Nitossolo Vermelho distrófico latossólico (NVdf)",
+    "textura": "argiloso a muito argiloso (registro fontes.json, notas; seção não confirmada)"
+   },
+   "serie_climatica": {
+    "regra": "Série diária da célula de 0,1° da grade BR-DWGD que contém o ponto da medida. A média do município não entra na validação (decisão 80).",
+    "decisao": "docs/DECISOES.md, decisão 80",
+    "resolucao_espacial": {
+     "valor": 0.1,
+     "unidade": "grau",
+     "fonte": "IJOC-2022-XAVIER",
+     "local": "descrição da grade BR-DWGD (resumo e seção de dados; página não confirmada); registro fontes.json, notas"
+    },
+    "variaveis_e_colunas": [
+     "date",
+     "pr",
+     "Tmax",
+     "Tmin",
+     "Rs",
+     "RH",
+     "u2",
+     "ETo"
+    ],
+    "versao_da_grade": "v3.2.4 (IJOC-2022-XAVIER); a série municipal do ZENODO-2024-BRDWGDMUN é v3.2.3 e não serve à validação (decisão 80)",
+    "indice_da_celula": {
+     "lacuna": "índices de linha e coluna da célula que contém o ponto, a calcular da latitude e da longitude do ponto sobre a grade de 0,1° do NetCDF",
+     "onde_procurar": "arquivos NetCDF da BR-DWGD (página do autor, DataClimaBR ou Google Earth Engine, conforme IJOC-2022-XAVIER)"
+    },
+    "extracao_da_serie": {
+     "lacuna": "série diária da célula não extraída (o shell da sessão não alcança a BR-DWGD)",
+     "onde_procurar": "tarefa do usuário ou do V2 com acesso à BR-DWGD; salvar o CSV com as colunas date, pr, Tmax, Tmin, Rs, RH, u2 e ETo"
+    }
+   },
+   "condicao_sem_cultura": {
+    "fonte": "USP-2005-QUAGLIA",
+    "local": "texto, métodos e figuras (páginas não confirmadas)",
+    "descricao": "superfície do solo exposta nos lisímetros. Desde 09/09/2003 (dia 252) as paredes laterais ficaram sombreadas com sombrite e palha. Em 15/10/2003 (dia 288) lona e palha cobriram os lisímetros até 20/10 para parar a evaporação durante a irrigação; excluir essa janela da comparação.",
+    "observacao_data": "20/10 é o dia 293 em 2003, e a nota do registro diz dia 294; conferir no texto"
+   },
+   "variaveis_observadas": [
+    {
+     "variavel": "evaporação do solo exposto somada à drenagem (Es + D)",
+     "unidade": "mm dia-1",
+     "profundidade": {
+      "valor": 0.8,
+      "unidade": "m",
+      "fonte": "USP-2005-QUAGLIA",
+      "local": "descrição do lisímetro (seção de materiais e métodos; página não confirmada)",
+      "observacao": "profundidade do tanque do lisímetro"
+     },
+     "metodo": "dois lisímetros de pesagem (Lis 1 e Lis 2) com célula de carga para massa e outra para drenagem; evaporação por diferença de massa à meia-noite",
+     "resolucao": {
+      "fonte": "USP-2005-QUAGLIA",
+      "local": "texto, métodos",
+      "descricao": "leitura do datalogger a cada 30 s, média e registro a cada 15 min e a cada hora; valor diário por diferença de massa à meia-noite"
+     },
+     "forma_do_dado": "figura",
+     "fonte": "USP-2005-QUAGLIA",
+     "local": "Figs. 16 e 17 (mm dia-1 plotados)",
+     "observacao": "a drenagem não foi medida de forma regular por falha da célula de carga; Es + D tem drenagem não separada em alguns períodos"
+    },
+    {
+     "variavel": "umidade e temperatura do solo às 8 h",
+     "unidade": "a confirmar",
+     "profundidade": {
+      "valor": [
+       15,
+       50
+      ],
+      "unidade": "cm",
+      "fonte": "USP-2005-QUAGLIA",
+      "local": "Tabela 5 (título na lista de tabelas)"
+     },
+     "metodo": "sensores do Lis 1",
+     "resolucao": "uma leitura por dia às 8 h, dias 252 a 272 (a confirmar)",
+     "forma_do_dado": "tabela",
+     "fonte": "USP-2005-QUAGLIA",
+     "local": "Tabela 5",
+     "observacao": "tabela numérica, ainda não transcrita"
+    },
+    {
+     "variavel": "evaporação horária e ETo horária do dia 275",
+     "unidade": "a confirmar",
+     "profundidade": null,
+     "metodo": "lisímetro de pesagem",
+     "resolucao": "horária",
+     "forma_do_dado": "tabela",
+     "fonte": "USP-2005-QUAGLIA",
+     "local": "Apêndice 4",
+     "uso": "reservado ao V6 e a ciclo diário; não é variável do balanço diário"
+    },
+    {
+     "variavel": "chuva, radiação, temperatura, umidade, vento e evaporação do tanque Classe A",
+     "unidade": "a confirmar",
+     "profundidade": null,
+     "metodo": "estação do local",
+     "resolucao": "a confirmar",
+     "forma_do_dado": "figura",
+     "fonte": "USP-2005-QUAGLIA",
+     "local": "Figs. 7 a 9 (dias 172 a 292) e Apêndice 1 (chuva)",
+     "uso": "conferir a série da célula; não substitui a série padrão (decisão 80)"
+    }
+   ],
+   "parametros_solo": {
+    "name": {
+     "lacuna": "nome do arquivo de cenário",
+     "onde_procurar": "decisão do V2"
+    },
+    "latitude_deg": "ver local.latitude_deg",
+    "longitude_deg": "ver local.longitude_deg",
+    "altitude_m": "ver local.altitude_m",
+    "area_m2": {
+     "valor": 0.785,
+     "unidade": "m2",
+     "fonte": "USP-2005-QUAGLIA",
+     "local": "descrição do lisímetro (diâmetro de 1,0 m; seção de materiais e métodos, página não confirmada)",
+     "derivado": true,
+     "metodo": "área do círculo, pi vezes o quadrado de 0,5 m",
+     "rotulo": "[INFERÊNCIA]"
+    },
+    "depth_m": {
+     "valor": 0.8,
+     "unidade": "m",
+     "fonte": "USP-2005-QUAGLIA",
+     "local": "descrição do lisímetro (seção de materiais e métodos; página não confirmada)",
+     "observacao": "profundidade do tanque; adotá-la como profundidade da camada do modelo é decisão do especialista-dominio"
+    },
+    "capacidade_de_agua_disponivel": {
+     "valor": 75,
+     "unidade": "mm",
+     "fonte": "USP-2005-QUAGLIA",
+     "local": "seção 3.3 (Solo): 'a CAD utilizada foi de 75 mm'",
+     "observacao": "o registro anota 0,5 m de profundidade; o trecho lido não confirma a profundidade"
+    },
+    "theta_fc": {
+     "lacuna": "capacidade de campo",
+     "onde_procurar": "Tabela 5 (umidade às 8 h) e dissertação completa (seção do solo); ou Embrapa Solos para Nitossolo"
+    },
+    "theta_wp": {
+     "lacuna": "ponto de murcha",
+     "onde_procurar": "idem"
+    },
+    "theta_dry": {
+     "lacuna": "umidade seca ao ar",
+     "onde_procurar": "decisão do especialista-dominio [MODELO]"
+    },
+    "theta_initial": {
+     "lacuna": "umidade inicial",
+     "onde_procurar": "Tabela 5 (dia 252 em diante) ou a primeira medida do período escolhido [INFERÊNCIA]"
+    },
+    "curve_number": {
+     "lacuna": "curva-número",
+     "onde_procurar": "NRCS NEH-630 (decisão de projeto)"
+    },
+    "kc_max": {
+     "lacuna": "Kc máximo do solo nu",
+     "onde_procurar": "FAO-56 (decisão do especialista-dominio)"
+    },
+    "rew_mm": {
+     "lacuna": "REW",
+     "onde_procurar": "FAO-56 Tabela 19 por textura (decisão do especialista-dominio)"
+    }
+   },
+   "situacao": "recomendado",
+   "risco": {
+    "nivel": "alto",
+    "motivos": [
+     "série diária de Es só plotada (Figs. 16 e 17), em 27 e 18 dias; dado curto",
+     "drenagem não medida de forma regular; Es + D mistura dois termos",
+     "ambiguidade sobre qual lisímetro e quais dias cada figura traz",
+     "números de página não confirmados"
+    ]
+   },
+   "pendencias": [
+    "abrir o PDF e confirmar a página das Figs. 16 e 17 e da Tabela 5",
+    "decidir se a comparação usa Es + D ou só os dias sem drenagem",
+    "digitalizar as Figs. 16 e 17",
+    "transcrever a Tabela 5",
+    "conferir 20/10/2003 como dia 293 ou 294",
+    "extrair a série da célula da BR-DWGD"
+   ]
+  },
+  {
+   "id": "sul-eldorado-do-sul-rs",
+   "regiao": "Sul",
+   "local": {
+    "municipio": {
+     "fonte": "PAB-2010-DALMAGO",
+     "local": "p. 781, Material e Métodos",
+     "nome": "Eldorado do Sul",
+     "uf": "RS"
+    },
+    "latitude_deg": {
+     "valor": -30.0833,
+     "unidade": "grau",
+     "fonte": "PAB-2010-DALMAGO",
+     "local": "p. 781, Material e Métodos",
+     "derivado": true,
+     "metodo": "30°05' S convertido para graus decimais (30 + 5/60), sinal negativo para o sul",
+     "rotulo": "[INFERÊNCIA]"
+    },
+    "longitude_deg": {
+     "valor": -51.65,
+     "unidade": "grau",
+     "fonte": "PAB-2010-DALMAGO",
+     "local": "p. 781, Material e Métodos",
+     "derivado": true,
+     "metodo": "51°39' O convertido para graus decimais (51 + 39/60), sinal negativo para o oeste",
+     "rotulo": "[INFERÊNCIA]"
+    },
+    "altitude_m": {
+     "valor": 40,
+     "unidade": "m",
+     "fonte": "PAB-2010-DALMAGO",
+     "local": "p. 781, Material e Métodos"
+    }
+   },
+   "periodo_da_medida": {
+    "fonte": "PAB-2010-DALMAGO",
+    "local": "Tabela 1 (p. 782) e texto",
+    "descricao": "verões de 2001/2002, 2002/2003 e 2004/2005; cada período de secagem começa após chuva de 15 mm ou mais ou após irrigação",
+    "limiar_de_chuva": {
+     "valor": 15,
+     "unidade": "mm",
+     "fonte": "PAB-2010-DALMAGO",
+     "local": "texto, Material e Métodos (página não confirmada)"
+    },
+    "datas_exatas_dos_periodos": {
+     "lacuna": "datas exatas de cada período de secagem",
+     "onde_procurar": "Tabela 1 (p. 782), a transcrever do PDF"
+    }
+   },
+   "classe_de_solo": {
+    "fonte": "PAB-2010-DALMAGO",
+    "local": "p. 781, Material e Métodos",
+    "classe": "Argissolo Vermelho Distrófico típico",
+    "textura_preparo_convencional": {
+     "areia_pct": {
+      "valor": 42,
+      "unidade": "%",
+      "fonte": "PAB-2010-DALMAGO",
+      "local": "p. 781"
+     },
+     "silte_pct": {
+      "valor": 27,
+      "unidade": "%",
+      "fonte": "PAB-2010-DALMAGO",
+      "local": "p. 781"
+     },
+     "argila_pct": {
+      "valor": 31,
+      "unidade": "%",
+      "fonte": "PAB-2010-DALMAGO",
+      "local": "p. 781"
+     }
+    }
+   },
+   "serie_climatica": {
+    "regra": "Série diária da célula de 0,1° da grade BR-DWGD que contém o ponto da medida. A média do município não entra na validação (decisão 80).",
+    "decisao": "docs/DECISOES.md, decisão 80",
+    "resolucao_espacial": {
+     "valor": 0.1,
+     "unidade": "grau",
+     "fonte": "IJOC-2022-XAVIER",
+     "local": "descrição da grade BR-DWGD (resumo e seção de dados; página não confirmada); registro fontes.json, notas"
+    },
+    "variaveis_e_colunas": [
+     "date",
+     "pr",
+     "Tmax",
+     "Tmin",
+     "Rs",
+     "RH",
+     "u2",
+     "ETo"
+    ],
+    "versao_da_grade": "v3.2.4 (IJOC-2022-XAVIER); a série municipal do ZENODO-2024-BRDWGDMUN é v3.2.3 e não serve à validação (decisão 80)",
+    "indice_da_celula": {
+     "lacuna": "índices de linha e coluna da célula que contém o ponto, a calcular da latitude e da longitude do ponto sobre a grade de 0,1° do NetCDF",
+     "onde_procurar": "arquivos NetCDF da BR-DWGD (página do autor, DataClimaBR ou Google Earth Engine, conforme IJOC-2022-XAVIER)"
+    },
+    "extracao_da_serie": {
+     "lacuna": "série diária da célula não extraída (o shell da sessão não alcança a BR-DWGD)",
+     "onde_procurar": "tarefa do usuário ou do V2 com acesso à BR-DWGD; salvar o CSV com as colunas date, pr, Tmax, Tmin, Rs, RH, u2 e ETo"
+    }
+   },
+   "condicao_sem_cultura": {
+    "fonte": "PAB-2010-DALMAGO",
+    "local": "texto, Material e Métodos (página não confirmada) e Tabela 2 (p. 784)",
+    "descricao": "tratamento 'sem plantas' (SP) do preparo convencional (PC); sistemas desde o inverno de 1995"
+   },
+   "variaveis_observadas": [
+    {
+     "variavel": "evaporação da água do solo (SP, preparo convencional)",
+     "unidade": "mm",
+     "profundidade": {
+      "valor": 15,
+      "unidade": "cm",
+      "fonte": "PAB-2010-DALMAGO",
+      "local": "texto, Material e Métodos (página não confirmada)",
+      "observacao": "altura do monólito do microlisímetro; a evaporação é da camada do monólito"
+     },
+     "metodo": "microlisímetro de PVC com monólito intacto, por diferença de massa entre pesagens consecutivas; viés de +11% sobre o lisímetro de pesagem",
+     "resolucao": {
+      "fonte": "PAB-2010-DALMAGO",
+      "local": "texto, Material e Métodos (página não confirmada)",
+      "descricao": "pesagem por volta das 9 h, diária ou a cada no máximo três dias"
+     },
+     "forma_do_dado": "tabela e figura",
+     "fonte": "PAB-2010-DALMAGO",
+     "local": "Tabela 2 (p. 784, acumulada por período, PC e SP), Fig. 1 (p. 787, sem irrigação) e Fig. 2 (p. 788, com irrigação)",
+     "vies_do_microlisimetro": {
+      "valor": 11,
+      "unidade": "%",
+      "fonte": "PAB-2010-DALMAGO",
+      "local": "Fig. 3 (p. 789)",
+      "observacao": "superestima em média o lisímetro de pesagem; ±0,3 mm/dia"
+     },
+     "janela_de_validacao_do_metodo": {
+      "inicio": "2005-01-06",
+      "fim": "2005-02-02",
+      "fonte": "PAB-2010-DALMAGO",
+      "local": "texto, Material e Métodos (página não confirmada)"
+     }
+    },
+    {
+     "variavel": "densidade do solo e umidade volumétrica por período",
+     "unidade": "Mg m-3 e cm3 cm-3",
+     "profundidade": "a confirmar no PDF",
+     "metodo": "amostragem do monólito",
+     "resolucao": "uma medida por período de secagem",
+     "forma_do_dado": "tabela",
+     "fonte": "PAB-2010-DALMAGO",
+     "local": "Tabela 3 (p. 785)",
+     "observacao": "valores ainda não transcritos"
+    },
+    {
+     "variavel": "temperatura do ar e radiação global por período",
+     "unidade": "a confirmar",
+     "profundidade": null,
+     "metodo": "estação automática próxima",
+     "resolucao": "média por período",
+     "forma_do_dado": "tabela",
+     "fonte": "PAB-2010-DALMAGO",
+     "local": "Tabela 1 (p. 782) e texto (p. 783)",
+     "uso": "conferir a célula; não substitui a série padrão (decisão 80)"
+    }
+   ],
+   "parametros_solo": {
+    "name": {
+     "lacuna": "nome do arquivo de cenário",
+     "onde_procurar": "decisão do V2"
+    },
+    "latitude_deg": "ver local.latitude_deg",
+    "longitude_deg": "ver local.longitude_deg",
+    "altitude_m": "ver local.altitude_m",
+    "area_m2": {
+     "valor": 0.0177,
+     "unidade": "m2",
+     "fonte": "PAB-2010-DALMAGO",
+     "local": "texto, Material e Métodos (página não confirmada; diâmetro de 0,15 m do microlisímetro)",
+     "derivado": true,
+     "metodo": "área do círculo, pi vezes o quadrado de 0,075 m",
+     "rotulo": "[INFERÊNCIA]"
+    },
+    "depth_m": {
+     "valor": 0.15,
+     "unidade": "m",
+     "fonte": "PAB-2010-DALMAGO",
+     "local": "texto, Material e Métodos (página não confirmada)",
+     "observacao": "altura do monólito; adotar como camada do modelo é decisão do especialista-dominio"
+    },
+    "theta_fc": {
+     "lacuna": "capacidade de campo",
+     "onde_procurar": "Tabela 3 (p. 785) não traz CC; levantar em Embrapa Clima Temperado ou UFRGS (Argissolo Vermelho de Eldorado do Sul) e registrar"
+    },
+    "theta_wp": {
+     "lacuna": "ponto de murcha",
+     "onde_procurar": "idem"
+    },
+    "theta_dry": {
+     "lacuna": "umidade seca ao ar",
+     "onde_procurar": "decisão do especialista-dominio [MODELO]"
+    },
+    "theta_initial": {
+     "lacuna": "umidade inicial de cada período",
+     "onde_procurar": "Tabela 3 (p. 785), umidade volumétrica por período, a transcrever e conferir a profundidade"
+    },
+    "curve_number": {
+     "lacuna": "curva-número",
+     "onde_procurar": "NRCS NEH-630 (decisão de projeto)"
+    },
+    "kc_max": {
+     "lacuna": "Kc máximo do solo nu",
+     "onde_procurar": "FAO-56 (decisão do especialista-dominio)"
+    },
+    "rew_mm": {
+     "lacuna": "REW",
+     "onde_procurar": "FAO-56 Tabela 19 por textura (decisão do especialista-dominio)"
+    }
+   },
+   "situacao": "recomendado",
+   "risco": {
+    "nivel": "médio",
+    "motivos": [
+     "a variável é a evaporação acumulada por período (Tabela 2), com séries diárias só em figura",
+     "o monólito é de 15 cm, mais raso que a camada do modelo de uma camada",
+     "o texto e a Tabela 1 divergem sobre quais períodos têm irrigação",
+     "o microlisímetro superestima em média 11% o lisímetro de pesagem"
+    ]
+   },
+   "pendencias": [
+    "conferir no PDF quais períodos são sem irrigação (texto contra Tabela 1)",
+    "confirmar o eixo da Fig. 1 (taxa diária ou acumulada)",
+    "transcrever as Tabelas 1, 2 e 3",
+    "extrair a série da célula da BR-DWGD"
+   ]
+  },
+  {
+   "id": "amazonia-km77-pa",
+   "regiao": "Amazônia",
+   "local": {
+    "municipio": {
+     "fonte": "ORNL-2010-LBACD03",
+     "local": "seção 'Site boundaries' (tabela)",
+     "candidatos": [
+      "Santarém",
+      "Belterra"
+     ],
+     "uf": "PA",
+     "observacao": "o guia diz 'ao sul de Santarém'; ESPCIENT-2010-OLIVEIRAJUNIOR chama a região de Belterra; decidir pelas coordenadas e pela malha municipal do IBGE"
+    },
+    "latitude_deg": {
+     "valor": -3.0202,
+     "unidade": "grau",
+     "fonte": "ORNL-2010-LBACD03",
+     "local": "seção 'Site boundaries' (tabela)",
+     "datum": "WGS-84"
+    },
+    "longitude_deg": {
+     "valor": -54.89425,
+     "unidade": "grau",
+     "fonte": "ORNL-2010-LBACD03",
+     "local": "seção 'Site boundaries' (tabela)",
+     "datum": "WGS-84"
+    },
+    "altitude_m": {
+     "lacuna": "altitude do tower de pastagem",
+     "onde_procurar": "guia do ORNL não traz; modelo de elevação ou artigos do LBA para o km 77 (Fitzjarrald e Sakai)"
+    }
+   },
+   "periodo_da_medida": {
+    "fonte": "ORNL-2010-LBACD03",
+    "local": "seção 'Cropping and land use practices' (tabela de períodos bare)",
+    "janelas_bare_dia_juliano": [
+     {
+      "inicio_dia": 319,
+      "inicio_ano": 2001,
+      "fim_dia": 54,
+      "fim_ano": 2002
+     },
+     {
+      "inicio_dia": 355,
+      "inicio_ano": 2002,
+      "fim_dia": 1,
+      "fim_ano": 2003
+     },
+     {
+      "inicio_dia": 126,
+      "inicio_ano": 2003,
+      "fim_dia": 134,
+      "fim_ano": 2003
+     },
+     {
+      "inicio_dia": 2,
+      "inicio_ano": 2004,
+      "fim_dia": 13,
+      "fim_ano": 2004
+     },
+     {
+      "inicio_dia": 95,
+      "inicio_ano": 2004,
+      "fim_dia": 121,
+      "fim_ano": 2004
+     },
+     {
+      "inicio_dia": 83,
+      "inicio_ano": 2005,
+      "fim_dia": 90,
+      "fim_ano": 2005
+     }
+    ],
+    "primeira_janela_em_datas": {
+     "valor": "2001-11-15 a 2002-02-23",
+     "unidade": "data",
+     "fonte": "ORNL-2010-LBACD03",
+     "local": "seção 'Cropping and land use practices'",
+     "derivado": true,
+     "metodo": "dia juliano 319 de 2001 e dia 54 de 2002 convertidos para datas; cerca de 100 dias",
+     "rotulo": "[INFERÊNCIA]"
+    },
+    "arquivos": "cinco CSV anuais de 2001 a 2005 (CD-03_Pasture_CO2_Fluxes_Km77_Para_YYYY.csv), seção 'File naming convention'"
+   },
+   "classe_de_solo": {
+    "lacuna": "o guia do ORNL não descreve o solo",
+    "onde_procurar": "Latossolo Amarelo argiloso aparece em ESPCIENT-2010-OLIVEIRAJUNIOR para o km 77 de Belterra, mas não está confirmado que seja a mesma parcela do tower; confirmar com a publicação do LBA para o tower de pastagem ou com mapa de solos da Embrapa"
+   },
+   "serie_climatica": {
+    "regra": "Série diária da célula de 0,1° da grade BR-DWGD que contém o ponto da medida. A média do município não entra na validação (decisão 80).",
+    "decisao": "docs/DECISOES.md, decisão 80",
+    "resolucao_espacial": {
+     "valor": 0.1,
+     "unidade": "grau",
+     "fonte": "IJOC-2022-XAVIER",
+     "local": "descrição da grade BR-DWGD (resumo e seção de dados; página não confirmada); registro fontes.json, notas"
+    },
+    "variaveis_e_colunas": [
+     "date",
+     "pr",
+     "Tmax",
+     "Tmin",
+     "Rs",
+     "RH",
+     "u2",
+     "ETo"
+    ],
+    "versao_da_grade": "v3.2.4 (IJOC-2022-XAVIER); a série municipal do ZENODO-2024-BRDWGDMUN é v3.2.3 e não serve à validação (decisão 80)",
+    "indice_da_celula": {
+     "lacuna": "índices de linha e coluna da célula que contém o ponto, a calcular da latitude e da longitude do ponto sobre a grade de 0,1° do NetCDF",
+     "onde_procurar": "arquivos NetCDF da BR-DWGD (página do autor, DataClimaBR ou Google Earth Engine, conforme IJOC-2022-XAVIER)"
+    },
+    "extracao_da_serie": {
+     "lacuna": "série diária da célula não extraída (o shell da sessão não alcança a BR-DWGD)",
+     "onde_procurar": "tarefa do usuário ou do V2 com acesso à BR-DWGD; salvar o CSV com as colunas date, pr, Tmax, Tmin, Rs, RH, u2 e ETo"
+    }
+   },
+   "condicao_sem_cultura": {
+    "fonte": "ORNL-2010-LBACD03",
+    "local": "seção 'Cropping and land use practices'",
+    "descricao": "somente nos períodos 'bare' listados; fora deles o local tem pastagem ou lavoura (histórico: queimada, aração e plantio de arroz em novembro de 2001, depois rotação de arroz, soja, pousio e solo nu)",
+    "ressalva": "a primeira janela bare (dia 319 de 2001) coincide com o mês de queimada e plantio do histórico; conferir no CSV a coluna de cobertura antes de aceitar"
+   },
+   "variaveis_observadas": [
+    {
+     "variavel": "umidade do solo (Fsoil)",
+     "unidade": "m3 m-3",
+     "profundidade": {
+      "valor": 0.29,
+      "unidade": "m",
+      "fonte": "ORNL-2010-LBACD03",
+      "local": "seção 'Column Descriptions' (tabela de colunas)",
+      "observacao": "a seção de métodos 'Soil environment' dá 0,3 m"
+     },
+     "metodo": "sensor CS615 calibrado por P. Moura e H. da Costa (IAG-USP)",
+     "resolucao": {
+      "fonte": "ORNL-2010-LBACD03",
+      "local": "seção 'Column Descriptions'",
+      "descricao": "média de 30 min em GMT (local = GMT menos 4 h); ausente = -9999"
+     },
+     "forma_do_dado": "arquivo",
+     "fonte": "ORNL-2010-LBACD03",
+     "local": "coluna 37 (Fsoil) dos CSV anuais"
+    },
+    {
+     "variavel": "chuva",
+     "unidade": "mm",
+     "profundidade": null,
+     "metodo": "pluviômetro de báscula TE525m instalado perto do chão",
+     "resolucao": "média ou acumulado de 30 min (a confirmar no CSV)",
+     "forma_do_dado": "arquivo",
+     "fonte": "ORNL-2010-LBACD03",
+     "local": "coluna 38 (precip) dos CSV anuais",
+     "uso": "conferir a série da célula; não substitui a série padrão (decisão 80)"
+    },
+    {
+     "variavel": "temperatura do solo (Ts_1 a Ts_5)",
+     "unidade": "°C",
+     "profundidade": {
+      "valor": [
+       0.14,
+       0.24,
+       0.5,
+       1.5,
+       2.0
+      ],
+      "unidade": "m",
+      "fonte": "ORNL-2010-LBACD03",
+      "local": "seção 'Column Descriptions'"
+     },
+     "metodo": "sondas de temperatura",
+     "resolucao": "média de 30 min",
+     "forma_do_dado": "arquivo",
+     "fonte": "ORNL-2010-LBACD03",
+     "local": "colunas 30 a 34 dos CSV anuais",
+     "uso": "reservado ao V6"
+    },
+    {
+     "variavel": "fluxo de calor no solo (G_1 e G_2)",
+     "unidade": "W m-2",
+     "profundidade": {
+      "valor": [
+       0.19,
+       1.0
+      ],
+      "unidade": "m",
+      "fonte": "ORNL-2010-LBACD03",
+      "local": "seção 'Column Descriptions'"
+     },
+     "metodo": "placas de fluxo de calor",
+     "resolucao": "média de 30 min",
+     "forma_do_dado": "arquivo",
+     "fonte": "ORNL-2010-LBACD03",
+     "local": "colunas 35 e 36 dos CSV anuais",
+     "uso": "reservado ao V6"
+    },
+    {
+     "variavel": "umidade volumétrica por perfil (complementar)",
+     "unidade": "m3 m-3",
+     "profundidade": {
+      "valor": [
+       5,
+       15,
+       30,
+       50,
+       100,
+       200
+      ],
+      "unidade": "cm",
+      "fonte": "ESPCIENT-2010-OLIVEIRAJUNIOR",
+      "local": "p. 83 (métodos)"
+     },
+     "metodo": "FDR CS615",
+     "resolucao": {
+      "fonte": "ESPCIENT-2010-OLIVEIRAJUNIOR",
+      "local": "p. 83",
+      "descricao": "leitura a cada 30 min, mas só média semanal ou sazonal em figura"
+     },
+     "forma_do_dado": "figura",
+     "fonte": "ESPCIENT-2010-OLIVEIRAJUNIOR",
+     "local": "Figs. 3 e 4 (pp. 88 e 89), solo exposto de agosto a outubro (p. 90)",
+     "uso": "apenas cruzamento; as coordenadas do FDR não são equiparadas ao tower do ORNL"
+    }
+   ],
+   "parametros_solo": {
+    "name": {
+     "lacuna": "nome do arquivo de cenário",
+     "onde_procurar": "decisão do V2"
+    },
+    "latitude_deg": "ver local.latitude_deg",
+    "longitude_deg": "ver local.longitude_deg",
+    "altitude_m": "ver local.altitude_m (lacuna)",
+    "area_m2": {
+     "lacuna": "área representativa do ponto",
+     "onde_procurar": "a medida é de torre de fluxo, sem parcela; decisão do especialista-dominio (por exemplo, 1 m2 por célula do ledger)"
+    },
+    "depth_m": {
+     "lacuna": "profundidade da camada do modelo",
+     "onde_procurar": "Fsoil está a 0,29 m; profundidade do solo e raízes não constam; Tabela 1 (p. 86) de ESPCIENT-2010-OLIVEIRAJUNIOR dá porosidade, densidade e argila do km 77"
+    },
+    "theta_fc": {
+     "lacuna": "capacidade de campo",
+     "onde_procurar": "Tabela 1 (p. 86) de ESPCIENT-2010-OLIVEIRAJUNIOR (a transcrever) e publicações do LBA para o tower"
+    },
+    "theta_wp": {
+     "lacuna": "ponto de murcha",
+     "onde_procurar": "idem"
+    },
+    "theta_dry": {
+     "lacuna": "umidade seca ao ar",
+     "onde_procurar": "decisão do especialista-dominio [MODELO]"
+    },
+    "theta_initial": {
+     "lacuna": "umidade inicial da janela escolhida",
+     "onde_procurar": "primeiro valor válido de Fsoil na janela, a ler no CSV [INFERÊNCIA]"
+    },
+    "curve_number": {
+     "lacuna": "curva-número",
+     "onde_procurar": "NRCS NEH-630 (decisão de projeto)"
+    },
+    "kc_max": {
+     "lacuna": "Kc máximo do solo nu",
+     "onde_procurar": "FAO-56 (decisão do especialista-dominio)"
+    },
+    "rew_mm": {
+     "lacuna": "REW",
+     "onde_procurar": "FAO-56 Tabela 19 por textura (decisão do especialista-dominio)"
+    }
+   },
+   "situacao": "a_validar_usuario",
+   "pergunta_p1": "O cenário da Amazônia usa o km 77 só nos períodos sem cultura, com a primeira janela bare (cerca de 100 dias) como padrão? Recomendado: sim.",
+   "risco": {
+    "nivel": "alto",
+    "motivos": [
+     "o dado é um arquivo numérico, mas o shell da sessão não o abriu e a profundidade real de Fsoil não está confirmada",
+     "só a primeira janela bare é longa; as demais são curtas",
+     "o guia não descreve o solo",
+     "o histórico do local sugere cultura em nov/2001, em conflito com a primeira janela bare"
+    ]
+   },
+   "pendencias": [
+    "baixar os CSV de 2001 e 2002 e conferir a coluna de cobertura, Fsoil e precip na janela escolhida",
+    "confirmar a profundidade de Fsoil (0,29 m ou 0,3 m)",
+    "decidir o município por coordenadas",
+    "extrair a série da célula da BR-DWGD",
+    "resposta do usuário à pergunta P1"
+   ]
+  }
+ ]
+}
