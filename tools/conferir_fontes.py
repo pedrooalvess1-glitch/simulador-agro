@@ -10,7 +10,9 @@ O que faz:
      da lista "dominios_permitidos", "licenca" sem "a conferir" e, se houver, "pendencias"
      como lista de textos.
      Confere também a "fila_de_verificacao" (publicações achadas e ainda não registradas):
-     cada item tem "id_proposto", "referencia" e "falta" e, se tiver, "etapa" não vazia.
+     cada item tem "id_proposto", "referencia" e "falta" e, se tiver, "etapa" não vazia e igual a um passo
+     **ID.** do docs/MAPA_DO_PROJETO.md (quando o arquivo existe). A tabela de docs/DECISOES.md precisa de
+     número único.
      Item da fila não pode ser citado.
   2. Percorre os .md de docs/ e packs/ (fora de blocos de código) e confere cada citação
      [FONTE:ID]: o ID precisa existir no registro. Rótulo [FONTE] sem ID é erro.
@@ -67,6 +69,34 @@ def _arquivos(pasta: str, sufixo: str) -> list[Path]:
     )
 
 
+MAPA = Path("docs/MAPA_DO_PROJETO.md")
+DECISOES = Path("docs/DECISOES.md")
+PASSO_NEGRITO = re.compile(r"\*\*([A-Z]\d+[a-z]?(?:\.\d+)?)\.\*\*")
+LINHA_DECISAO = re.compile(r"^\|\s*(\d+)\s*\|", re.M)
+
+
+def _passos_do_mapa(erros: list[str]) -> set[str] | None:
+    """IDs dos passos escritos como **B1.** no MAPA_DO_PROJETO, ou None se o arquivo não existe."""
+    arq = RAIZ / MAPA
+    if not arq.is_file():
+        return None
+    texto = _ler(arq, erros)
+    return None if texto is None else set(PASSO_NEGRITO.findall(texto))
+
+
+def conferir_decisoes(erros: list[str]) -> None:
+    """A tabela de DECISOES.md tem número único. Lacuna é aceita (decisão retirada) e a ordem das datas não é conferida."""
+    arq = RAIZ / DECISOES
+    if not arq.is_file():
+        return
+    texto = _ler(arq, erros)
+    if texto is None:
+        return
+    numeros = [int(n) for n in LINHA_DECISAO.findall(texto)]
+    for n in sorted({n for n in numeros if numeros.count(n) > 1}):
+        erros.append(f"{DECISOES}: decisão {n} repetida")
+
+
 def conferir_registro(erros: list[str]) -> set[str]:
     """Valida o registro e devolve o conjunto de IDs válidos."""
     caminho = RAIZ / REGISTRO
@@ -97,6 +127,7 @@ def conferir_registro(erros: list[str]) -> set[str]:
         erros.append(f"{REGISTRO}: 'fila_de_verificacao' precisa ser uma lista")
         fila = []
     vistos_fila: set[str] = set()
+    passos_mapa = _passos_do_mapa(erros)
     for i, item in enumerate(fila):
         onde = f"{REGISTRO} fila_de_verificacao[{i}]"
         if not isinstance(item, dict):
@@ -115,6 +146,8 @@ def conferir_registro(erros: list[str]) -> set[str]:
             vistos_fila.add(pid)
         if "etapa" in item and (not isinstance(item["etapa"], str) or not item["etapa"].strip()):
             erros.append(f"{onde}: 'etapa' precisa ser o passo do MAPA_DO_PROJETO que usa a publicação")
+        elif isinstance(item.get("etapa"), str) and passos_mapa is not None and item["etapa"].strip() not in passos_mapa:
+            erros.append(f"{onde}: etapa '{item['etapa'].strip()}' não existe no MAPA_DO_PROJETO")
     for i, f in enumerate(fontes):
         onde = f"{REGISTRO} fontes[{i}]"
         if not isinstance(f, dict):
@@ -270,6 +303,7 @@ def checar() -> tuple[list[str], int, int, list[str]]:
     erros: list[str] = []
     avisos: list[str] = []
     ids = conferir_registro(erros)
+    conferir_decisoes(erros)
     citacoes = conferir_md(ids, erros) + conferir_json(ids, erros)
     try:
         dados = json.loads((RAIZ / REGISTRO).read_text(encoding="utf-8"))

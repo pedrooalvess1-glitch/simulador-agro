@@ -80,6 +80,18 @@ CASOS = [  # (nome, fontes, arquivos, trechos esperados nos erros[, fila]; vazio
     ("etapa da fila vazia", [BOA], {}, ["etapa"], [dict(FILA, etapa=" ")]),
     ("licença ainda a conferir", [dict(BOA, licenca="acesso aberto; licença a conferir")], {}, ["a conferir"]),
     ("etapa da fila preenchida", [BOA], {}, [], [dict(FILA, etapa="V1")]),
+    ("etapa existe no MAPA", [BOA], {"docs/MAPA_DO_PROJETO.md": "- [ ] **B1.** a\n- [ ] **B10.** b\n- [ ] **B0.1.** c\n- [ ] **D1a.** d\n"}, [], [dict(FILA, etapa="B10")]),
+    ("etapa com espaços nas pontas existe no MAPA", [BOA], {"docs/MAPA_DO_PROJETO.md": "- [ ] **B1.** a\n- [ ] **B10.** b\n- [ ] **B0.1.** c\n- [ ] **D1a.** d\n"}, [], [dict(FILA, etapa=" B1 ")]),
+    ("etapa de ponto e letra existe no MAPA", [BOA], {"docs/MAPA_DO_PROJETO.md": "- [ ] **B1.** a\n- [ ] **B10.** b\n- [ ] **B0.1.** c\n- [ ] **D1a.** d\n"}, [], [dict(FILA, etapa="D1a")]),
+    ("etapa inexistente no MAPA", [BOA], {"docs/MAPA_DO_PROJETO.md": "- [ ] **B1.** a\n- [ ] **B10.** b\n- [ ] **B0.1.** c\n- [ ] **D1a.** d\n"}, ["etapa 'V1' não existe"], [dict(FILA, etapa="V1")]),
+    ("etapa parecida não vale (B1 contra B11)", [BOA], {"docs/MAPA_DO_PROJETO.md": "- [ ] **B1.** a\n- [ ] **B10.** b\n- [ ] **B0.1.** c\n- [ ] **D1a.** d\n"}, ["etapa 'B11' não existe"], [dict(FILA, etapa="B11")]),
+    ("etapa numérica na fila", [BOA], {"docs/MAPA_DO_PROJETO.md": "- [ ] **B1.** a\n- [ ] **B10.** b\n- [ ] **B0.1.** c\n- [ ] **D1a.** d\n"}, ["etapa"], [dict(FILA, etapa=5)]),
+    ("sem MAPA a etapa não é conferida", [BOA], {}, [], [dict(FILA, etapa="Z9")]),
+    ("decisões consecutivas", [BOA], {"docs/DECISOES.md": "| # | Data |\n|---|---|\n| 1 | a |\n| 2 | b |\n| 3 | c |\n"}, []),
+    ("decisões com datas fora de ordem são aceitas", [BOA], {"docs/DECISOES.md": "| 1 | 29/11/2026 |\n| 2 | 23/11/2026 |\n"}, []),
+    ("decisão repetida", [BOA], {"docs/DECISOES.md": "| 1 | a |\n| 2 | b |\n| 2 | c |\n"}, ["decisão 2 repetida"]),
+    ("lacuna na numeração das decisões é aceita (decisão retirada)", [BOA], {"docs/DECISOES.md": "| 1 | a |\n| 3 | c |\n"}, []),
+    ("decisões fora de UTF-8", [BOA], {"docs/DECISOES.md": b"| 1 | \xe9 |\n"}, ["UTF-8"]),
 ]
 
 # Casos do QA (T1). A busca por frase virou aviso (decisão 68): só a contagem marcada barra o PR.

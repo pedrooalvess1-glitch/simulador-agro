@@ -30,7 +30,7 @@
 | `curador-fontes` | kit | padrão | `docs/referencias/`, `packs/`, `docs/19_INGESTAO_DE_CULTURA.md` |
 | `revisor-dominio` | kit | padrão | nenhum (só leitura) |
 | `dev` | kit | padrão | por área (§4) |
-| `qa` | kit | padrão | `tools/test_*.py`, `engine/native/tests/`, `kit/time-de-agentes/tools/test_*.py`, `docs/16_*.md` |
+| `qa` | kit | padrão | `tools/conferir_fontes.py`, `tools/checar_links.py`, `tools/test_*.py`, `engine/native/tests/`, `kit/time-de-agentes/tools/test_*.py`, `docs/16_*.md` |
 | `validador` | kit | padrão | `tools/validacao/`, `docs/22_*.md` |
 | `devops` | kit | padrão | `.github/`, `tools/ambiente/`, `docs/03_*.md` |
 | `designer-ux` | kit | padrão | `docs/01_*.md`, `docs/11_*.md`, `docs/12_*.md`, `docs/13_INTERFACE.md`, `docs/interface/` |
@@ -127,7 +127,7 @@ tools/testar_nucleo.sh            # quando o núcleo muda
 
 ## 6. Ambiente
 1. As sessões rodam no Claude Code da nuvem do claude.ai, com o repositório anexado. O notebook do usuário é alcançado pela ponte do app Claude Desktop (`CLAUDE.md` §2).
-2. A sessão já recusou merge pela API sem autorização explícita, push forçado e `isolation: worktree`. Os procedimentos estão no `PROTOCOLO.md` §7.3 e §9.
+2. A sessão já recusou merge pela API sem autorização explícita, push forçado e `isolation: worktree`. Merge recusado sai pelo Chrome do notebook operado pela sessão, e o usuário só entra para login e acesso. Os outros procedimentos estão no `PROTOCOLO.md` §7.3 e §9.
 
 ## 7. Fonte do kit
 A fonte do kit fica em `kit/time-de-agentes/` deste repositório. Mude a fonte, suba a `VERSION`, rode `python3 kit/time-de-agentes/tools/conferir_time.py selar --base origin/main` e `bash kit/time-de-agentes/instalar.sh .` na raiz. A cópia em `.claude/` nunca é editada à mão.

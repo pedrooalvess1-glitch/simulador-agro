@@ -34,6 +34,7 @@ O `PROJETO.md` §3 diz quais papéis o projeto instala, o modelo de cada um e de
 3. Mudança depois de uma aprovação volta para quem aprovou, que confere só o delta. Ressalva de gravidade baixa achada nessa conferência é corrigida com teste, citada no corpo do PR e verificada pelo auditor-processo na retrospectiva, sem nova rodada. Ressalva média ou alta abre nova rodada.
 4. O auditor-processo roda no fim de todo passo `extra` e no fim de toda sessão.
 5. Pressa não encurta a cadeia. Um passo só desce de esforço por decisão registrada no projeto.
+6. Integrar trabalho que ficou fora da base (PR antigo, branch com conflito) é um passo. Ele tem o esforço do passo de maior esforço que traz. Conflito resolvido em conteúdo técnico vai ao revisor-dominio e conflito em código vai ao QA. Agente não carregado na sessão segue o §9.6 e não tira a revisão da cadeia.
 
 ## 3. Pedido do orquestrador
 Todo pedido a um agente traz este bloco. O orquestrador grava o pedido num arquivo e o confere com `python3 .claude/time/conferir_time.py pedido <arquivo> --raiz .` antes de chamar o agente.
@@ -132,12 +133,12 @@ licoes:
 |---|---|---|
 | P1 | Decisão que só o usuário pode tomar | Pergunta em uma frase com a opção recomendada e segue com o que não depende da resposta |
 | P2 | Ação que não dá para desfazer | Prepara tudo, descreve a ação e espera o sim |
-| P3 | Precisa do usuário fisicamente (aprovação, login, arquivo, foto) | Pede só isso e segue com outro item |
+| P3 | Precisa do usuário fisicamente (aprovação, login, arquivo, foto) | Pede só isso e segue com outro item. Ação que a sessão consegue fazer por um canal do `PROJETO.md` §6 não é P3 |
 | P4 | CI vermelho depois de três tentativas, três reprovações seguidas ou dado que não bate com a fonte | Para o item, explica a causa e passa ao seguinte |
 
 ## 9. Restrições conhecidas do ambiente
 1. Cada agente começa sem a conversa e relê os arquivos. Uma revisão custa dezenas de milhares de tokens. Por isso a cadeia completa fica nos passos caros e o placar registra o custo.
-2. A sessão pode recusar o merge pela API. O PR fica com CI verde e o usuário autoriza de novo ou faz o merge pelo navegador.
+2. A sessão pode recusar o merge pela API. O PR fica com CI verde e o orquestrador tenta os outros canais do ambiente listados no `PROJETO.md` §6, por exemplo o navegador do usuário operado pela sessão. O usuário só entra pelo P3, para o que exige a presença dele (login ou aprovação de acesso). Ele não faz a ação no lugar do orquestrador.
 3. A sessão pode recusar push forçado. Não use PR empilhado. Se uma branch precisa da base, faça merge da base nela.
 4. WebFetch e WebSearch de um agente podem pedir aprovação do usuário. Avise o usuário antes de lançar agentes que leem a web. Com o usuário ausente, deixe esses agentes para depois.
 5. A sessão pode recusar `isolation: worktree`. Siga o §7.3 e o §7.4.
