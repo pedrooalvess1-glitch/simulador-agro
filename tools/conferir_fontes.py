@@ -220,7 +220,7 @@ def fontes_pendentes(erros: list[str]) -> set[str]:
         return set()
     pendentes: set[str] = set()
     for linha in m.group(1).splitlines():
-        if linha.lstrip().startswith("|") and VERIFICAR_NA_FONTE in linha:
+        if linha.lstrip().startswith("|") and VERIFICAR_NA_FONTE.lower() in linha.lower():  # na §10 qualquer caixa marca a pendência
             pendentes.update(i for i in CITACAO.findall(linha) if i)
     return pendentes
 

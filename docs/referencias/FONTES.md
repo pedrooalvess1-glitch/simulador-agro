@@ -27,7 +27,7 @@ Publicação achada por pesquisa e ainda sem os dados mínimos (ano, título exa
 4. O PDF baixado fica em `docs/referencias/pdf/<id>.pdf`, pasta fora do Git.
 5. Domínio novo em `dominios_permitidos` segue a política do `00_INDICE` §1.4. O usuário aprovou fontes brasileiras não Embrapa e fontes internacionais confiáveis (decisão 38).
 6. O CI roda `tools/conferir_fontes.py`. Registro inválido, citação a ID inexistente ou citação a item da fila barram o PR.
-7. Fonte com número ainda não conferido fica numa linha da `BASE_MODELOS` §10 com o `[FONTE:ID]` e o rótulo [VERIFICAR NA FONTE]. A partir daí toda linha que cita esse ID nos `.md` precisa levar o mesmo rótulo, e o CI barra a que não leva. Depois da conferência, saem a linha da §10 e os rótulos.
+7. Fonte com número ainda não conferido fica numa linha da `BASE_MODELOS` §10 com o `[FONTE:ID]` e o rótulo [VERIFICAR NA FONTE]. A partir daí toda linha que cita esse ID nos `.md` precisa levar o mesmo rótulo, e o CI barra a que não leva. Na §10 o rótulo marca a pendência em qualquer caixa; na citação ele é escrito exato, na mesma linha. Depois da conferência, saem a linha da §10 e os rótulos.
 
 ## 4. Licença e condição de uso
 1. O projeto nunca redistribui a publicação. O PDF fica fora do Git (`CLAUDE.md` §3, regra 4) e o registro guarda só a referência.
