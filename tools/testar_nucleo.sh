@@ -31,6 +31,42 @@ pular() {  # pular <rótulo> <motivo>
   puladas+=("$1")
 }
 
+codigos_de_saida() {  # codigos_de_saida <run_scenario>: confere os códigos 0, 1, 2 e 3 com arquivos feitos na hora
+  local bin="$1" dir esperado obtido
+  dir="$(mktemp -d)"
+  local ex_clima="$NUCLEO/tests/data/sintetico_clima.csv"
+  confere() {  # confere <rótulo> <esperado> <obtido>
+    if [ "$2" = "$3" ]; then echo "   código de saída: $1 = $3"
+    else echo "   código de saída: $1 deu $3 e devia dar $2"; falhas=$((falhas + 1)); fi
+  }
+  "$bin" > /dev/null 2>&1 && obtido=0 || obtido=$?
+  confere "sem argumento" 1 "$obtido"
+  "$bin" "$EXEMPLO" -o "$dir/saida.csv" > /dev/null 2>&1 && obtido=0 || obtido=$?
+  confere "exemplo" 0 "$obtido"
+  sed 's/^format = 1/format = 2/' "$EXEMPLO" > "$dir/formato2.cenario"
+  cp "$ex_clima" "$dir/sintetico_clima.csv"
+  "$bin" "$dir/formato2.cenario" > /dev/null 2> "$dir/erro.txt" && obtido=0 || obtido=$?
+  confere "format = 2" 2 "$obtido"
+  grep -q 'formato2\.cenario:[0-9][0-9]*: ' "$dir/erro.txt" || { echo "   mensagem do código 2 sem arquivo:linha: $(cat "$dir/erro.txt")"; falhas=$((falhas + 1)); }
+  sed 's/^weather_sha256 = .*/weather_sha256 = 0000000000000000000000000000000000000000000000000000000000000000/' "$EXEMPLO" > "$dir/hash.cenario"
+  "$bin" "$dir/hash.cenario" > /dev/null 2>&1 && obtido=0 || obtido=$?
+  confere "weather_sha256 errado" 2 "$obtido"
+  # Dia de inverno polar: ET0 negativa, o balanço recusa o dia (código 3). Série de uma linha com o hash dela.
+  printf 'date,pr,Tmax,Tmin,Rs,RH,u2\n2024-06-21,0,20,10,2,50,0\n' > "$dir/polar.csv"
+  local h
+  h="$(sha256sum "$dir/polar.csv" | awk '{print $1}')"
+  sed -e 's/^latitude_deg = .*/latitude_deg = -60.0/' -e 's/^weather = .*/weather = polar.csv/' \
+      -e "s/^weather_sha256 = .*/weather_sha256 = $h/" -e 's/^start_date = .*/start_date = 2024-06-21/' \
+      -e 's/^end_date = .*/end_date = 2024-06-21/' "$EXEMPLO" > "$dir/polar.cenario"
+  "$bin" "$dir/polar.cenario" > /dev/null 2> "$dir/erro.txt" && obtido=0 || obtido=$?
+  confere "ET0 negativa" 3 "$obtido"
+  grep -q 'polar\.csv:2: ' "$dir/erro.txt" || { echo "   mensagem do código 3 sem arquivo:linha: $(cat "$dir/erro.txt")"; falhas=$((falhas + 1)); }
+  [ ! -e "$dir/nao_criado.csv" ] || falhas=$((falhas + 1))
+  "$bin" "$dir/polar.cenario" -o "$dir/nao_criado.csv" > /dev/null 2>&1 || true
+  [ ! -e "$dir/nao_criado.csv" ] && echo "   -o não cria o arquivo quando o run falha" || { echo "   -o criou o arquivo de um run que falhou"; falhas=$((falhas + 1)); }
+  rm -rf "$dir"
+}
+
 csv_do_exemplo() {  # csv_do_exemplo <rótulo> <args do make>
   local rotulo="$1"; shift
   local bin out
@@ -44,6 +80,7 @@ csv_do_exemplo() {  # csv_do_exemplo <rótulo> <args do make>
   h="$(sha256sum "$out" | awk '{print $1}')"
   hashes+=("$rotulo $h")
   echo "   CSV do exemplo: sha256 ${h:0:16}"
+  if [ "$rotulo" = "gcc-O2" ]; then codigos_de_saida "$bin"; fi
 }
 
 rodar() {  # rodar <rótulo> <args do make>
