@@ -94,7 +94,7 @@ flowchart LR
 **Etapa V. Base de clima e solo validada sem cultura**
 
 O núcleo C++ não depende do Godot, então a base pode ser construída e validada antes da fase 1 (`CLAUDE.md` §3, regra 3).
-- [ ] **V1.** 🤖 `alto` Escolher os cinco cenários de referência (semiárido, Cerrado, Sudeste, Sul e Amazônia) com série climática real e dados observados de solo. A série vem da grade BR-DWGD. O semiárido já tem candidato (Pesqueira, PE, umidade por TDR a 20 cm em solo nu, só em figuras) [FONTE:AGRARIA-2015-SILVA]; as outras regiões ainda não. Os itens da fila com etapa V1 entram neste passo.
+- [x] **V1.** 🤖 `alto` Cinco cenários de referência sem cultura no catálogo `tools/validacao/cenarios.json`, com a série da célula da BR-DWGD que contém o ponto da medida (decisão 80). Semiárido em Pesqueira (PE), Cerrado em Planaltina (DF), Sudeste em Piracicaba (SP), Sul em Eldorado do Sul (RS) e Amazônia no km 77 de Santarém (PA), este a validar pelo usuário. Falta extrair a série de cada célula, digitalizar as figuras e levantar os parâmetros de solo (`BASE_MODELOS` §10, linha 11), o que entra antes do V4 e do V5.
 - [ ] **V2.** 🤖 `alto` Executável de linha de comando do núcleo que roda um cenário sem cultura e grava as variáveis diárias em CSV.
 - [ ] **V3.** 🤖 `extra` Documento 22 com as métricas do Documentos 381 da Embrapa Cerrados (viés médio, raiz do erro quadrático médio, eficiência, índice d de Willmott e índice c) e limites de aceite por variável.
 - [ ] **V4.** 🤖 `alto` Validar astronomia e ET0 contra os limites do documento 22 (depois de V3).
@@ -272,5 +272,5 @@ O usuário quer agentes confiáveis e reaproveitáveis em outros projetos. A fon
 | 4 | Eficiência do regador sem fonte | É a primeira ferramenta da fatia | `BASE_MODELOS` §10 |
 | 5 | Documentos 01 a 21 ainda não escritos | O projeto Godot só começa depois da Etapa C | Etapa C |
 | 6 | Custo por célula só estimado | A escolha do tamanho da grade depende dele | D1b |
-| 7 | Dados observados para os cenários de referência fora do semiárido | Sem eles o simulador não serve para tirar conclusões sem propriedade | V1 |
+| 7 | Série da célula da BR-DWGD ainda não extraída e dado observado só em figura em quatro dos cinco cenários | Sem eles a validação do V4 e do V5 não roda | V4 e V5 (`tools/validacao/README.md`) |
 | 8 | Temperatura do solo sem dado brasileiro de validação | Mineralização, germinação de daninhas e degradação de defensivos dependem dela | V6 |
