@@ -23,16 +23,16 @@
     },
     "coordenadas_utm_originais": {
      "fonte": "AGRARIA-2015-SILVA",
-     "local": "texto, descrição da área e da parcela (pp. 295 a 297; página exata de cada item não confirmada)",
+     "local": "texto, localização da unidade experimental (p. 294)",
      "leste_m": 733983,
      "norte_m": 9071150,
-     "observacao": "o artigo dá só UTM, sem zona nem datum"
+     "observacao": "o artigo dá só UTM da unidade experimental, sem zona nem datum"
     },
     "latitude_deg": {
      "valor": -8.397,
      "unidade": "grau",
      "fonte": "AGRARIA-2015-SILVA",
-     "local": "texto, descrição da área e da parcela (pp. 295 a 297; página exata de cada item não confirmada)",
+     "local": "texto, localização da unidade experimental (p. 294)",
      "derivado": true,
      "metodo": "conversão de UTM (E 733983, N 9071150) para WGS-84 pela fórmula de Krüger/Snyder, supondo zona 24 S; zona e datum não vêm do artigo, a conferir",
      "rotulo": "[INFERÊNCIA]"
@@ -41,7 +41,7 @@
      "valor": -36.875,
      "unidade": "grau",
      "fonte": "AGRARIA-2015-SILVA",
-     "local": "texto, descrição da área e da parcela (pp. 295 a 297; página exata de cada item não confirmada)",
+     "local": "texto, localização da unidade experimental (p. 294)",
      "derivado": true,
      "metodo": "mesma conversão de UTM, zona 24 S e WGS-84 supostos",
      "rotulo": "[INFERÊNCIA]"
@@ -159,7 +159,7 @@
      "valor": 49.5,
      "unidade": "m2",
      "fonte": "AGRARIA-2015-SILVA",
-     "local": "texto, descrição da área e da parcela (pp. 295 a 297; página exata de cada item não confirmada)",
+     "local": "texto, descrição da parcela (pp. 295 a 297; página exata não confirmada)",
      "derivado": true,
      "metodo": "produto de 4,5 m por 11,0 m da parcela de solo descoberto (valor impresso no registro como 49,5 m2)",
      "rotulo": "[INFERÊNCIA]"
@@ -170,15 +170,15 @@
     },
     "theta_fc": {
      "lacuna": "umidade na capacidade de campo",
-     "onde_procurar": "artigo completo (tabela de parâmetros do solo usada no modelo hidrológico) e Montenegro/UFPE da Bacia do Mimoso"
+     "onde_procurar": "derivar dos parâmetros de van Genuchten de validação do solo descoberto, publicados na p. 300 e calibrados pelo modelo do artigo, não medidos; curva característica na Fig. 4 (p. 297); citados também nas Tabelas 1, 3 e 4. Valores a transcrever da p. 300; a tensão de capacidade de campo é decisão do especialista-dominio e entra rotulada"
     },
     "theta_wp": {
      "lacuna": "umidade no ponto de murcha",
-     "onde_procurar": "mesma fonte da capacidade de campo"
+     "onde_procurar": "derivar dos parâmetros de van Genuchten de validação do solo descoberto, publicados na p. 300 e calibrados pelo modelo do artigo, não medidos; curva característica na Fig. 4 (p. 297); citados também nas Tabelas 1, 3 e 4. Valores a transcrever da p. 300; a tensão do ponto de murcha é decisão do especialista-dominio e entra rotulada"
     },
     "theta_dry": {
      "lacuna": "umidade seca ao ar",
-     "onde_procurar": "mesma fonte; se faltar, decisão do especialista-dominio com rótulo [MODELO]"
+     "onde_procurar": "decisão do especialista-dominio [MODELO]; o van Genuchten da p. 300 dá a umidade residual como limite inferior, calibrada e não medida"
     },
     "theta_initial": {
      "lacuna": "umidade inicial em 01/01/2012",
@@ -203,16 +203,17 @@
     "motivos": [
      "umidade observada só em figuras (Figs. 6, 7B e 9B); exige digitalização",
      "coordenadas derivadas de UTM com zona e datum supostos",
-     "nenhum parâmetro hidráulico do solo lido; todos em lacuna",
+     "parâmetros hidráulicos publicados (p. 300) são calibrados pelo modelo do artigo e ainda não transcritos; theta_fc e theta_wp seguem em lacuna",
      "série de 20 cm de TDR é uma profundidade só; o balanço do modelo é de uma camada"
     ]
    },
    "pendencias": [
     "confirmar a página da Fig. 6 (p. 298 ou 299), o eixo e a unidade da umidade",
-    "confirmar zona UTM e datum da parcela",
-    "ler no artigo completo os parâmetros hidráulicos do solo e a altitude",
+    "confirmar zona UTM e datum da unidade experimental (zona 24 S é a única possível em terra, conta do revisor-dominio)",
+    "transcrever da p. 300 os parâmetros de van Genuchten (calibrados, não medidos) e derivar theta_fc e theta_wp com o método do artigo",
     "extrair a série da célula da BR-DWGD",
-    "digitalizar as Figs. 6, 7B e 9B"
+    "digitalizar as Figs. 6, 7B e 9B",
+    "ler a altitude no artigo completo"
    ]
   },
   {
@@ -241,13 +242,13 @@
    },
    "periodo_da_medida": {
     "fonte": "PAB-1980-ESPINOZA",
-    "local": "texto, métodos (p. 285; período da estação chuvosa pela nota do registro)",
+    "local": "texto, período do estudo (p. 284) e métodos (p. 288)",
     "descricao": "estação chuvosa de dezembro de 1978 a março de 1979",
     "leituras_diarias_veranico": {
      "inicio": "1979-02-23",
      "fim": "1979-03-05"
     },
-    "observacao": "não confirmado se as leituras diárias do veranico valem para a parcela nua"
+    "observacao": "leituras diárias de 23/02 a 05/03/1979 pelo texto da p. 288; não confirmado se valem para a parcela nua"
    },
    "classe_de_solo": {
     "fonte": "PAB-1980-ESPINOZA",
@@ -290,7 +291,7 @@
    "condicao_sem_cultura": {
     "fonte": "PAB-1980-ESPINOZA",
     "local": "texto, métodos (pp. 285 e 288)",
-    "descricao": "parcela nua limpa à mão da vegetação rasteira de Cerrado, sem irrigação suplementar; o LVA só foi estudado nu",
+    "descricao": "parcela nua limpa à mão da vegetação rasteira de Cerrado; o LVA só foi estudado nu. A expressão 'sem irrigação suplementar' vale para os tratamentos com tensiômetro e não está confirmada para a parcela nua",
     "dimensoes_parcela_m": {
      "valor": [
       20,
@@ -318,7 +319,7 @@
       ],
       "unidade": "cm",
       "fonte": "PAB-1980-ESPINOZA",
-      "local": "texto, métodos (página não confirmada)"
+      "local": "texto, métodos (p. 288)"
      },
      "metodo": "tensiômetros em duas baterias por parcela",
      "resolucao": {
@@ -345,7 +346,7 @@
       ],
       "unidade": "cm",
       "fonte": "PAB-1980-ESPINOZA",
-      "local": "texto, métodos (página não confirmada)"
+      "local": "texto, métodos (p. 288)"
      },
      "metodo": "tensiômetros em duas baterias por parcela",
      "resolucao": {
@@ -404,7 +405,7 @@
      "resolucao": "a confirmar",
      "forma_do_dado": "figura",
      "fonte": "PAB-1980-ESPINOZA",
-     "local": "Fig. 2 (p. 285)",
+     "local": "Fig. 2 (p. 286)",
      "uso": "conferir a série da célula; não substitui a série padrão (decisão 80)"
     },
     {
@@ -493,16 +494,16 @@
    "local": {
     "municipio": {
      "fonte": "USP-2005-QUAGLIA",
-     "local": "seção 3.1 (Local)",
+     "local": "seção 3.1 (Local), p. 24",
      "nome": "Piracicaba",
      "uf": "SP",
-     "observacao": "ESALQ/USP; a leitura não trouxe número de página; só seção e figura"
+     "observacao": "ESALQ/USP"
     },
     "latitude_deg": {
      "valor": -22.7083,
      "unidade": "grau",
      "fonte": "USP-2005-QUAGLIA",
-     "local": "seção 3.1 (Local)",
+     "local": "seção 3.1 (Local), p. 24",
      "derivado": true,
      "metodo": "22° 42' 30'' S convertido para graus decimais (22 + 42/60 + 30/3600), sinal negativo para o sul",
      "rotulo": "[INFERÊNCIA]"
@@ -511,7 +512,7 @@
      "valor": -47.6333,
      "unidade": "grau",
      "fonte": "USP-2005-QUAGLIA",
-     "local": "seção 3.1 (Local)",
+     "local": "seção 3.1 (Local), p. 24",
      "derivado": true,
      "metodo": "47° 38' 0'' O convertido para graus decimais (47 + 38/60), sinal negativo para o oeste",
      "rotulo": "[INFERÊNCIA]"
@@ -520,12 +521,12 @@
      "valor": 546,
      "unidade": "m",
      "fonte": "USP-2005-QUAGLIA",
-     "local": "seção 3.1 (Local)"
+     "local": "seção 3.1 (Local), p. 24"
     }
    },
    "periodo_da_medida": {
     "fonte": "USP-2005-QUAGLIA",
-    "local": "texto, monitoramento (página não confirmada) e Figs. 16 e 17",
+    "local": "texto, monitoramento (p. 31) e Figs. 16 e 17",
     "monitoramento": {
      "inicio": "2003-06-20",
      "fim": "2003-10-31"
@@ -603,17 +604,17 @@
      "metodo": "dois lisímetros de pesagem (Lis 1 e Lis 2) com célula de carga para massa e outra para drenagem; evaporação por diferença de massa à meia-noite",
      "resolucao": {
       "fonte": "USP-2005-QUAGLIA",
-      "local": "texto, métodos",
+      "local": "texto, métodos (datalogger, p. 29; valor diário à meia-noite, p. 57)",
       "descricao": "leitura do datalogger a cada 30 s, média e registro a cada 15 min e a cada hora; valor diário por diferença de massa à meia-noite"
      },
      "forma_do_dado": "figura",
      "fonte": "USP-2005-QUAGLIA",
      "local": "Figs. 16 e 17 (mm dia-1 plotados)",
-     "observacao": "a drenagem não foi medida de forma regular por falha da célula de carga; Es + D tem drenagem não separada em alguns períodos"
+     "observacao": "Figs. 16 e 17 são dos lisímetros 1 e 2 (lista de figuras). A drenagem não foi medida de forma regular por falha da célula de carga (p. 39); Es + D tem drenagem não separada em alguns períodos"
     },
     {
-     "variavel": "umidade e temperatura do solo às 8 h",
-     "unidade": "a confirmar",
+     "variavel": "temperatura de solo nu ao longo do dia e umidade do solo (U %) às 8 h",
+     "unidade": "°C e % (U %)",
      "profundidade": {
       "valor": [
        15,
@@ -675,14 +676,20 @@
      "unidade": "m",
      "fonte": "USP-2005-QUAGLIA",
      "local": "descrição do lisímetro (seção de materiais e métodos; página não confirmada)",
-     "observacao": "profundidade do tanque; adotá-la como profundidade da camada do modelo é decisão do especialista-dominio"
+     "observacao": "profundidade do tanque do lisímetro, diferente da profundidade de 0,5 m da CAD; adotá-la como camada do modelo é decisão do especialista-dominio"
     },
     "capacidade_de_agua_disponivel": {
      "valor": 75,
      "unidade": "mm",
      "fonte": "USP-2005-QUAGLIA",
-     "local": "seção 3.3 (Solo): 'a CAD utilizada foi de 75 mm'",
-     "observacao": "o registro anota 0,5 m de profundidade; o trecho lido não confirma a profundidade"
+     "local": "seção 3.3 (Solo), p. 24: 'a CAD utilizada foi de 75 mm'",
+     "profundidade_do_solo_m": {
+      "valor": 0.5,
+      "unidade": "m",
+      "fonte": "USP-2005-QUAGLIA",
+      "local": "seção 3.3 (Solo), p. 24: solo 'com 0,5 m de profundidade'"
+     },
+     "observacao": "a CAD vale para 0,5 m de solo e não para o tanque de 0,8 m de depth_m; aplicar os 75 mm sobre 0,8 m reduz a água disponível em cerca de 37% (conta do revisor-dominio)"
     },
     "theta_fc": {
      "lacuna": "capacidade de campo",
@@ -719,8 +726,7 @@
     "motivos": [
      "série diária de Es só plotada (Figs. 16 e 17), em 27 e 18 dias; dado curto",
      "drenagem não medida de forma regular; Es + D mistura dois termos",
-     "ambiguidade sobre qual lisímetro e quais dias cada figura traz",
-     "números de página não confirmados"
+     "páginas das Figs. 16 e 17 e da Tabela 5 não confirmadas"
     ]
    },
    "pendencias": [
@@ -852,7 +858,7 @@
       "local": "texto, Material e Métodos (página não confirmada)",
       "observacao": "altura do monólito do microlisímetro; a evaporação é da camada do monólito"
      },
-     "metodo": "microlisímetro de PVC com monólito intacto, por diferença de massa entre pesagens consecutivas; viés de +11% sobre o lisímetro de pesagem",
+     "metodo": "microlisímetro de PVC com monólito intacto, por diferença de massa entre pesagens consecutivas",
      "resolucao": {
       "fonte": "PAB-2010-DALMAGO",
       "local": "texto, Material e Métodos (página não confirmada)",
@@ -865,8 +871,10 @@
       "valor": 11,
       "unidade": "%",
       "fonte": "PAB-2010-DALMAGO",
-      "local": "Fig. 3 (p. 789)",
-      "observacao": "superestima em média o lisímetro de pesagem; ±0,3 mm/dia"
+      "local": "Fig. 3 (p. 789) e texto (p. 783)",
+      "observacao": "o microlisímetro superestima em média o lisímetro de pesagem nessa condição; ±0,3 mm/dia",
+      "condicao": "medido com os microlisímetros a 15 cm da linha de plantas, dentro do lisímetro de pesagem, sob dossel de milho semeado em 17/11/2004, de 06/01 a 02/02/2005 (p. 783)",
+      "transferencia": "não se transfere sem ressalva ao tratamento sem plantas (SP) do preparo convencional, que é o cenário"
      },
      "janela_de_validacao_do_metodo": {
       "inicio": "2005-01-06",
@@ -957,12 +965,12 @@
     "motivos": [
      "a variável é a evaporação acumulada por período (Tabela 2), com séries diárias só em figura",
      "o monólito é de 15 cm, mais raso que a camada do modelo de uma camada",
-     "o texto e a Tabela 1 divergem sobre quais períodos têm irrigação",
-     "o microlisímetro superestima em média 11% o lisímetro de pesagem"
+     "a divergência entre o texto e a Tabela 1 sobre a irrigação foi desempatada pela Tabela 2 (p. 784) a favor do texto; falta só conferir as datas na Tabela 1",
+     "o microlisímetro superestima em média 11% o lisímetro de pesagem, medido sob milho (p. 783), sem validação em solo sem plantas"
     ]
    },
    "pendencias": [
-    "conferir no PDF quais períodos são sem irrigação (texto contra Tabela 1)",
+    "a Tabela 2 (p. 784) concorda com o texto: sete períodos sem irrigação e dois com, em 2001/2002 e 2002/2003; a Tabela 1 diz o contrário nos dois anos; usar o texto e a Tabela 2",
     "confirmar o eixo da Fig. 1 (taxa diária ou acumulada)",
     "transcrever as Tabelas 1, 2 e 3",
     "extrair a série da célula da BR-DWGD"
@@ -1182,7 +1190,7 @@
       "local": "p. 83 (métodos)"
      },
      "metodo": "FDR CS615",
-    "ressalva_profundidades": "a nota do registro diz que o perfil B teve só quatro profundidades; quais das seis profundidades listadas o perfil B cobre não está registrado, então nem toda profundidade vale para todo perfil",
+     "ressalva_profundidades": "a nota do registro diz que o perfil B teve só quatro profundidades; quais das seis profundidades listadas o perfil B cobre não está registrado, então nem toda profundidade vale para todo perfil",
      "resolucao": {
       "fonte": "ESPCIENT-2010-OLIVEIRAJUNIOR",
       "local": "p. 83",
@@ -1190,7 +1198,7 @@
      },
      "forma_do_dado": "figura",
      "fonte": "ESPCIENT-2010-OLIVEIRAJUNIOR",
-     "local": "Figs. 3 e 4 (pp. 88 e 89), solo exposto de agosto a outubro (p. 90)",
+     "local": "Figs. 3 e 4 (pp. 88 e 89), solo exposto de agosto a outubro (p. 89)",
      "uso": "apenas cruzamento; as coordenadas do FDR não são equiparadas ao tower do ORNL"
     }
    ],
