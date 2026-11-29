@@ -218,6 +218,28 @@ CASOS.extend([
     ("QA4: DECISOES só em docs/ (fora dela é ignorado)", [BOA], {"packs/DECISOES.md": "| 1 | a |\n| 1 | b |\n"}, []),
 ])
 
+# Fonte pendente na BASE_MODELOS §10 exige [VERIFICAR NA FONTE] em toda linha que a cita (lição do revisor-dominio, REV18).
+ID_B = "EMB-TESTE-2020-ALFACE"
+SEC10 = ("# Base\n## 9. Antes\n| 1 | valor [FONTE:" + ID_B + "] [VERIFICAR NA FONTE] fora da §10 |\n"
+         "## 10. Lacunas abertas e riscos\n| # | Lacuna | Situação | Próximo passo |\n|---|---|---|---|\n"
+         "| 20 | Tabela 1 | O texto [FONTE:" + ID_B + "] não abriu [VERIFICAR NA FONTE] | Outro acesso |\n")
+SEC10_SEM_ROTULO = SEC10.replace("não abriu [VERIFICAR NA FONTE]", "não abriu")
+CASOS.extend([
+    ("fonte pendente citada sem o rótulo", [BOA], {"docs/BASE_MODELOS.md": SEC10, "docs/a.md": "Kc 0,85 [FONTE:" + ID_B + "].\n"},
+     ["docs/a.md:1", "pendente na BASE_MODELOS §10"]),
+    ("fonte pendente citada com o rótulo", [BOA], {"docs/BASE_MODELOS.md": SEC10,
+     "packs/p/README.md": "Kc 0,85 [FONTE:" + ID_B + "] [VERIFICAR NA FONTE].\n"}, []),
+    ("linha da §10 sem o rótulo não deixa a fonte pendente", [BOA], {"docs/BASE_MODELOS.md": SEC10_SEM_ROTULO,
+     "docs/a.md": "[FONTE:" + ID_B + "]\n"}, []),
+    ("rótulo fora da §10 não deixa a fonte pendente", [BOA], {"docs/BASE_MODELOS.md": SEC10_SEM_ROTULO.replace("## 10.", "## 11."),
+     "docs/a.md": "[FONTE:" + ID_B + "]\n"}, []),
+    ("citação de fonte pendente em bloco de código é ignorada", [BOA], {"docs/BASE_MODELOS.md": SEC10,
+     "docs/a.md": "```\n[FONTE:" + ID_B + "]\n```\n"}, []),
+    ("número da linha conta as linhas do bloco de código", [BOA], {"docs/BASE_MODELOS.md": SEC10,
+     "docs/a.md": "```\nx\n```\nKc [FONTE:" + ID_B + "]\n"}, ["docs/a.md:4"]),
+    ("BASE_MODELOS sem §10 não deixa fonte pendente", [BOA], {"docs/BASE_MODELOS.md": "# Base\n", "docs/a.md": "[FONTE:" + ID_B + "]\n"}, []),
+])
+
 # Limites que não bloqueiam (o QA classificou assim no relatório): o caso descreve o comportamento certo, aparece na
 # saída como "limite" e não muda o código de saída. Cada um falha hoje por um motivo conhecido.
 LIMITES = [  # (nome, registro bruto ou lista de fontes, arquivos, trecho esperado; None = sem exceção e sem erro)
@@ -248,6 +270,9 @@ LIMITES = [  # (nome, registro bruto ou lista de fontes, arquivos, trecho espera
      {"docs/MAPA_DO_PROJETO.md": "```\n- **Z9.** exemplo\n```\n"}, "etapa 'Z9' não existe"),
     ("LIMITE: negrito **Z9.** citado no texto vira passo", {"dominios_permitidos": ["embrapa.br"], "fontes": [BOA], "fila_de_verificacao": [dict(FILA, etapa="Z9")]},
      {"docs/MAPA_DO_PROJETO.md": "- **B1.** a\nO passo **Z9.** ainda não existe.\n"}, "etapa 'Z9' não existe"),
+    ("LIMITE: dado do pacote .json com fonte pendente na §10 não exige o rótulo", None,
+     {"docs/BASE_MODELOS.md": SEC10, "packs/p/x.json": json.dumps({"kc": {"value": 0.85, "unit": "-", "fonte": ID_B, "local": "Tabela 1"}})},
+     "pendente"),
 ]
 
 AVISOS = [  # (nome, arquivos, trecho esperado nos avisos; None = nenhum aviso)
