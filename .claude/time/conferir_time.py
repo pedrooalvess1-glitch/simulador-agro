@@ -179,6 +179,18 @@ def normalizar_caminho(caminho):
     return c
 
 
+def caminho_declarado(item):
+    """Caminho de um item de `alterados` ou `lidos`. O caminho vem antes de ' (' ou de ' -> '.
+
+    Nome com espaço é aceito: "docs/a b.md (novo)" dá "docs/a b.md". Devolve None para caminho absoluto ou com '..'.
+    """
+    item = item.strip()
+    for separador in (" (", " -> ", " — "):
+        if separador in item:
+            item = item.split(separador, 1)[0]
+    return normalizar_caminho(item.strip().strip("`"))
+
+
 def casa_padrao(caminho, padrao):
     """Padrão terminado em '/' vale para a pasta inteira. '*' não atravessa '/' e '**' atravessa."""
     c = normalizar_caminho(caminho)
@@ -724,11 +736,8 @@ def checar_mudancas(campos, raiz, antes):
     if agora is None or agora.returncode != 0:
         return ["--antes precisa de um repositório git"]
     novos = caminhos_status(agora.stdout) - caminhos_status(antes)
-    itens = [i.strip() for i in real(campos["alterados"])]
-
-    def declarado(c):
-        return any(normalizar_caminho(i) == c or (i.startswith(c + " ") or i.startswith("./" + c + " ")) for i in itens)
-    return [f"'{c}' mudou durante o agente e não está em alterados" for c in sorted(novos) if not declarado(c)]
+    declarados = {caminho_declarado(i) for i in real(campos["alterados"])}
+    return [f"'{c}' mudou durante o agente e não está em alterados" for c in sorted(novos) if c not in declarados]
 
 
 def checar_relatorio_no_projeto(campos, agente, regras, raiz):
@@ -750,7 +759,7 @@ def checar_relatorio_no_projeto(campos, agente, regras, raiz):
     else:
         donos = [] if tabela[agente]["dono"] == SO_LEITURA_DONO else padroes(tabela[agente]["dono"])
     for item in real(campos["alterados"]):
-        caminho = item.split()[0]
+        caminho = caminho_declarado(item) or item
         if not any(casa_padrao(caminho, p) for p in donos):
             erros.append(f"'{caminho}' alterado fora dos arquivos de '{agente}'" + (f" (área {area})" if area else ""))
     for i in regras_exigidas(projeto, agente, area):

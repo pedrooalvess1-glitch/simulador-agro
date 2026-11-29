@@ -7,8 +7,8 @@ Faça a retrospectiva de $ARGUMENTS.
 
 1. Junte os relatórios da sessão em `/tmp/time/` ou os PRs indicados.
 2. Liste os defeitos que o usuário apontou na sessão, com as palavras dele, e o custo em tokens de cada chamada de agente.
-3. Monte o pedido ao `auditor-processo` com os PRs, os relatórios e essa lista. Não mande a conversa.
-4. Confira o pedido e o relatório com `conferir_time.py pedido` e `conferir_time.py relatorio`, os dois com `--raiz .`.
+3. Monte o pedido ao `auditor-processo` com os PRs, os relatórios e essa lista. Não mande a conversa. Crie o retrato do commit e ponha a pasta no campo `retrato` (`PROTOCOLO.md` §7.4).
+4. Confira o pedido com `conferir_time.py pedido <arquivo> --raiz .`. Salve o status do retrato, chame o agente e confira o relatório com `conferir_time.py relatorio <arquivo> --raiz <retrato> --antes <status salvo>`.
 5. Lição do projeto entra no `.claude/time/LICOES.md` §2. Atualize o placar do §3.
 6. Lição geral muda a fonte do kit indicada no `PROJETO.md` §7. Suba a `VERSION` conforme o `PROTOCOLO.md` §10, rode `python3 <fonte do kit>/tools/conferir_time.py selar --base origin/main` e reinstale com `bash <fonte do kit>/instalar.sh .`.
 7. Rode `python3 .claude/time/conferir_time.py` e as verificações do `PROJETO.md` §5.

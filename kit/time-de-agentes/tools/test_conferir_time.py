@@ -1256,6 +1256,13 @@ with tempfile.TemporaryDirectory() as d:
     (proj / "docs").mkdir()
     (proj / "docs" / "b.md").write_text("x", encoding="utf-8")
     esperar("--antes com mudança não declarada", ct.checar_relatorio(bloco(DEVG), proj, antes), "'docs/b.md' mudou")
+    # arquiteto, conferência do delta (N1): um só parser para alterados; "src/a b.cpp" declarado não cobre "src/a"
+    (proj / "src" / "a b.cpp").write_text("x", encoding="utf-8")
+    (proj / "src" / "a").write_text("x", encoding="utf-8")
+    DEVE = com(DEVG, alterados=["src/a.cpp", "src/a b.cpp (novo)"])
+    esperar("--antes com prefixo de nome com espaço não declarado", ct.checar_relatorio(bloco(DEVE), proj, antes), "'src/a' mudou")
+    esperar("--antes com nome com espaço declarado e comentário",
+            [e for e in ct.checar_relatorio(bloco(DEVE), proj, antes) if "src/a b.cpp" in e], None)
     REVG = com(agente="revisor-dominio", commit=head, alterados=["nenhum"], regras=["REVISOR-DOMINIO-1 ok"])
     esperar("--antes acusa mudança de papel só de leitura", ct.checar_relatorio(bloco(REVG), proj, antes), "mudou durante o agente")
     # retrato do commit (PROTOCOLO.md §4.9 e §7.4): o --antes de quem trabalha no retrato usa a raiz do retrato

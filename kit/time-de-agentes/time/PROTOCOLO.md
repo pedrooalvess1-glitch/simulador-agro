@@ -31,8 +31,9 @@ O `PROJETO.md` §3 diz quais papéis o projeto instala, o modelo de cada um e de
 
 1. Papel que o projeto não instalou sai da cadeia.
 2. Reprovação volta ao autor junto com o relatório de quem reprovou. Depois da correção, quem reprovou revisa de novo. Três reprovações seguidas no mesmo passo são ponto P4.
-3. O auditor-processo roda no fim de todo passo `extra` e no fim de toda sessão.
-4. Pressa não encurta a cadeia. Um passo só desce de esforço por decisão registrada no projeto.
+3. Mudança depois de uma aprovação volta para quem aprovou, que confere só o delta. Ressalva de gravidade baixa achada nessa conferência é corrigida com teste, citada no corpo do PR e verificada pelo auditor-processo na retrospectiva, sem nova rodada. Ressalva média ou alta abre nova rodada.
+4. O auditor-processo roda no fim de todo passo `extra` e no fim de toda sessão.
+5. Pressa não encurta a cadeia. Um passo só desce de esforço por decisão registrada no projeto.
 
 ## 3. Pedido do orquestrador
 Todo pedido a um agente traz este bloco. O orquestrador grava o pedido num arquivo e o confere com `python3 .claude/time/conferir_time.py pedido <arquivo> --raiz .` antes de chamar o agente.
@@ -91,7 +92,7 @@ licoes:
 1. Lista vazia leva uma linha `- nenhum`. Item vazio é erro.
 2. `commit` é a saída de `git rev-parse HEAD` no momento da leitura. A aprovação vale só até esse commit.
 3. `area` é obrigatório no relatório do dev.
-4. `alterados` só tem caminhos do papel (`PROJETO.md` §3, ou a área do dev no §4). Papel só de leitura escreve `- nenhum`.
+4. `alterados` só tem caminhos do papel (`PROJETO.md` §3, ou a área do dev no §4). Papel só de leitura escreve `- nenhum`. Um caminho por item. Comentário vai depois de ` (`, como em `- docs/a.md (novo)`.
 5. `regras` responde uma vez cada regra com ID da seção do papel no `PROJETO.md` §4. Regra violada impede o veredito `aprovado` em qualquer status. Com `aprovado_com_ressalvas`, cada regra violada aparece como ressalva no resumo e o orquestrador decide se ela bloqueia o merge. Autor que conclui com regra violada não usa `nao_se_aplica`.
 6. `bloqueado` e `precisa_decisao` exigem o motivo em `nao_conferido` ou em `perguntas_p1`.
 7. Quem dá veredito (§1) não usa `nao_se_aplica` quando conclui. Cada evidência dele traz um localizador (URL, `caminho:linha`, página, tabela ou §).
