@@ -1,0 +1,19 @@
+# dados sintéticos de teste, sem fonte
+# Cenário sem cultura de exemplo do run_scenario. Nenhum valor tem significado agronômico.
+format = 1
+name = sintetico
+latitude_deg = -10.0
+altitude_m = 400.0
+area_m2 = 1.0
+depth_m = 0.25
+theta_fc = 0.30
+theta_wp = 0.15
+theta_dry = 0.06
+theta_initial = 0.27
+curve_number = 80.0
+kc_max = 1.2
+rew_mm = 9.0
+weather = sintetico_clima.csv
+weather_sha256 = fbe519e7de47d77003d6badb1b2ba14516d08ebba34895f4cb5e2f25d3d6b030
+start_date = 2024-02-15
+end_date = 2024-03-15
