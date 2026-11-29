@@ -22,10 +22,11 @@ O que faz:
   3b. Percorre também tools/validacao/ (catálogo dos cenários de referência da Etapa V). Os .md valem como no item 2
      e entram na conferência do item 5. Nos .json, além do item 3:
        - todo objeto com "fonte" tem ID do registro (um item da fila não vale) e "local" não vazio;
-       - todo objeto cujo "valor" é número, ou lista com número, tem "fonte". "valor" booleano ou texto não conta;
+       - todo objeto cujo "valor" é número, lista ou objeto com número dentro tem "fonte". "valor" booleano ou texto não conta;
        - objeto com "derivado" verdadeiro tem "metodo" não vazio e "rotulo" exatamente [MODELO] ou [INFERÊNCIA];
          "derivado" que não é verdadeiro nem falso é erro.
-     Número solto fora de "valor" (por exemplo dia do ano em "janelas") não é conferido.
+       - número fora de "valor" (por exemplo dia do ano em "janelas"), solto ou em lista, precisa de "fonte" ou
+         "lacuna" no próprio objeto ou em um objeto ancestral. Booleano não é número.
   4. Confere as contagens do registro marcadas nos .md de docs/ com N<!-- contagem:fontes --> ou
      N<!-- contagem:fila -->: cada número precisa ser igual ao do registro. Contagem que parece do
      registro e não tem marcador sai como aviso, sem barrar o PR.
@@ -341,16 +342,25 @@ def conferir_md(ids: set[str], erros: list[str]) -> int:
 
 
 def _tem_numero(v) -> bool:
-    """True para número (não booleano) ou lista, em qualquer nível, que contém número."""
+    """True para número (não booleano) ou lista ou objeto, em qualquer nível, que contém número."""
     if isinstance(v, list):
         return any(_tem_numero(x) for x in v)
+    if isinstance(v, dict):
+        return any(_tem_numero(x) for x in v.values())
     return isinstance(v, (int, float)) and not isinstance(v, bool)
 
 
-def _percorrer(no, caminho: str, arquivo: Path, ids: set[str], erros: list[str], catalogo: bool = False) -> int:
+def _eh_numero(v) -> bool:
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+def _percorrer(no, caminho: str, arquivo: Path, ids: set[str], erros: list[str], catalogo: bool = False,
+               coberto: bool = False) -> int:
+    """`coberto`: o objeto ou um ancestral tem "fonte" ou "lacuna" (só no catálogo)."""
     total = 0
     if isinstance(no, dict):
         onde = f"{arquivo.relative_to(RAIZ)} {caminho or '/'}"
+        coberto = coberto or "fonte" in no or "lacuna" in no
         if "fonte" in no:
             total += 1
             if not isinstance(no["fonte"], str):
@@ -374,10 +384,15 @@ def _percorrer(no, caminho: str, arquivo: Path, ids: set[str], erros: list[str],
                     if no.get("rotulo") not in ROTULOS_DERIVADO:
                         erros.append(f"{onde}: valor derivado precisa de 'rotulo' {' ou '.join(ROTULOS_DERIVADO)}")
         for k, v in no.items():
-            total += _percorrer(v, f"{caminho}/{k}", arquivo, ids, erros, catalogo)
+            if catalogo and k != "valor" and _eh_numero(v) and not coberto:
+                erros.append(f"{onde}: número em '{k}' sem 'fonte' nem 'lacuna' no objeto ou num ancestral (catálogo de validação)")
+            # o "valor" já foi conferido acima neste objeto; o que há dentro dele não repete o erro
+            total += _percorrer(v, f"{caminho}/{k}", arquivo, ids, erros, catalogo, coberto or k == "valor")
     elif isinstance(no, list):
+        if catalogo and not coberto and any(_eh_numero(v) for v in no):
+            erros.append(f"{arquivo.relative_to(RAIZ)} {caminho or '/'}: lista com número sem 'fonte' nem 'lacuna' em objeto ancestral (catálogo de validação)")
         for i, v in enumerate(no):
-            total += _percorrer(v, f"{caminho}/{i}", arquivo, ids, erros, catalogo)
+            total += _percorrer(v, f"{caminho}/{i}", arquivo, ids, erros, catalogo, coberto)
     return total
 
 

@@ -363,7 +363,27 @@ CASOS.extend([
     ("V1: valor texto sem fonte não conta", [BOA], {CAT: cat({"valor": "2001-11-15 a 2002-02-23"})}, []),
     ("V1: valor texto parecido com número não conta", [BOA], {CAT: cat({"valor": "1.5"})}, []),
     ("V1: valor nulo, lista vazia e lista de textos não contam", [BOA], {CAT: cat({"valor": None}, {"valor": []}, {"valor": ["a"]}, {"valor": [True]})}, []),
-    ("V1: número fora de 'valor' não é conferido", [BOA], {CAT: cat({"dia_do_ano_inicio": 192})}, []),
+    ("V1: número fora de 'valor' em objeto sem fonte nem ancestral com fonte", [BOA], {CAT: cat({"dia_do_ano_inicio": 192})}, ["número em 'dia_do_ano_inicio' sem 'fonte' nem 'lacuna'"]),
+    ("V1: número fora de 'valor' com fonte no ancestral", [BOA], {CAT: {"p": obj(valor=None, janelas=[{"dia_do_ano_inicio": 192, "dia_do_ano_fim": 218}])}}, []),
+    ("V1: número fora de 'valor' com fonte no próprio objeto", [BOA], {CAT: cat(obj(valor=None, dia=3))}, []),
+    ("V1: número fora de 'valor' com fonte só em objeto irmão não vale", [BOA], {CAT: {"a": obj(valor=None), "b": {"dia": 3}}}, ["/b", "número em 'dia'"]),
+    ("V1: número fora de 'valor' com fonte só em objeto filho não vale", [BOA], {CAT: {"a": {"dia": 3, "f": obj(valor=None)}}}, ["número em 'dia'"]),
+    ("V1: número fora de 'valor' coberto por lacuna no ancestral", [BOA], {CAT: {"a": {"lacuna": "x", "onde_procurar": "y", "ref": {"n": 4}}}}, []),
+    ("V1: número fora de 'valor' coberto por lacuna no próprio objeto", [BOA], {CAT: cat({"lacuna": "x", "n": 4})}, []),
+    ("V1: lista de números fora de 'valor' sem fonte", [BOA], {CAT: cat({"profundidade_cm": [5, 10]})}, ["lista com número sem 'fonte'"]),
+    ("V1: lista de números fora de 'valor' com fonte no ancestral", [BOA], {CAT: cat(obj(valor=None, profundidade_cm=[5, 10]))}, []),
+    ("V1: lista de listas com número fora de 'valor' sem fonte", [BOA], {CAT: cat({"camadas": [[0, 15], [15, 30]]})}, ["lista com número sem 'fonte'"]),
+    ("V1: lista na raiz com número sem fonte", [BOA], {CAT: "[1, 2]"}, ["lista com número sem 'fonte'"]),
+    ("V1: número fora de 'valor' em lista de objetos sem fonte", [BOA], {CAT: {"j": [{"ano": 2001}]}}, ["número em 'ano'"]),
+    ("V1: número decimal e negativo fora de 'valor' sem fonte", [BOA], {CAT: cat({"x": -0.5})}, ["número em 'x'"]),
+    ("V1: booleano, texto e nulo fora de 'valor' não são número", [BOA], {CAT: cat({"a": True, "b": "3", "c": None, "d": [True, "x", None]})}, []),
+    ("V1: o número de um 'valor' sem fonte dá só o erro do 'valor'", [BOA], {CAT: cat({"valor": [5, 10]})}, ["'valor' numérico sem 'fonte'"]),
+    ("V1: número fora de 'valor' não é conferido em packs/", [BOA], {"packs/p/x.json": {"n": 5}}, []),
+    # A14: "valor" que é objeto com número dentro também exige fonte.
+    ("V1: valor objeto com número sem fonte", [BOA], {CAT: cat({"valor": {"min": 1, "max": 2}})}, ["'valor' numérico sem 'fonte'"]),
+    ("V1: valor objeto aninhado com número sem fonte", [BOA], {CAT: cat({"valor": {"a": {"b": [3]}}})}, ["'valor' numérico sem 'fonte'"]),
+    ("V1: valor objeto com número e fonte", [BOA], {CAT: cat(obj(valor={"min": 1, "max": 2}))}, []),
+    ("V1: valor objeto só com texto e booleano sem fonte não conta", [BOA], {CAT: cat({"valor": {"a": "x", "b": True}})}, []),
     ("V1: a regra do 'valor' é só do catálogo (packs/ não a aplica)", [BOA], {"packs/p/x.json": {"valor": 5}}, []),
     ("V1: a regra do 'valor' vale em subpasta do catálogo", [BOA], {"tools/validacao/sub/c.json": {"valor": 5}}, ["sub/c.json", "'valor' numérico"]),
     ("V1: json fora de tools/validacao não é conferido", [BOA], {"tools/outra/x.json": {"valor": 5}}, []),
@@ -392,7 +412,7 @@ CASOS.extend([
     ("V1: catálogo com CRLF e dado sem fonte", [BOA], {CAT: json.dumps(cat({"valor": 3}), indent=1).replace("\n", "\r\n")}, ["'valor' numérico"]),
     ("V1: catálogo com raiz lista, nula ou número", [BOA], {CAT: "[]", "tools/validacao/b.json": "null", "tools/validacao/c.json": "7"}, []),
     ("V1: catálogo com nome com espaço e acento", [BOA], {"tools/validacao/cenário um.json": cat({"valor": 3})}, ["cenário um.json", "'valor' numérico"]),
-    ("V1: catálogo com chaves em outra caixa não são as chaves do contrato", [BOA], {CAT: cat({"Valor": 3, "Fonte": "X"})}, []),
+    ("V1: chave 'Valor' em outra caixa não é 'valor' e cai na regra do número solto", [BOA], {CAT: cat({"Valor": 3, "Fonte": "X"})}, ["número em 'Valor' sem 'fonte'"]),
     # .md de tools/validacao: as citações valem como nos docs/
     ("V1: README do catálogo com citação válida", [BOA], {"tools/validacao/README.md": "Dado [FONTE:" + ID_B + "].\n"}, []),
     ("V1: README do catálogo com citação a ID inexistente", [BOA], {"tools/validacao/README.md": "Dado [FONTE:EMB-X-2020-Y].\n"}, ["tools/validacao/README.md", "EMB-X-2020-Y"]),
@@ -459,9 +479,6 @@ LIMITES = [  # (nome, registro bruto ou lista de fontes, arquivos, trecho espera
     # V1: cenarios.json:193 cita [FONTE:FAO-1998-FAO56] dentro de um texto; só o .md tem a citação conferida.
     ("LIMITE: [FONTE:ID] inexistente dentro de texto do catálogo não é conferido", None,
      {"tools/validacao/c.json": json.dumps({"a": {"lacuna": "x", "onde_procurar": "ver [FONTE:EMB-X-2020-Y]"}})}, "EMB-X-2020-Y"),
-    # V1: README do catálogo diz que nenhum número entra sem objeto de fonte; o verificador só confere o 'valor'.
-    ("LIMITE: número fora de 'valor' em objeto sem fonte nem ancestral com fonte não é conferido", None,
-     {"tools/validacao/c.json": json.dumps({"a": {"inicio_dia": 319}})}, "sem 'fonte'"),
 ]
 
 AVISOS = [  # (nome, arquivos, trecho esperado nos avisos; None = nenhum aviso)
