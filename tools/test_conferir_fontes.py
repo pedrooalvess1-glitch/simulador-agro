@@ -17,7 +17,7 @@ spec.loader.exec_module(cf)
 BOA = {
     "id": "EMB-TESTE-2020-ALFACE", "titulo": "Título", "autoria": "Embrapa Teste",
     "tipo": "Circular Técnica", "ano": 2020, "url": "https://www.embrapa.br/x",
-    "acesso": "2026-11-22", "licenca": "a conferir",
+    "acesso": "2026-11-22", "licenca": "Embrapa, acesso aberto",
 }
 
 
@@ -77,6 +77,9 @@ CASOS = [  # (nome, fontes, arquivos, trechos esperados nos erros[, fila]; vazio
     ("contagem marcada de fontes errada", [BOA], {"docs/s.md": "O registro tem 59<!-- contagem:fontes --> publicações registradas."}, ["contagem 'fontes' = 59 difere"]),
     ("contagem marcada da fila errada", [BOA], {"docs/m.md": "| 🔄 1<!-- contagem:fontes --> registradas, 13<!-- contagem:fila --> na fila |"}, ["contagem 'fila' = 13 difere"], [FILA]),
     ("contagem marcada dentro de bloco de código é ignorada", [BOA], {"docs/c.md": "```\n9<!-- contagem:fontes -->\n```\n"}, []),
+    ("etapa da fila vazia", [BOA], {}, ["etapa"], [dict(FILA, etapa=" ")]),
+    ("licença ainda a conferir", [dict(BOA, licenca="acesso aberto; licença a conferir")], {}, ["a conferir"]),
+    ("etapa da fila preenchida", [BOA], {}, [], [dict(FILA, etapa="V1")]),
 ]
 
 # Casos do QA (T1). A busca por frase virou aviso (decisão 68): só a contagem marcada barra o PR.
