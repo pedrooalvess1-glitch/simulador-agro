@@ -255,7 +255,7 @@ Passo a passo (Etapa J). Detalhado quando a fase 4 terminar.
 ## 10. Etapa T. Time de agentes (contínua)
 
 O usuário quer agentes confiáveis e reaproveitáveis em outros projetos. A fonte do kit fica em `kit/time-de-agentes/` e a cópia instalada em `.claude/`.
-- [x] **T1.** 🤖 Kit 1.0.0 com protocolo, onze agentes genéricos, comandos, verificador, instalador, manifesto e selo, revisado pelo arquiteto e pelo QA. Vínculo do projeto em `.claude/time/PROJETO.md`.
+- [x] **T1.** 🤖 Kit com protocolo, onze agentes genéricos, comandos, verificador, instalador, manifesto e selo, revisado pelo arquiteto e pelo QA. Vínculo do projeto em `.claude/time/PROJETO.md`.
 - [ ] **T2.** 🤖 `alto` Retrospectiva no fim de toda sessão com o auditor-processo. Lição geral muda o kit e sobe a versão.
 - [ ] **T3.** 👤 Decidir se a fonte do kit vai para um repositório próprio (P1).
 - [ ] **T4.** 🤖 `médio` A cada cinco passos, revisar o placar do `LICOES.md` e trocar o modelo ou a cadeia do papel com defeitos escapados.

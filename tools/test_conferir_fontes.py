@@ -36,6 +36,9 @@ def rodar(fontes, arquivos, fila=None):
         for nome, conteudo in arquivos.items():
             p = raiz / nome
             p.parent.mkdir(parents=True, exist_ok=True)
+            if nome.endswith("q.md") and conteudo == "é":
+                p.write_bytes("é".encode("latin-1"))
+                continue
             p.write_text(conteudo if isinstance(conteudo, str) else json.dumps(conteudo), encoding="utf-8")
         cf.RAIZ = raiz
         return cf.checar()[0]
@@ -86,6 +89,53 @@ CASOS.extend([
     ("QA - 'N itens na fila' de outro assunto", [BOA], {"docs/q.md": "O runner do CI tem 7 itens na fila de espera."}, []),
 ])
 
+# Segunda rodada do QA (T1). Casos "BUG:" revelam defeito do verificador e ficam sem afrouxar.
+CASOS.extend([
+    # BUG: CITACAO exige ID sem espaço colado ao ':' e FONTE_SEM_ID só pega "[FONTE]". "[FONTE: ID]" escapa das duas (falso negativo).
+    ("QA2 BUG: citação com espaço depois dos dois-pontos", [BOA], {"docs/q.md": "Dado [FONTE: EMB-X-2020-Y]."}, ["EMB-X-2020-Y"]),
+    ("QA2 BUG: citação com ID vazio", [BOA], {"docs/q.md": "Dado [FONTE:]."}, ["FONTE"]),
+    ("QA2 BUG: citação com dois IDs separados por vírgula", [BOA], {"docs/q.md": "Dado [FONTE:EMB-TESTE-2020-ALFACE, EMB-X-2020-Y]."}, ["EMB-X-2020-Y"]),
+    ("QA2: citação com dois IDs em colchetes separados", [BOA], {"docs/q.md": "[FONTE:EMB-TESTE-2020-ALFACE][FONTE:EMB-X-2020-Y]"}, ["EMB-X-2020-Y"]),
+    ("QA2: citação em código inline é ignorada", [BOA], {"docs/q.md": "Use `[FONTE:EMB-X-2020-Y]` assim."}, []),
+    ("QA2: citação em packs/.md é conferida", [BOA], {"packs/p/README.md": "[FONTE:EMB-X-2020-Y]"}, ["EMB-X-2020-Y"]),
+    ("QA2: citação em pasta pdf é ignorada", [BOA], {"docs/referencias/pdf/n.md": "[FONTE:EMB-X-2020-Y]"}, []),
+    # BUG: acesso, url e id só são validados quando são texto. Número no lugar passa em silêncio.
+    ("QA2 BUG: acesso numérico", [dict(BOA, acesso=20261122)], {}, ["acesso"]),
+    ("QA2 BUG: url numérica", [dict(BOA, url=123)], {}, ["url"]),
+    ("QA2 BUG: id numérico", [dict(BOA, id=123)], {}, ["id"]),
+    ("QA2: ano booleano", [dict(BOA, ano=True)], {}, ["'ano'"]),
+    ("QA2: ano no futuro", [dict(BOA, ano=2999)], {}, ["'ano'"]),
+    ("QA2: acesso no futuro", [dict(BOA, acesso="2999-01-01")], {}, ["futuro"]),
+    ("QA2: domínio parecido não vale", [dict(BOA, url="https://evilembrapa.br/x")], {}, ["fora de"]),
+    ("QA2: usuário na URL não engana o domínio", [dict(BOA, url="https://www.embrapa.br@evil.com/x")], {}, ["evil.com"]),
+    ("QA2: subdomínio vale", [dict(BOA, url="https://ainfo.cnptia.embrapa.br/x")], {}, []),
+    ("QA2 BUG: campo obrigatório só com espaços", [dict(BOA, titulo="   ")], {}, ["titulo"]),
+    # BUG: fonte que não é texto (lista) quebra com TypeError em vez de listar o erro.
+    ("QA2 BUG: json com fonte em lista", [BOA], {"packs/p/x.json": {"a": {"fonte": ["EMB-TESTE-2020-ALFACE"], "local": "p. 1"}}}, ["fonte"]),
+    ("QA2: json com fonte vazia", [BOA], {"packs/p/x.json": {"a": {"fonte": "", "local": "p. 1"}}}, ["não existe"]),
+    ("QA2: json com local só espaços", [BOA], {"packs/p/x.json": {"a": {"fonte": BOA["id"], "local": "  "}}}, ["'local'"]),
+    ("QA2: dado aninhado em lista sem fonte", [BOA], {"packs/p/x.json": {"l": [{"value": 2, "unit": "m"}]}}, ["sem 'fonte'"]),
+    ("QA2: dado com value booleano não é dado agronômico", [BOA], {"packs/p/x.json": {"a": {"value": True, "unit": "x"}}}, []),
+    # BUG: arquivo .md fora de UTF-8 derruba o verificador com traceback.
+    # Orquestrador: o caso esperava nenhum erro, mas o próprio relatório do QA pede que o verificador liste o problema
+    # em vez de quebrar. A expectativa ficou mais estrita (erro listado, sem exceção).
+    ("QA2 BUG: md fora de UTF-8", [BOA], {"docs/q.md": "é"}, ["UTF-8"]),
+    # contagens marcadas
+    ("QA2: marcador com espaços internos", [BOA], {"docs/q.md": "7 <!--  contagem:fontes  -->"}, ["difere"]),
+    # BUG: marcador sem número ou com nome errado é ignorado em silêncio, e a contagem fica sem conferência.
+    ("QA2 BUG: marcador sem número", [BOA], {"docs/q.md": "fontes registradas <!-- contagem:fontes -->"}, ["contagem"]),
+    ("QA2 BUG: marcador com nome errado", [BOA], {"docs/q.md": "7<!-- contagem:fonte -->"}, ["contagem"]),
+    # BUG: a contagem não tira o código inline; o exemplo de sintaxe com número em crases é cobrado como contagem real,
+    # enquanto as citações em código inline são ignoradas (inconsistência, falso positivo).
+    ("QA2 BUG: exemplo de marcador em código inline", [BOA], {"docs/q.md": "Escreva `7<!-- contagem:fontes -->` no texto."}, []),
+    ("QA2: marcador fora de docs/ não é conferido", [BOA], {"packs/p/README.md": "7<!-- contagem:fontes -->"}, []),
+    ("QA2: marcador em docs/ de pasta ignorada pdf", [BOA], {"docs/referencias/pdf/q.md": "7<!-- contagem:fontes -->"}, []),
+    ("QA2: contagem da fila com fila ausente igual a zero", [BOA], {"docs/q.md": "0<!-- contagem:fila -->"}, []),
+    ("QA2: contagem da fila errada sem fila", [BOA], {"docs/q.md": "3<!-- contagem:fila -->"}, ["difere"]),
+    ("QA2: dois marcadores na mesma linha, um certo e um errado", [BOA], {"docs/q.md": "1<!-- contagem:fontes --> e 4<!-- contagem:fila -->"}, ["contagem 'fila' = 4"], [FILA]),
+    ("QA2: contagem de fontes ignora ID repetido", [BOA, BOA], {"docs/q.md": "2<!-- contagem:fontes -->"}, ["ID repetido", "difere"]),
+])
+
 AVISOS = [  # (nome, arquivos, trecho esperado nos avisos; None = nenhum aviso)
     ("QA - milhar na contagem", {"docs/q.md": "1.200 fontes registradas"}, "'1.200 fontes registradas'"),
     ("QA - singular errado", {"docs/q.md": "99 fonte registrada"}, "sem marcador"),
@@ -101,7 +151,11 @@ AVISOS = [  # (nome, arquivos, trecho esperado nos avisos; None = nenhum aviso)
 falhas = []
 for caso in CASOS:
     nome, fontes, arquivos, esperado = caso[:4]
-    erros = rodar(fontes, arquivos, caso[4] if len(caso) > 4 else None)
+    try:
+        erros = rodar(fontes, arquivos, caso[4] if len(caso) > 4 else None)
+    except Exception as e:  # o verificador não pode quebrar com entrada estranha: precisa listar o problema
+        falhas.append(f"{nome}: exceção {type(e).__name__}: {e}")
+        continue
     if not esperado and erros:
         falhas.append(f"{nome}: esperava nenhum erro, veio {erros}")
     for trecho in esperado:

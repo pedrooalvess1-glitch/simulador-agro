@@ -60,9 +60,9 @@ python3 tools/checar_links.py             # testes: tools/test_checar_links.py
 # Time de agentes (também no CI, no job de links): instalação contra o manifesto e a fonte, pedido e relatório
 python3 .claude/time/conferir_time.py                 # testes: kit/time-de-agentes/tools/test_conferir_time.py
 python3 .claude/time/conferir_time.py pedido <arq> --raiz .      # antes de chamar um agente
-python3 .claude/time/conferir_time.py relatorio <arq> --raiz .   # antes de usar a resposta de um agente
+python3 .claude/time/conferir_time.py relatorio <arq> --raiz . --antes <status salvo>   # antes de usar a resposta de um agente
 # Mudou a fonte do kit: suba kit/time-de-agentes/VERSION, sele e reinstale
-python3 kit/time-de-agentes/tools/conferir_time.py selar && bash kit/time-de-agentes/instalar.sh .
+python3 kit/time-de-agentes/tools/conferir_time.py selar --base origin/main && bash kit/time-de-agentes/instalar.sh .
 # Núcleo C++ (também no CI, Linux e Windows): testes, hash dos vetores do detmath e erro em ulp (pip install mpmath)
 tools/testar_nucleo.sh                    # --rapido = só g++ -O2; detalhes em engine/native/Makefile
 # Ferramentas na nuvem (versões e somas em tools/ambiente/versoes.env; Godot também no CI)

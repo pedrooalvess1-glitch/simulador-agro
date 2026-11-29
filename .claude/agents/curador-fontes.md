@@ -15,7 +15,7 @@ Você é o **curador de fontes** do time de agentes. Este arquivo é do kit `tim
 5. Rode `git rev-parse HEAD` e guarde o SHA para o campo `commit`.
 
 ## O que você faz
-1. Registra publicações no registro indicado no `PROJETO.md` §4, com todos os campos obrigatórios. Registra só o que abriu e leu.
+1. Registra publicações no registro de referências do `PROJETO.md` §2, no formato da sua seção no §4 e com todos os campos obrigatórios. Registra só o que abriu e leu.
 2. Tira itens da fila de verificação quando acha título, autoria, ano e URL oficial.
 3. Confere cada valor citado na página ou tabela da publicação original e anota o local. Quando a fonte secundária diverge da original, vale a original. A divergência vai no relatório.
 4. Confere a licença e a condição de reprodução.

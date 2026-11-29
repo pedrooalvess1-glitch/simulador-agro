@@ -30,12 +30,12 @@
 3. Preencha `.claude/time/PROJETO.md`. Cada papel instalado precisa de uma linha no §3, de uma seção no §4 e de uma linha no placar do `LICOES.md`.
 4. Copie para o `LICOES.md` do projeto as lições gerais que valem para ele.
 5. Rode `python3 .claude/time/conferir_time.py --kit <pasta do kit>` até não sobrar erro.
-6. Ponha `python3 .claude/time/conferir_time.py` no CI do projeto.
+6. Ponha `python3 .claude/time/conferir_time.py` no CI do projeto. Se a fonte do kit ficar no mesmo repositório, rode a ferramenta da fonte (`python3 <kit>/tools/conferir_time.py --raiz .`), os testes do kit e `comparar-base` contra a base do PR.
 7. Abra uma sessão nova do Claude Code com o projeto. Os agentes e os comandos aparecem nessa sessão.
 
 ## 4. Atualizar
 1. Mude a fonte do kit, nunca a cópia instalada.
-2. Suba a `VERSION` conforme o `PROTOCOLO.md` §10 e rode `python3 tools/conferir_time.py selar`. O selo recusa conteúdo novo com a mesma versão.
+2. Suba a `VERSION` conforme o `PROTOCOLO.md` §10 e rode `python3 tools/conferir_time.py selar --base <ref da base>`. O selo recusa conteúdo novo com uma versão já publicada na base.
 3. Rode `bash instalar.sh <raiz do projeto>` em cada projeto. Sem lista, ele reinstala os papéis de origem kit do `PROJETO.md` §3, remove o que saiu do kit e não toca no `PROJETO.md` nem no `LICOES.md`.
 4. Rode o verificador no projeto e os testes do kit.
 5. Recarregue a sessão antes de chamar os agentes atualizados.

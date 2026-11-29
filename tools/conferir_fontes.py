@@ -40,9 +40,18 @@ IGNORAR = {".git", "node_modules", ".godot", "__pycache__", "pdf"}
 
 CAMPOS = ("id", "titulo", "autoria", "tipo", "ano", "url", "acesso", "licenca")
 FORMATO_ID = re.compile(r"^[A-Z0-9]+(?:-[A-Z0-9]+)+$")
-CITACAO = re.compile(r"\[FONTE:([^\]\s]+)\]")
-FONTE_SEM_ID = re.compile(r"\[FONTE\]")
+CITACAO = re.compile(r"\[FONTE(?::([^\]]*))?\]")
+TEXTOS = ("id", "titulo", "autoria", "tipo", "url", "acesso", "licenca")
 CODIGO = re.compile(r"```.*?```|`[^`\n]*`", re.S)
+
+
+def _ler(arq: Path, erros: list[str]) -> str | None:
+    """Texto do arquivo em UTF-8, ou None com o erro listado."""
+    try:
+        return arq.read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        erros.append(f"{arq.relative_to(RAIZ)}: arquivo fora de UTF-8")
+        return None
 
 
 def _arquivos(pasta: str, sufixo: str) -> list[Path]:
@@ -94,9 +103,12 @@ def conferir_registro(erros: list[str]) -> set[str]:
         if not isinstance(f, dict):
             erros.append(f"{onde}: cada fonte precisa ser um objeto")
             continue
-        faltam = [c for c in CAMPOS if f.get(c) in (None, "")]
+        faltam = [c for c in CAMPOS if f.get(c) is None or (isinstance(f.get(c), str) and not f[c].strip())]
         if faltam:
             erros.append(f"{onde}: campos obrigatórios ausentes: {', '.join(faltam)}")
+        for c in TEXTOS:
+            if f.get(c) is not None and not isinstance(f[c], str):
+                erros.append(f"{onde}: '{c}' precisa ser texto")
         fid = f.get("id")
         if isinstance(fid, str) and fid:
             onde = f"{REGISTRO} {fid}"
@@ -136,14 +148,21 @@ def conferir_md(ids: set[str], erros: list[str]) -> int:
     total = 0
     for pasta in PASTAS_MD:
         for md in _arquivos(pasta, ".md"):
-            texto = CODIGO.sub("", md.read_text(encoding="utf-8"))
+            bruto = _ler(md, erros)
+            if bruto is None:
+                continue
+            texto = CODIGO.sub("", bruto)
             onde = md.relative_to(RAIZ)
-            for fid in CITACAO.findall(texto):
+            for m in CITACAO.finditer(texto):
+                dentro = m.group(1)
+                if dentro is None:
+                    erros.append(f"{onde}: rótulo [FONTE] sem ID; use [FONTE:ID]")
+                    continue
                 total += 1
-                if fid not in ids:
-                    erros.append(f"{onde}: citação [FONTE:{fid}] — ID não existe no registro")
-            if FONTE_SEM_ID.search(texto):
-                erros.append(f"{onde}: rótulo [FONTE] sem ID; use [FONTE:ID]")
+                if not re.fullmatch(r"[^\s,;]+", dentro):
+                    erros.append(f"{onde}: citação malformada '{m.group(0)}'; use um [FONTE:ID] por ID, sem espaço")
+                elif dentro not in ids:
+                    erros.append(f"{onde}: citação [FONTE:{dentro}] — ID não existe no registro")
     return total
 
 
@@ -153,7 +172,9 @@ def _percorrer(no, caminho: str, arquivo: Path, ids: set[str], erros: list[str])
         onde = f"{arquivo.relative_to(RAIZ)} {caminho or '/'}"
         if "fonte" in no:
             total += 1
-            if no["fonte"] not in ids:
+            if not isinstance(no["fonte"], str):
+                erros.append(f"{onde}: 'fonte' precisa ser um ID em texto")
+            elif no["fonte"] not in ids:
                 erros.append(f"{onde}: fonte '{no['fonte']}' não existe no registro")
             local = no.get("local")
             if not isinstance(local, str) or not local.strip():
@@ -171,8 +192,11 @@ def _percorrer(no, caminho: str, arquivo: Path, ids: set[str], erros: list[str])
 def conferir_json(ids: set[str], erros: list[str]) -> int:
     total = 0
     for arq in _arquivos(PASTA_JSON, ".json"):
+        bruto = _ler(arq, erros)
+        if bruto is None:
+            continue
         try:
-            dados = json.loads(arq.read_text(encoding="utf-8"))
+            dados = json.loads(bruto)
         except json.JSONDecodeError as e:
             erros.append(f"{arq.relative_to(RAIZ)}: JSON inválido ({e})")
             continue
@@ -197,7 +221,16 @@ def conferir_contagens(n_fontes: int, n_fila: int, erros: list[str], avisos: lis
     """
     real = {"fontes": n_fontes, "fila": n_fila}
     for arq in _arquivos("docs", ".md"):
-        texto = re.sub(r"```.*?```", "", arq.read_text(encoding="utf-8"), flags=re.S)
+        bruto = _ler(arq, [])
+        if bruto is None:
+            continue
+        texto = CODIGO.sub("", bruto)
+        for m in re.finditer(r"<!--\s*contagem:(\S*?)\s*-->", texto):
+            nome_ok = m.group(1) in real
+            numero_ok = re.search(r"\d+\s*$", texto[:m.start()]) is not None
+            if not (nome_ok and numero_ok):
+                erros.append(f"{arq.relative_to(RAIZ)}: marcador de contagem malformado '{m.group(0)}'; "
+                             f"use N<!-- contagem:fontes --> ou N<!-- contagem:fila --> com o número colado")
         for m in MARCADOR.finditer(texto):
             if int(m.group(1)) != real[m.group(2)]:
                 erros.append(f"{arq.relative_to(RAIZ)}: contagem '{m.group(2)}' = {m.group(1)} difere do registro "

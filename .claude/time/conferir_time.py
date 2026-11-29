@@ -3,17 +3,18 @@
 
 Uso:
     conferir_time.py [--raiz DIR] [--kit DIR]          confere a instalação do time no projeto
-    conferir_time.py relatorio ARQ|- [--raiz DIR]      confere o bloco ```relatorio``` de um agente
+    conferir_time.py relatorio ARQ|- [--raiz DIR] [--antes ARQ]
+                                                       confere o bloco ```relatorio``` de um agente; com --antes,
+                                                       confere os arquivos mudados contra `git status` salvo antes
     conferir_time.py pedido ARQ|- [--raiz DIR]         confere o bloco ```pedido``` do orquestrador
     conferir_time.py instalar DEST [agente ...]        instala ou atualiza o kit (só a partir da fonte do kit)
-    conferir_time.py selar                             grava o selo de conteúdo da fonte do kit
+    conferir_time.py selar [--base REF]                grava o selo de conteúdo da fonte do kit
     conferir_time.py comparar-base REF                 com git, exige VERSION nova se a fonte mudou desde REF
 
 Sem --raiz, a raiz é a pasta acima de .claude/ (cópia instalada). Sem --kit, a fonte é kit/time-de-agentes da raiz
 quando existe. Sai com código 1 se houver erro e 2 se o uso estiver errado.
 """
 import argparse
-import fnmatch
 import hashlib
 import re
 import shutil
@@ -37,6 +38,7 @@ SECOES_PROJETO = ("## 1. Domínio", "## 2. Documentos do projeto", "## 3. Papéi
 DOCUMENTOS_PROJETO = ("Regras permanentes", "Estado atual", "Plano e passos", "Decisões", "Registro de referências")
 SECOES_LICOES = ("## 1. Gerais", "## 2. Do projeto", "## 3. Placar")
 ARQUIVOS_TIME = ("PROTOCOLO.md", "PROJETO.md", "LICOES.md", "KIT_MANIFEST", "conferir_time.py")
+OBRIGATORIOS_MANIFESTO = (".claude/time/PROTOCOLO.md", ".claude/time/conferir_time.py")
 SO_LEITURA_DONO = "nenhum (só leitura)"
 PREFIXO_COMANDO_PROJETO = "projeto-"
 
@@ -49,13 +51,13 @@ REL_OPCIONAIS = ("area",)
 REL_LISTAS = ("alterados", "lidos", "verificacoes", "evidencias", "nao_conferido", "perguntas_p1", "licoes")
 REL_LISTAS_OPCIONAIS = ("regras",)
 PED_ESCALARES = ("agente", "passo", "esforco", "branch", "base")
-PED_OPCIONAIS = ("area",)
+PED_OPCIONAIS = ("area", "retrato")
 PED_LISTAS = ("entradas", "entregar", "criterio_de_pronto")
 PED_LISTAS_OPCIONAIS = ("fontes",)
-PED_REVISOR = {"agente", "passo", "esforco", "branch", "base", "fontes"}
+PED_REVISOR = {"agente", "passo", "esforco", "branch", "base", "retrato", "fontes"}
 MARCADORES = {  # texto do modelo dos blocos do PROTOCOLO.md §3 e §4; o teste confere que são os mesmos
     "<nome do agente>", "<ID do passo no plano>", "<área do PROJETO.md §4; só para dev>", "<branch de trabalho>",
-    "<ref da base do diff>", "<arquivo ou comando>", "<o que volta>", "<condição verificável>", "<ID de fonte>",
+    "<ref da base do diff>", "<pasta do retrato do commit; só para quem só lê>", "<arquivo ou comando>", "<o que volta>", "<condição verificável>", "<ID de fonte>",
     "<ID do passo>", "<SHA do HEAD lido>", "<caminho alterado>", "<caminho lido>", "<comando>", "<resultado>",
     "<URL, caminho:linha ou ID da fonte com página>", "<ID da regra do PROJETO.md §4>",
     "<o que ficou sem verificação e por quê>", "<pergunta ao usuário com a opção recomendada>",
@@ -75,6 +77,25 @@ VAZIO = {"nenhum", "nenhuma"}
 
 class ErroUso(Exception):
     pass
+
+
+def git(pasta, *args):
+    """Roda git na pasta e devolve o resultado, ou None se o git não existir."""
+    import subprocess
+    try:
+        return subprocess.run(["git", "-C", str(pasta), *args], capture_output=True, text=True)
+    except FileNotFoundError:
+        return None
+
+
+def caminhos_status(texto):
+    """Caminhos da saída de `git status --porcelain --untracked-files=all`."""
+    saida = set()
+    for linha in normalizar(texto).split("\n"):
+        if len(linha) > 3:
+            caminho = linha[3:].split(" -> ")[-1].strip().strip('"')
+            saida.add(caminho)
+    return saida
 
 
 # ---------------------------------------------------------------- texto
@@ -140,12 +161,35 @@ def padroes(celula):
     return re.findall(r"`([^`]+)`", celula)
 
 
+def normalizar_caminho(caminho):
+    """Caminho relativo com '/', sem './' no início. Devolve None para caminho absoluto ou com '..'."""
+    c = caminho.replace("\\", "/")
+    while c.startswith("./"):
+        c = c[2:]
+    if c.startswith("/") or re.match(r"^[A-Za-z]:", c) or ".." in c.split("/"):
+        return None
+    return c
+
+
 def casa_padrao(caminho, padrao):
-    if caminho.startswith("./"):
-        caminho = caminho[2:]
+    """Padrão terminado em '/' vale para a pasta inteira. '*' não atravessa '/' e '**' atravessa."""
+    c = normalizar_caminho(caminho)
+    if c is None:
+        return False
     if padrao.endswith("/"):
-        return caminho.startswith(padrao) or caminho + "/" == padrao
-    return caminho == padrao or fnmatch.fnmatch(caminho, padrao)
+        return c.startswith(padrao) or c + "/" == padrao
+    regex = ""
+    i = 0
+    while i < len(padrao):
+        if padrao.startswith("**", i):
+            regex, i = regex + ".*", i + 2
+        elif padrao[i] == "*":
+            regex, i = regex + "[^/]*", i + 1
+        elif padrao[i] == "?":
+            regex, i = regex + "[^/]", i + 1
+        else:
+            regex, i = regex + re.escape(padrao[i]), i + 1
+    return re.fullmatch(regex, c) is not None
 
 
 def ler_frontmatter(texto):
@@ -174,14 +218,28 @@ def ler_frontmatter(texto):
 # ---------------------------------------------------------------- manifesto e selo
 
 def sha256(caminho):
-    return hashlib.sha256(Path(caminho).read_bytes()).hexdigest()
+    """Hash do arquivo com fim de linha normalizado para LF, para CRLF de um clone no Windows não contar como edição."""
+    return hashlib.sha256(Path(caminho).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
+def temporario(rel):
+    """Arquivo que não faz parte do kit: pasta ou arquivo oculto, cache do Python ou cópia de editor."""
+    partes = Path(rel).parts
+    return any(x.startswith(".") or x == "__pycache__" for x in partes) or rel.endswith(("~", ".pyc", ".swp"))
 
 
 def arquivos_do_kit(kit):
-    """Arquivos que entram no selo de conteúdo da fonte do kit, em ordem fixa (sem VERSION nem CONTEUDO)."""
+    """Arquivos que entram no selo de conteúdo da fonte do kit, em ordem fixa.
+
+    Ficam fora só o VERSION e o CONTEUDO da raiz do kit e os arquivos temporários.
+    """
     kit = Path(kit)
-    return sorted(p for p in kit.rglob("*")
-                  if p.is_file() and p.name not in ("CONTEUDO", "VERSION") and "__pycache__" not in p.relative_to(kit).parts)
+    saida = []
+    for p in kit.rglob("*"):
+        rel = p.relative_to(kit).as_posix()
+        if p.is_file() and rel not in ("VERSION", "CONTEUDO") and not temporario(rel):
+            saida.append(p)
+    return sorted(saida)
 
 
 def conteudo_do_kit(kit):
@@ -361,6 +419,12 @@ def checar_projeto(raiz, agentes):
                 erros.append(f"{caminho} §4: modelo da área '{area}' inválido ('{a['modelo']}')")
             if not padroes(a["dono"]):
                 erros.append(f"{caminho} §4: área '{area}' precisa de caminhos entre crases em Dono de")
+    for n, linha in enumerate(notas_txt.split("\n"), 1):
+        m = re.match(r"^\s*\d+\.\s+(.*)$", linha)
+        if m:
+            id_m = re.match(r"^`([^`]+)`", m.group(1))
+            if not id_m or not ID_REGRA.match(id_m.group(1)):
+                erros.append(f"{caminho} §4: regra sem ID válido ('{m.group(1)[:40]}'); comece com `ID-N`")
     vistos = set()
     for i in ids_regras(notas_txt):
         if i in vistos:
@@ -397,6 +461,9 @@ def checar_manifesto(raiz, tabela):
         erros.append(".claude/time/KIT_MANIFEST: versão ausente ou fora do formato N.N.N")
     if not conteudo or not SHA256.match(conteudo):
         erros.append(".claude/time/KIT_MANIFEST: selo de conteúdo ausente ou inválido")
+    for rel in OBRIGATORIOS_MANIFESTO:
+        if rel not in arquivos:
+            erros.append(f".claude/time/KIT_MANIFEST: falta a linha de {rel} (reinstale o kit)")
     for rel, h in sorted(arquivos.items()):
         arq = raiz / rel
         if not arq.is_file():
@@ -476,6 +543,37 @@ def checar_instalacao(raiz, kit=None):
         if instalado and (instalado[1] != ler_selo(kit)[1] or instalado[0] != ler_versao(kit)):
             erros.append(f".claude/time/KIT_MANIFEST: instalação do kit {instalado[0]} desatualizada em relação à "
                          f"fonte {ler_versao(kit)} (reinstale o kit)")
+        elif instalado:
+            erros += checar_copias_contra_fonte(raiz, kit, tabela)
+    return erros
+
+
+def copias_esperadas(kit, nomes):
+    """[(arquivo da fonte, caminho da cópia)] para os agentes dados, todos os comandos, o protocolo e a ferramenta."""
+    kit = Path(kit)
+    copias = [(kit / "agents" / f"{n}.md", f".claude/agents/{n}.md") for n in nomes]
+    copias += [(c, f".claude/commands/{c.name}") for c in sorted((kit / "commands").glob("*.md"))]
+    copias += [(kit / "time" / "PROTOCOLO.md", ".claude/time/PROTOCOLO.md"),
+               (kit / "tools" / "conferir_time.py", ".claude/time/conferir_time.py")]
+    return copias
+
+
+def checar_copias_contra_fonte(raiz, kit, tabela):
+    """Com a fonte presente, cada cópia e cada hash do manifesto precisam bater com a fonte."""
+    erros = []
+    raiz, kit = Path(raiz), Path(kit)
+    arquivos = ler_manifesto(raiz)[2]
+    nomes = [n for n, p in tabela.items() if p["origem"] == "kit" and (kit / "agents" / f"{n}.md").is_file()]
+    for fonte, rel in copias_esperadas(kit, nomes):
+        copia = raiz / rel
+        if not copia.is_file():
+            erros.append(f"{rel}: ausente (reinstale o kit)")
+            continue
+        h = sha256(fonte)
+        if sha256(copia) != h:
+            erros.append(f"{rel}: difere da fonte do kit (mude a fonte e reinstale; nunca regrave o manifesto)")
+        if rel in arquivos and arquivos[rel] != h:
+            erros.append(f".claude/time/KIT_MANIFEST: hash de {rel} não bate com a fonte do kit")
     return erros
 
 
@@ -549,7 +647,7 @@ def checar_campos(campos, escalares, opcionais, listas, listas_opcionais):
     return erros, ok
 
 
-def checar_relatorio(texto, raiz=None):
+def checar_relatorio(texto, raiz=None, antes=None):
     campos, erros = ler_bloco(texto, "relatorio")
     if campos is None:
         return erros
@@ -571,6 +669,8 @@ def checar_relatorio(texto, raiz=None):
         erros.append(f"status '{status}' sem motivo em nao_conferido ou perguntas_p1")
     if agente == "dev" and not campos.get("area"):
         erros.append("relatório do dev precisa do campo 'area'")
+    if agente != "dev" and "area" in campos:
+        erros.append("campo 'area' só existe no relatório do dev")
     da_veredito = agente in VEREDITO_KIT
     if st == "concluido" and da_veredito and vd == "nao_se_aplica":
         erros.append(f"'{agente}' precisa dar veredito quando conclui")
@@ -587,12 +687,34 @@ def checar_relatorio(texto, raiz=None):
         if len(partes) < 2 or sem_acento(partes[1]) not in ESTADOS_REGRA:
             erros.append(f"regra '{item[:40]}' fora do formato 'ID ok|violada|nao_se_aplica'")
             continue
-        regras[partes[0]] = sem_acento(partes[1])
-    if "violada" in regras.values() and st == "concluido" and vd in ("aprovado", "nao_se_aplica"):
-        erros.append("regra violada com veredito aprovado ou nao_se_aplica")
+        if partes[0] in regras:
+            erros.append(f"regra '{partes[0]}' respondida mais de uma vez")
+        if regras.get(partes[0]) != "violada":
+            regras[partes[0]] = sem_acento(partes[1])
+    if "violada" in regras.values():
+        if vd == "aprovado":
+            erros.append("regra violada com veredito aprovado")
+        elif vd == "nao_se_aplica" and st == "concluido":
+            erros.append("regra violada com status concluido e veredito nao_se_aplica")
     if raiz is not None:
         erros += checar_relatorio_no_projeto(campos, agente, regras, raiz)
+        r = git(raiz, "rev-parse", "--is-inside-work-tree")
+        if r is not None and r.returncode == 0 and SHA.match(campos["commit"]):
+            if git(raiz, "cat-file", "-e", campos["commit"] + "^{commit}").returncode != 0:
+                erros.append(f"commit '{campos['commit']}' não existe no repositório")
+        if antes is not None:
+            erros += checar_mudancas(campos, raiz, antes)
     return erros
+
+
+def checar_mudancas(campos, raiz, antes):
+    """Arquivos que o git mostra como mudados desde `antes` precisam estar em `alterados`."""
+    agora = git(raiz, "status", "--porcelain", "--untracked-files=all")
+    if agora is None or agora.returncode != 0:
+        return ["--antes precisa de um repositório git"]
+    novos = caminhos_status(agora.stdout) - caminhos_status(antes)
+    declarados = {normalizar_caminho(i.split()[0]) for i in real(campos["alterados"])}
+    return [f"'{c}' mudou durante o agente e não está em alterados" for c in sorted(novos - declarados)]
 
 
 def checar_relatorio_no_projeto(campos, agente, regras, raiz):
@@ -643,6 +765,8 @@ def checar_pedido(texto, raiz=None):
         erros.append(f"esforco '{campos['esforco']}' inválido; use médio, alto ou extra")
     if agente == "dev" and not campos.get("area"):
         erros.append("pedido ao dev precisa do campo 'area'")
+    if agente not in ("dev", "revisor-dominio") and "area" in campos:
+        erros.append("campo 'area' só existe no pedido ao dev")
     if raiz is not None:
         projeto = ler_projeto(raiz)
         if projeto is None:
@@ -680,11 +804,19 @@ def instalar(dest, nomes, kit):
             raise ErroUso(f"agente desconhecido no kit: '{n}'")
         if n not in escolhidos:
             escolhidos.append(n)
-    copias = [(kit / "agents" / f"{n}.md", f".claude/agents/{n}.md") for n in escolhidos]
-    copias += [(c, f".claude/commands/{c.name}") for c in sorted((kit / "commands").glob("*.md"))]
-    copias += [(kit / "time" / "PROTOCOLO.md", ".claude/time/PROTOCOLO.md"),
-               (kit / "tools" / "conferir_time.py", ".claude/time/conferir_time.py")]
+    copias = copias_esperadas(kit, escolhidos)
     novos = {rel for _, rel in copias}
+    for pasta in (".claude", ".claude/agents", ".claude/commands", ".claude/time"):
+        if (dest / pasta).exists() and not (dest / pasta).is_dir():
+            raise ErroUso(f"{pasta} existe no destino e não é pasta")
+    conhecidos = anterior[2] if anterior is not None else {}
+    conflitos = [rel for fonte, rel in copias
+                 if (dest / rel).is_file() and rel not in conhecidos and sha256(dest / rel) != sha256(fonte)]
+    if conflitos:
+        raise ErroUso("arquivos do projeto com nome de arquivo do kit (renomeie ou apague antes de instalar): "
+                      + ", ".join(conflitos))
+    editados = [rel for _, rel in copias
+                if rel in conhecidos and (dest / rel).is_file() and sha256(dest / rel) != conhecidos[rel]]
     removidos, mantidos = [], []
     if anterior is not None:
         for rel, h in sorted(anterior[2].items()):
@@ -713,44 +845,69 @@ def instalar(dest, nomes, kit):
     if removidos:
         print("Removidos porque saíram do kit ou da escolha: " + ", ".join(removidos))
     for rel in mantidos:
-        print(f"aviso: {rel} saiu do kit mas foi editado à mão; não foi removido")
+        print(f"aviso: {rel} saiu do kit ou da escolha mas foi editado à mão; não foi removido")
+    for rel in editados:
+        print(f"aviso: {rel} tinha sido editado à mão e foi sobrescrito pela fonte do kit")
     return 0
+
+
+def versao_tupla(v):
+    return tuple(int(x) for x in v.split(".")) if SEMVER.match(v or "") else None
+
+
+def versao_na_base(kit, ref):
+    """Devolve (raiz do repositório, caminho do kit no repositório, VERSION em ref ou None)."""
+    kit = validar_kit(kit)
+    r = git(kit, "rev-parse", "--show-toplevel")
+    if r is None or r.returncode != 0:
+        raise ErroUso("esta operação precisa de um repositório git")
+    raiz = Path(r.stdout.strip())
+    if git(raiz, "rev-parse", "--verify", "--quiet", ref + "^{commit}").returncode != 0:
+        raise ErroUso(f"ref inexistente: {ref}")
+    rel = kit.resolve().relative_to(raiz.resolve()).as_posix()
+    antes = git(raiz, "show", f"{ref}:{rel}/VERSION")
+    return raiz, rel, (antes.stdout.strip() if antes.returncode == 0 else None)
 
 
 def comparar_base(kit, ref):
-    """Com git: se a fonte do kit mudou desde ref, a VERSION também precisa ter mudado."""
-    import subprocess
-    kit = validar_kit(kit)
-    raiz = subprocess.run(["git", "-C", str(kit), "rev-parse", "--show-toplevel"], capture_output=True, text=True)
-    if raiz.returncode != 0:
-        raise ErroUso("comparar-base precisa de um repositório git")
-    rel = kit.resolve().relative_to(Path(raiz.stdout.strip()).resolve()).as_posix()
-    antes = subprocess.run(["git", "-C", raiz.stdout.strip(), "show", f"{ref}:{rel}/VERSION"], capture_output=True, text=True)
-    if antes.returncode != 0:
+    """Se a fonte do kit mudou desde ref, a VERSION precisa ser maior que a de ref."""
+    raiz, rel, v_antes = versao_na_base(kit, ref)
+    if v_antes is None:
         print(f"A fonte do kit não existe em {ref}; nada a comparar.")
         return 0
-    diff = subprocess.run(["git", "-C", raiz.stdout.strip(), "diff", "--quiet", ref, "--", rel], capture_output=True)
-    if diff.returncode == 0:
+    rastreado = git(raiz, "diff", "--quiet", ref, "--", rel).returncode != 0
+    soltos = [c for c in git(raiz, "ls-files", "--others", "--exclude-standard", "--", rel).stdout.split("\n")
+              if c and not temporario(c)]
+    if not rastreado and not soltos:
         print(f"Fonte do kit igual a {ref}.")
         return 0
-    if antes.stdout.strip() == ler_versao(kit):
-        print(f"erro: a fonte do kit mudou desde {ref} e a VERSION continua {ler_versao(kit)} (PROTOCOLO.md §10)")
+    v_agora = ler_versao(kit)
+    if v_agora == v_antes:
+        print(f"erro: a fonte do kit mudou desde {ref} e a VERSION continua {v_agora} (PROTOCOLO.md §10)")
         return 1
-    print(f"Fonte do kit mudou de {antes.stdout.strip()} para {ler_versao(kit)}.")
+    if versao_tupla(v_agora) is None or versao_tupla(v_antes) is None or versao_tupla(v_agora) <= versao_tupla(v_antes):
+        print(f"erro: a VERSION {v_agora} não é maior que a de {ref} ({v_antes})")
+        return 1
+    print(f"Fonte do kit mudou de {v_antes} para {v_agora}.")
     return 0
 
 
-def selar(kit):
+def selar(kit, base=None):
+    """Grava o selo. Com base, aceita selar de novo uma versão que ainda não existe na base."""
     kit = validar_kit(kit)
     versao = ler_versao(kit)
     if not SEMVER.match(versao):
         raise ErroUso(f"{kit.name}/VERSION fora do formato N.N.N")
+    publicada = True
+    if base is not None:
+        _, _, v_base = versao_na_base(kit, base)
+        publicada = v_base == versao
     v_selo, h_selo = ler_selo(kit)
     novo = conteudo_do_kit(kit)
     if h_selo == novo and v_selo == versao:
         print(f"Selo já atualizado: {versao}.")
         return 0
-    if h_selo is not None and h_selo != novo and v_selo == versao:
+    if h_selo is not None and h_selo != novo and v_selo == versao and publicada:
         raise ErroUso(f"o conteúdo mudou e a VERSION continua {versao}; suba a versão (PROTOCOLO.md §10) antes de selar")
     (kit / "CONTEUDO").write_text(f"{versao} {novo}\n", encoding="utf-8")
     print(f"Selo gravado: {versao} {novo[:12]}.")
@@ -775,18 +932,26 @@ def main(argv=None):
             p = argparse.ArgumentParser(prog=f"conferir_time.py {argv[0]}")
             p.add_argument("arquivo")
             p.add_argument("--raiz", default=None)
+            if argv[0] == "relatorio":
+                p.add_argument("--antes", default=None)
             a = p.parse_args(argv[1:])
             texto = normalizar(sys.stdin.read()) if a.arquivo == "-" else ler_texto(a.arquivo)
             raiz = Path(a.raiz) if a.raiz else None
             if argv[0] == "relatorio":
-                return _imprimir("relatório: ", checar_relatorio(texto, raiz), "Relatório OK.")
+                antes = getattr(a, "antes", None)
+                if antes is not None and raiz is None:
+                    raise ErroUso("--antes precisa de --raiz")
+                texto_antes = ler_texto(antes) if antes is not None else None
+                return _imprimir("relatório: ", checar_relatorio(texto, raiz, texto_antes), "Relatório OK.")
             return _imprimir("pedido: ", checar_pedido(texto, raiz), "Pedido OK.")
         if argv and argv[0] == "instalar":
             if len(argv) < 2:
                 raise ErroUso("uso: conferir_time.py instalar DEST [agente ...]")
             return instalar(argv[1], argv[2:], kit_proprio)
         if argv and argv[0] == "selar":
-            return selar(kit_proprio)
+            p = argparse.ArgumentParser(prog="conferir_time.py selar")
+            p.add_argument("--base", default=None)
+            return selar(kit_proprio, p.parse_args(argv[1:]).base)
         if argv and argv[0] == "comparar-base":
             if len(argv) != 2:
                 raise ErroUso("uso: conferir_time.py comparar-base REF")

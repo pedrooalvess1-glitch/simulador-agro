@@ -7,8 +7,8 @@
 | # | Lição | Origem | Onde foi incorporada |
 |---|---|---|---|
 | G1 | Parâmetro empírico vale só junto com o método e as condições que o geraram | Tb e soma térmica, RUE e base de radiação (PRs #13 e #16) | `PROTOCOLO.md` §5.6; `especialista-dominio` item 2 |
-| G2 | Fonte lida só no resumo não sustenta afirmação sobre método, unidade ou base de medida | Base do RUE de Tei 1996 afirmada sem o texto (PR #16) | `PROTOCOLO.md` §5.5; `revisor-dominio` item 6 |
-| G3 | Resultado ou explicação entregue ao usuário nasce de cálculo, dado ou fonte | Barras de N, V% e temperatura sem função de estresse (PRs #13 e #16) | `PROTOCOLO.md` §5.7; `revisor-dominio` item 5; `designer-ux` item 2 |
+| G2 | Fonte lida só no resumo não sustenta afirmação sobre método, unidade ou base de medida | Base do RUE de Tei 1996 afirmada sem o texto (PR #16) | `PROTOCOLO.md` §5.5; `revisor-dominio` item 7 |
+| G3 | Resultado ou explicação entregue ao usuário nasce de cálculo, dado ou fonte | Barras de N, V% e temperatura sem função de estresse (PRs #13 e #16) | `PROTOCOLO.md` §5.7; `revisor-dominio` item 6; `designer-ux` item 2 |
 | G4 | Número que descreve o repositório diverge quando é escrito à mão em vários lugares | Contagens do registro diferentes no MAPA e no STATUS (PR #13) | `PROTOCOLO.md` §5.10; marcadores de contagem conferidos pelo `conferir_fontes.py` |
 | G5 | A revisão independente pega erros do próprio orquestrador | PR #13 corrigido pelo revisor (PR #16); kit 1.0.0 corrigido pelo arquiteto e pelo QA (T1) | `PROTOCOLO.md` §6.4 |
 | G6 | PR empilhado exige rebase com push forçado, que a sessão recusa | PR #14 | `PROTOCOLO.md` §9.3 |
@@ -22,6 +22,13 @@
 | G14 | Busca de contagem por frase pega frase de outro assunto e perde redação diferente | QA do passo T1 | Marcadores de contagem no `STATUS` (decisão 68) |
 | G15 | Cópia instalada só é confiável se o próprio projeto puder conferir os hashes | Arquiteto do passo T1 (A2) | `KIT_MANIFEST` e `PROTOCOLO.md` §10.6 |
 | G16 | Contrato de relatório sem commit, sem arquivos alterados e sem resposta às regras não é auditável | Arquiteto do passo T1 (M1, M2 e item 3) | `PROTOCOLO.md` §4 |
+| G17 | Trocar um mecanismo de verificação sem testar o caso que o antigo cobria abre regressão | Arquiteto, segunda rodada do T1 (N1) | `PROTOCOLO.md` §10.7; teste "cópia editada com hash regravado" |
+| G18 | Revisor só de leitura na pasta viva vê trabalho em andamento de outro agente | Arquiteto, segunda rodada do T1 | `PROTOCOLO.md` §7.4 e campo `retrato` do pedido |
+| G19 | A segunda revisão precisa do relatório inteiro da primeira | Arquiteto, segunda rodada do T1 | `PROTOCOLO.md` §4.10; `continuar.md` §2.8 |
+| G20 | Arquivo declarado em `alterados` só é confiável conferido contra o git | Arquiteto, segunda rodada do T1 (N7) | `conferir_time.py relatorio --antes` |
+| G21 | O selo sem a versão da base trava toda correção de uma versão ainda não publicada | Arquiteto, segunda rodada do T1 (N4) | `conferir_time.py selar --base` |
+| G22 | Hash de bytes crus acusa CRLF de um clone no Windows como edição | Arquiteto, segunda rodada do T1 (N3) | Hash com fim de linha normalizado |
+| G23 | O teste do QA também pode estar errado; o autor corrige a asserção, comenta e devolve ao QA | Caso "arquivo novo não rastreado" da segunda rodada do T1 | `PROTOCOLO.md` §5.9 |
 
 ## 2. Do projeto
 
@@ -31,15 +38,16 @@
 | `revisor-dominio` | Conferir se pares de parâmetros vêm da mesma calibração | PR #16 | `PROJETO.md` `REV-2` |
 | `curador-fontes` | Tei 1996 tem acesso fechado e Amirouche 2020 não abriu pelo IntechOpen nem pelo DOI | Revisão do PR #13 | `BASE_MODELOS` §10 |
 | `arquiteto` | Revisão de ferramenta ou de processo também tem regra de arquitetura a conferir | Arquiteto do passo T1 | `PROJETO.md` `ARQ-4` |
+| `qa` | O verificador de fontes do projeto tinha cinco falsos negativos antigos (citação com espaço, campo numérico, fonte em lista, marcador malformado, arquivo fora de UTF-8) | QA, segunda rodada do T1 | `tools/conferir_fontes.py` e 33 casos novos |
 
 ## 3. Placar
 
 | Agente | Chamadas | Aprovado de primeira | Defeitos pegos | Defeitos escapados | Tokens |
 |---|---|---|---|---|---|
-| `orquestrador` | – | 0 de 2 (PR #13, kit T1) | – | 40 (5 no PR #13, 35 no kit T1) | – |
+| `orquestrador` | – | 0 de 3 (PR #13, kit T1 rodadas 1 e 2) | – | 67 (5 no PR #13, 35 e 27 no kit T1) | – |
 | `revisor-dominio` | 1 | – | 11 (PR #13) | 0 | 65 mil |
-| `arquiteto` | 1 | – | 14 (kit T1) | 0 | 92 mil |
-| `qa` | 1 | – | 22 (kit T1) | 0 | 82 mil |
+| `arquiteto` | 2 | – | 23 (14 e 9 no kit T1) | 0 | 242 mil |
+| `qa` | 2 | – | 40 (22 e 18 no kit T1) | 1 asserção impossível corrigida | 212 mil |
 | `especialista-dominio` | 0 | – | 0 | 0 | 0 |
 | `curador-fontes` | 0 | – | 0 | 0 | 0 |
 | `dev` | 0 | – | 0 | 0 | 0 |

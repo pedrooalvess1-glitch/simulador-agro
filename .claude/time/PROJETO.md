@@ -129,4 +129,4 @@ tools/testar_nucleo.sh            # quando o núcleo muda
 2. A sessão já recusou merge pela API sem autorização explícita, push forçado e `isolation: worktree`. Os procedimentos estão no `PROTOCOLO.md` §7.3 e §9.
 
 ## 7. Fonte do kit
-A fonte do kit fica em `kit/time-de-agentes/` deste repositório. Mude a fonte, suba a `VERSION`, rode `python3 kit/time-de-agentes/tools/conferir_time.py selar` e `bash kit/time-de-agentes/instalar.sh .` na raiz. A cópia em `.claude/` nunca é editada à mão.
+A fonte do kit fica em `kit/time-de-agentes/` deste repositório. Mude a fonte, suba a `VERSION`, rode `python3 kit/time-de-agentes/tools/conferir_time.py selar --base origin/main` e `bash kit/time-de-agentes/instalar.sh .` na raiz. A cópia em `.claude/` nunca é editada à mão.

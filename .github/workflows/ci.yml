@@ -31,8 +31,8 @@ jobs:
         run: python3 tools/checar_links.py
       - name: Testes do kit time-de-agentes (verificador, instalador e selo)
         run: python3 kit/time-de-agentes/tools/test_conferir_time.py
-      - name: Time de agentes instalado, fiel ao manifesto e à fonte do kit
-        run: python3 .claude/time/conferir_time.py
+      - name: Time de agentes instalado, fiel ao manifesto e à fonte do kit (ferramenta da fonte, não da cópia)
+        run: python3 kit/time-de-agentes/tools/conferir_time.py --raiz .
       - name: Fonte do kit só muda com versão nova
         if: github.event_name == 'pull_request'
         env:

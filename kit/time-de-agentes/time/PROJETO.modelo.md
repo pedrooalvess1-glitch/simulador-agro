@@ -35,7 +35,7 @@
 Caminho que termina em `/` vale para a pasta inteira. Os outros aceitam `*`.
 
 ## 4. Notas por papel
-Cada regra começa com um ID entre crases. O relatório do papel responde cada ID no campo `regras`.
+Cada item numerado é uma regra e começa com um ID entre crases no formato `LETRAS-N`. Item numerado sem ID é erro. O relatório do papel responde cada ID no campo `regras`.
 
 ### arquiteto
 1. `ARQ-1` <preencher: regra de arquitetura que toda revisão confere>
@@ -88,4 +88,4 @@ python3 .claude/time/conferir_time.py
 <preencher: onde as sessões rodam e as restrições do ambiente que o PROTOCOLO.md §9 não cobre>
 
 ## 7. Fonte do kit
-<preencher: onde fica a fonte do kit, a versão instalada e como reinstalar>
+<preencher: onde fica a fonte do kit e como reinstalar; a versão instalada está no KIT_MANIFEST>

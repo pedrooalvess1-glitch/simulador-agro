@@ -44,6 +44,7 @@ esforco: médio | alto | extra
 area: <área do PROJETO.md §4; só para dev>
 branch: <branch de trabalho>
 base: <ref da base do diff>
+retrato: <pasta do retrato do commit; só para quem só lê>
 entradas:
 - <arquivo ou comando>
 entregar:
@@ -56,10 +57,11 @@ fontes:
 
 1. `area` é obrigatório no pedido ao dev e não existe nos outros.
 2. `fontes` é opcional. Projeto sem registro de referências não usa o campo.
-3. O pedido ao revisor-dominio leva só `agente`, `passo`, `esforco`, `branch`, `base` e `fontes` (§6).
+3. `retrato` é obrigatório no pedido a papel só de leitura quando outro agente pode editar a pasta do projeto (§7.4).
+4. O pedido ao revisor-dominio leva só `agente`, `passo`, `esforco`, `branch`, `base`, `retrato` e `fontes` (§6).
 
 ## 4. Relatório do agente
-Todo agente termina a resposta com este bloco. O orquestrador grava o relatório num arquivo e o confere com `python3 .claude/time/conferir_time.py relatorio <arquivo> --raiz .` antes de usar o conteúdo.
+Todo agente termina a resposta com este bloco. O orquestrador grava a resposta inteira num arquivo e confere o bloco com `python3 .claude/time/conferir_time.py relatorio <arquivo> --raiz . --antes <status salvo antes>` antes de usar o conteúdo.
 
 ```relatorio
 agente: <nome do agente>
@@ -90,11 +92,12 @@ licoes:
 2. `commit` é a saída de `git rev-parse HEAD` no momento da leitura. A aprovação vale só até esse commit.
 3. `area` é obrigatório no relatório do dev.
 4. `alterados` só tem caminhos do papel (`PROJETO.md` §3, ou a área do dev no §4). Papel só de leitura escreve `- nenhum`.
-5. `regras` responde cada regra com ID da seção do papel no `PROJETO.md` §4. Regra violada impede veredito aprovado.
+5. `regras` responde uma vez cada regra com ID da seção do papel no `PROJETO.md` §4. Regra violada impede o veredito `aprovado` em qualquer status. Com `aprovado_com_ressalvas`, cada regra violada aparece como ressalva no resumo e o orquestrador decide se ela bloqueia o merge. Autor que conclui com regra violada não usa `nao_se_aplica`.
 6. `bloqueado` e `precisa_decisao` exigem o motivo em `nao_conferido` ou em `perguntas_p1`.
 7. Quem dá veredito (§1) não usa `nao_se_aplica` quando conclui. Cada evidência dele traz um localizador (URL, `caminho:linha`, página, tabela ou §).
 8. Aprovação do revisor-dominio exige ao menos uma evidência.
-9. O orquestrador cola os relatórios no corpo do PR. O histórico do time fica nos PRs.
+9. Com `--antes`, o verificador compara `git status --porcelain --untracked-files=all` de agora com o salvo antes do agente. Todo arquivo que mudou precisa estar em `alterados`.
+10. O orquestrador cola os relatórios no corpo do PR e guarda a resposta inteira para a revisão seguinte. O histórico do time fica nos PRs.
 
 ## 5. Regras comuns
 1. Leia `PROTOCOLO.md`, `PROJETO.md` e `LICOES.md` antes de agir.
@@ -105,11 +108,11 @@ licoes:
 6. Parâmetro empírico vale só junto com o método e as condições que o geraram.
 7. Todo resultado ou explicação entregue ao usuário final nasce de um cálculo, de um dado ou de uma fonte rastreável.
 8. Pedido ambíguo leva a `precisa_decisao`. Não preencha a lacuna com suposição.
-9. Teste que falha e limite de aceite não são afrouxados para passar. Mudança de especificação que muda um teste é registrada como decisão.
+9. Teste que falha e limite de aceite não são afrouxados para passar. Mudança de especificação que muda um teste é registrada como decisão. Asserção que não pode passar nunca é corrigida pelo autor com comentário e volta para quem a escreveu.
 10. Número que descreve o próprio repositório (contagens, versões) é conferido por script.
 
 ## 6. Independência da revisão
-1. O revisor-dominio recebe só a branch, a base e os IDs das fontes. O verificador de pedido barra os outros campos.
+1. O revisor-dominio recebe só a branch, a base, o retrato e os IDs das fontes. O verificador de pedido barra os outros campos.
 2. O arquiteto recebe a branch, a base e o contrato em jogo, sem a justificativa do autor.
 3. O auditor-processo recebe relatórios e PRs, não a conversa com o usuário.
 4. Um agente nunca revisa o próprio trabalho. O trabalho do orquestrador também passa pela revisão.
@@ -117,9 +120,10 @@ licoes:
 ## 7. Paralelismo, donos de arquivo e papéis só de leitura
 1. Agentes sem dependência entre si rodam ao mesmo tempo.
 2. Agente que edita roda com `isolation: worktree` quando outro também edita. A worktree nasce do último commit, então o orquestrador faz commit local antes.
-3. Se a sessão recusar a worktree, os agentes que editam rodam um depois do outro. Dois agentes só rodam juntos na mesma pasta quando um deles é só de leitura ou quando os dois editam arquivos diferentes e nenhum roda comandos do git que mudam a árvore.
-4. Dois agentes nunca editam o mesmo arquivo no mesmo passo.
-5. Papel só de leitura tem Bash para git e testes. O orquestrador compara `git status --porcelain` antes e depois de cada um. Diferença é defeito e entra no placar.
+3. Se a sessão recusar a worktree, os agentes que editam rodam um depois do outro na pasta do projeto.
+4. Agente só de leitura revisa um retrato do commit e não a pasta viva. O orquestrador cria o retrato com `git worktree add --detach <pasta> <commit>`, põe a pasta no campo `retrato` do pedido e remove o retrato depois com `git worktree remove`. Assim a revisão não vê trabalho em andamento de outro agente.
+5. Dois agentes nunca editam o mesmo arquivo no mesmo passo.
+6. Papel só de leitura tem Bash para git e testes. O `--antes` do §4.9 denuncia qualquer arquivo que ele mudou. Diferença é defeito e entra no placar.
 
 ## 8. Pontos de parada
 
@@ -135,7 +139,7 @@ licoes:
 2. A sessão pode recusar o merge pela API. O PR fica com CI verde e o usuário autoriza de novo ou faz o merge pelo navegador.
 3. A sessão pode recusar push forçado. Não use PR empilhado. Se uma branch precisa da base, faça merge da base nela.
 4. WebFetch e WebSearch de um agente podem pedir aprovação do usuário. Avise o usuário antes de lançar agentes que leem a web. Com o usuário ausente, deixe esses agentes para depois.
-5. A sessão pode recusar `isolation: worktree`. Siga o §7.3.
+5. A sessão pode recusar `isolation: worktree`. Siga o §7.3 e o §7.4.
 6. Os tipos de agente carregam no início da sessão. Depois de reinstalar o kit, os agentes da mesma sessão ainda rodam com as instruções antigas. Recarregue a sessão antes de chamar agentes. Se não der, chame o agente genérico com o pedido de ler e seguir o arquivo do papel em `.claude/agents/` e registre isso no relatório.
 
 ## 10. Evolução e versão do kit
@@ -143,7 +147,8 @@ licoes:
 2. Lição do projeto entra no `LICOES.md` do projeto.
 3. Lição geral muda a fonte do kit (este protocolo, um agente, um comando ou o verificador). A cópia instalada nunca é editada à mão. O manifesto denuncia a edição.
 4. Toda mudança na fonte sobe a `VERSION`. Patch para texto. Minor para regra, campo opcional ou papel novo. Major para campo obrigatório novo no pedido, no relatório, no `PROJETO.md` ou no `LICOES.md`.
-5. Depois de subir a versão, `conferir_time.py selar` grava o selo de conteúdo. O selo recusa conteúdo novo com a mesma versão.
-6. A instalação grava `KIT_MANIFEST` com a versão, o selo e o hash de cada cópia. O verificador confere as cópias contra o manifesto mesmo sem a fonte do kit.
-7. Falha que escapou para um PR seguinte ou para o usuário vira verificação automática quando der. Senão vira item de checklist do papel.
-8. O placar do `LICOES.md` mostra a confiabilidade de cada agente.
+5. Depois de subir a versão, `conferir_time.py selar --base <ref da base>` grava o selo de conteúdo. O selo recusa conteúdo novo com uma versão já publicada na base. Versão ainda não publicada pode ser selada de novo. No CI, `conferir_time.py comparar-base <base>` exige versão maior sempre que a fonte mudou.
+6. A instalação grava `KIT_MANIFEST` com a versão, o selo e o hash de cada cópia, com fim de linha normalizado. Sem a fonte, o verificador confere as cópias contra o manifesto. Com a fonte presente, confere cada cópia e cada hash do manifesto contra a fonte. Nunca regrave o manifesto à mão.
+7. Quem troca um mecanismo de verificação mantém um teste do caso que o mecanismo antigo cobria.
+8. Falha que escapou para um PR seguinte ou para o usuário vira verificação automática quando der. Senão vira item de checklist do papel.
+9. O placar do `LICOES.md` mostra a confiabilidade de cada agente.

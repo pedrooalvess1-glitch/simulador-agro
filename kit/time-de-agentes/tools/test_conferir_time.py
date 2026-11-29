@@ -83,10 +83,21 @@ def instalar_sh(kit, raiz, *agentes, cwd=None):
 PADRAO = ("arquiteto", "dev", "revisor-dominio")
 
 
+def copiar_kit_selado(destino):
+    """Copia a fonte do kit. Se a fonte real estiver sem selo (edição em andamento), sela a cópia.
+
+    O caso "fonte do kit selada" continua acusando a fonte real; os outros casos rodam mesmo assim.
+    """
+    shutil.copytree(KIT, destino, ignore=shutil.ignore_patterns("__pycache__"))
+    if ct.checar_fonte(destino):
+        (destino / "CONTEUDO").unlink(missing_ok=True)
+        calado(ct.selar, destino)
+    return destino
+
+
 def montar(tmp, agentes=PADRAO):
     """Copia o kit para tmp/kit, instala em tmp/proj e escreve PROJETO.md e LICOES.md válidos."""
-    kit = tmp / "kit"
-    shutil.copytree(KIT, kit, ignore=shutil.ignore_patterns("__pycache__"))
+    kit = copiar_kit_selado(tmp / "kit")
     proj = tmp / "proj"
     proj.mkdir()
     r = instalar_sh(kit, proj, *agentes)
@@ -136,6 +147,13 @@ agentes_kit = {p.stem for p in (KIT / "agents").glob("*.md")}
 esperar("papéis só de leitura iguais ao PROTOCOLO §1", [] if so_leitura == ct.SO_LEITURA_KIT else [f"{so_leitura}"], None)
 esperar("papéis com veredito iguais ao PROTOCOLO §1", [] if veredito == ct.VEREDITO_KIT else [f"{veredito}"], None)
 esperar("agentes do PROTOCOLO §1 iguais aos arquivos", [] if set(tabela1) == agentes_kit else [f"{set(tabela1) ^ agentes_kit}"], None)
+secoes_comuns = {}
+for arq in sorted((KIT / "agents").glob("*.md")):
+    corpo = arq.read_text(encoding="utf-8")
+    for titulo in ("## Leia antes de agir", "## Resposta ao orquestrador"):
+        secoes_comuns.setdefault(titulo, set()).add(ct.secao(corpo, titulo).strip())
+esperar("preâmbulo e resposta iguais em todos os agentes",
+        [t for t, v in secoes_comuns.items() if len(v) != 1], None)
 licoes_modelo = (KIT / "time" / "LICOES.modelo.md").read_text(encoding="utf-8")
 placar_modelo = {n for n, _, _ in ct.linhas_tabela(ct.secao(licoes_modelo, "## 3. Placar"))}
 esperar("placar do modelo cobre todos os agentes", [] if agentes_kit <= placar_modelo else [f"{agentes_kit - placar_modelo}"], None)
@@ -144,19 +162,20 @@ esperar("placar do modelo cobre todos os agentes", [] if agentes_kit <= placar_m
 
 with tempfile.TemporaryDirectory() as d:
     tmp = Path(d)
+    kit_s = copiar_kit_selado(tmp / "kit")
     proj = tmp / "novo"
     proj.mkdir()
-    r = instalar_sh(KIT, proj)
+    r = instalar_sh(kit_s, proj)
     esperar("instalar.sh sem lista num projeto novo", [] if r.returncode == 0 else [r.stdout + r.stderr], None)
-    esperar("modelo recém-instalado", ct.checar_instalacao(proj, KIT), "<preencher")
+    esperar("modelo recém-instalado", ct.checar_instalacao(proj, kit_s), "<preencher")
     todos = sorted(agentes_kit)
     escrever_vinculo(proj, todos)
-    esperar("kit inteiro preenchido", ct.checar_instalacao(proj, KIT), None)
+    esperar("kit inteiro preenchido", ct.checar_instalacao(proj, kit_s), None)
     antes = (proj / ".claude" / "time" / "PROJETO.md").read_text(encoding="utf-8")
-    instalar_sh(KIT, proj)
+    instalar_sh(kit_s, proj)
     esperar("reinstalar não sobrescreve o PROJETO.md",
             [] if (proj / ".claude" / "time" / "PROJETO.md").read_text(encoding="utf-8") == antes else ["sobrescreveu"], None)
-    r = instalar_sh(KIT, proj, "nao-existe")
+    r = instalar_sh(kit_s, proj, "nao-existe")
     esperar("instalar.sh recusa agente desconhecido", ["aceitou"] if r.returncode == 0 else [], None)
 
 casos = {}
@@ -235,6 +254,30 @@ def _(kit, proj):
 def _(kit, proj):
     editar(proj / ".claude" / "agents" / "dev.md", "Você é o **dev**", "Você é o **dev mexido**")
     return ct.checar_instalacao(proj, None), "difere do manifesto"
+
+
+@caso("cópia editada com hash regravado no manifesto é pega com a fonte presente")
+def _(kit, proj):
+    arq = proj / ".claude" / "time" / "PROTOCOLO.md"
+    editar(arq, "# Protocolo", "# Protocolo mexido")
+    m = proj / ".claude" / "time" / "KIT_MANIFEST"
+    linhas = [f"{ct.sha256(arq)}  .claude/time/PROTOCOLO.md" if l.endswith(".claude/time/PROTOCOLO.md") else l
+              for l in m.read_text(encoding="utf-8").split("\n")]
+    m.write_text("\n".join(linhas), encoding="utf-8")
+    return ct.checar_instalacao(proj, kit), "difere da fonte do kit"
+
+
+@caso("cópia com CRLF não conta como edição")
+def _(kit, proj):
+    arq = proj / ".claude" / "agents" / "dev.md"
+    arq.write_bytes(arq.read_bytes().replace(b"\n", b"\r\n"))
+    return ct.checar_instalacao(proj, kit), None
+
+
+@caso("regra sem ID no PROJETO é erro")
+def _(kit, proj):
+    editar(proj / ".claude" / "time" / "PROJETO.md", "1. `ARQUITETO-1` regra", "1. regra sem ID")
+    return ct.checar_instalacao(proj, kit), "regra sem ID válido"
 
 
 @caso("protocolo alterado na cópia")
@@ -642,6 +685,203 @@ def _(kit, proj):
     return ([] if "Traceback" not in r.stderr and "UTF-8" in r.stdout else [r.stderr + r.stdout]), None
 
 
+# ---- segunda rodada do QA (T1). Casos "BUG:" revelam defeito do verificador e ficam sem afrouxar.
+
+def _cli_em(proj, args):
+    return subprocess.run([sys.executable, str(proj / ".claude" / "time" / "conferir_time.py"), *args],
+                          capture_output=True, text=True)
+
+
+def _sem_linha_no_manifesto(proj, trecho):
+    m = proj / ".claude" / "time" / "KIT_MANIFEST"
+    linhas = [l for l in m.read_text(encoding="utf-8").split("\n") if trecho not in l]
+    m.write_text("\n".join(linhas), encoding="utf-8")
+
+
+# BUG: o manifesto só protege o que ele lista. Apagar a linha de um arquivo do kit esconde a edição (falso negativo grave).
+@caso("QA2 BUG: PROTOCOLO editado e sem linha no manifesto")
+def _(kit, proj):
+    _sem_linha_no_manifesto(proj, "PROTOCOLO.md")
+    (proj / ".claude" / "time" / "PROTOCOLO.md").write_text("mudado", encoding="utf-8")
+    return ct.checar_instalacao(proj, None), "PROTOCOLO.md"
+
+
+@caso("QA2 BUG: verificador editado e sem linha no manifesto")
+def _(kit, proj):
+    _sem_linha_no_manifesto(proj, "conferir_time.py")
+    (proj / ".claude" / "time" / "conferir_time.py").write_text("import sys; sys.exit(0)\n", encoding="utf-8")
+    return ct.checar_instalacao(proj, None), "conferir_time.py"
+
+
+@caso("QA2 BUG: agente do kit editado e sem linha no manifesto")
+def _(kit, proj):
+    _sem_linha_no_manifesto(proj, "agents/dev.md")
+    editar(proj / ".claude" / "agents" / "dev.md", "Você é o **dev**", "Você é o **dev mexido**")
+    return ct.checar_instalacao(proj, None), "dev.md"
+
+
+@caso("QA2: manifesto sem nenhuma linha de arquivo")
+def _(kit, proj):
+    m = proj / ".claude" / "time" / "KIT_MANIFEST"
+    m.write_text("\n".join(l for l in m.read_text(encoding="utf-8").split("\n") if l.startswith(("versao", "conteudo"))) + "\n",
+                 encoding="utf-8")
+    return ct.checar_instalacao(proj, None), "fora do manifesto"
+
+
+@caso("QA2: manifesto com selo inválido")
+def _(kit, proj):
+    editar(proj / ".claude" / "time" / "KIT_MANIFEST", "conteudo ", "conteudo zz")
+    return ct.checar_instalacao(proj, None), "selo de conteúdo"
+
+
+# BUG: arquivos_do_kit exclui qualquer arquivo chamado VERSION ou CONTEUDO em qualquer pasta, não só os da raiz do kit.
+@caso("QA2 BUG: arquivo chamado VERSION em subpasta entra no selo")
+def _(kit, proj):
+    arq = kit / "commands" / "VERSION"
+    arq.write_text("a", encoding="utf-8")
+    subir_versao(kit)
+    calado(ct.selar, kit)
+    arq.write_text("b", encoding="utf-8")
+    return ct.checar_fonte(kit), "conteúdo mudou"
+
+
+@caso("QA2: arquivo novo na fonte sem selar")
+def _(kit, proj):
+    (kit / "commands" / "novo.md").write_text("x", encoding="utf-8")
+    return ct.checar_fonte(kit), "conteúdo mudou"
+
+
+@caso("QA2: renomear arquivo da fonte muda o selo")
+def _(kit, proj):
+    (kit / "commands" / "revisar.md").rename(kit / "commands" / "revisar2.md")
+    return ct.checar_fonte(kit), "conteúdo mudou"
+
+
+@caso("QA2: selar duas vezes não muda o CONTEUDO")
+def _(kit, proj):
+    calado(ct.selar, kit)
+    a = (kit / "CONTEUDO").read_bytes()
+    calado(ct.selar, kit)
+    return ([] if (kit / "CONTEUDO").read_bytes() == a else ["selo mudou"]), None
+
+
+@caso("QA2: selar sem VERSION válida recusa")
+def _(kit, proj):
+    (kit / "VERSION").write_text("1.0\n", encoding="utf-8")
+    try:
+        calado(ct.selar, kit)
+        return ["selou com VERSION inválida"], None
+    except ct.ErroUso as e:
+        return [str(e)], "fora do formato"
+
+
+@caso("QA2: selo com campo extra é recusado")
+def _(kit, proj):
+    arq = kit / "CONTEUDO"
+    arq.write_text(arq.read_text(encoding="utf-8").strip() + " lixo\n", encoding="utf-8")
+    return ct.checar_fonte(kit), "selo ausente"
+
+
+@caso("QA2: a cópia instalada recusa selar e não grava nada")
+def _(kit, proj):
+    r = _cli_em(proj, ["selar"])
+    erros = [] if r.returncode == 2 and "Traceback" not in r.stderr else [r.stdout + r.stderr]
+    if (proj / ".claude" / "CONTEUDO").exists():
+        erros.append("gravou CONTEUDO em .claude/")
+    return erros, None
+
+
+@caso("QA2: a cópia instalada recusa instalar")
+def _(kit, proj):
+    alvo = kit.parent / "alvo"
+    alvo.mkdir()
+    r = _cli_em(proj, ["instalar", str(alvo)])
+    erros = [] if r.returncode == 2 and "Traceback" not in r.stderr else [r.stdout + r.stderr]
+    if (alvo / ".claude").exists():
+        erros.append("instalou a partir da cópia")
+    return erros, None
+
+
+@caso("QA2: a cópia instalada recusa comparar-base sem traceback")
+def _(kit, proj):
+    r = _cli_em(proj, ["comparar-base", "HEAD"])
+    return ([] if r.returncode == 2 and "Traceback" not in r.stderr else [r.stdout + r.stderr]), None
+
+
+@caso("QA2: conferir_time.py instalado confere o projeto sem --raiz")
+def _(kit, proj):
+    r = _cli_em(proj, [])
+    return ([] if r.returncode == 0 and "Time OK" in r.stdout else [r.stdout + r.stderr]), None
+
+
+# BUG: se o destino tem um arquivo com o nome de um agente do kit e não há manifesto, o instalador sobrescreve sem avisar.
+@caso("QA2 BUG: instalar não sobrescreve agente próprio sem manifesto")
+def _(kit, proj):
+    alvo = kit.parent / "alvo2"
+    (alvo / ".claude" / "agents").mkdir(parents=True)
+    (alvo / ".claude" / "agents" / "dev.md").write_text("meu dev\n", encoding="utf-8")
+    r = instalar_sh(kit, alvo, "dev")
+    mantido = (alvo / ".claude" / "agents" / "dev.md").read_text(encoding="utf-8") == "meu dev\n"
+    return ([] if r.returncode != 0 or mantido else ["sobrescreveu o dev.md do projeto sem avisar"]), None
+
+
+@caso("QA2: comando projeto- sobrevive à reinstalação")
+def _(kit, proj):
+    arq = proj / ".claude" / "commands" / "projeto-meu.md"
+    arq.write_text("meu", encoding="utf-8")
+    instalar_sh(kit, proj)
+    return ([] if arq.is_file() and ct.checar_instalacao(proj, kit) == [] else ["perdeu o comando ou erro"]), None
+
+
+@caso("QA2: agente editado que sai da escolha fica e é avisado")
+def _(kit, proj):
+    editar(proj / ".claude" / "agents" / "arquiteto.md", "Você é o **arquiteto**", "Você é o **arquiteto meu**")
+    r = instalar_sh(kit, proj, "dev", "revisor-dominio")
+    ficou = (proj / ".claude" / "agents" / "arquiteto.md").is_file()
+    return ([] if ficou and "aviso" in r.stdout else [r.stdout + r.stderr]), None
+
+
+@caso("QA2: agente não editado que sai da escolha é removido")
+def _(kit, proj):
+    instalar_sh(kit, proj, "dev", "revisor-dominio")
+    return ([] if not (proj / ".claude" / "agents" / "arquiteto.md").exists() else ["ficou"]), None
+
+
+@caso("QA2 BUG: .claude como arquivo no destino não gera traceback")
+def _(kit, proj):
+    alvo = kit.parent / "alvo3"
+    alvo.mkdir()
+    (alvo / ".claude").write_text("x", encoding="utf-8")
+    r = instalar_sh(kit, alvo, "dev")
+    return ([] if r.returncode != 0 and "Traceback" not in r.stderr else [r.stdout + r.stderr]), None
+
+
+@caso("QA2: PROJETO com agente de origem projeto e arquivo próprio")
+def _(kit, proj):
+    editar(proj / ".claude" / "time" / "PROJETO.md", "| `dev` | kit |", "| `dev` | projeto |")
+    return ct.checar_instalacao(proj, kit), "declarado como origem projeto, mas veio do kit"
+
+
+@caso("QA2: ID de regra repetido entre dois agentes")
+def _(kit, proj):
+    editar(proj / ".claude" / "time" / "PROJETO.md", "1. `REVISOR-DOMINIO-1`", "1. `ARQUITETO-1`")
+    return ct.checar_instalacao(proj, kit), "ID de regra repetido 'ARQUITETO-1'"
+
+
+@caso("QA2: ID de regra dentro de bloco de código não é exigido")
+def _(kit, proj):
+    editar(proj / ".claude" / "time" / "PROJETO.md", "### arquiteto\n", "### arquiteto\n\n```\n1. `ARQUITETO-9` x\n```\n")
+    pr = ct.ler_projeto(proj)
+    return ([] if ct.regras_exigidas(pr, "arquiteto") == ["ARQUITETO-1"] else [str(ct.regras_exigidas(pr, "arquiteto"))]), None
+
+
+@caso("QA2: regras com marcador de lista com hífen")
+def _(kit, proj):
+    editar(proj / ".claude" / "time" / "PROJETO.md", "1. `ARQUITETO-1` regra", "- `ARQUITETO-1` regra")
+    pr = ct.ler_projeto(proj)
+    return ([] if ct.regras_exigidas(pr, "arquiteto") == ["ARQUITETO-1"] else [str(ct.regras_exigidas(pr, "arquiteto"))]), None
+
+
 for nome, f in casos.items():
     with tempfile.TemporaryDirectory() as d:
         kit, proj = montar(Path(d))
@@ -739,6 +979,47 @@ relatorios = {
     "template C++ em verificação": (bloco(com(verificacoes=["std::vector<double> compila -> OK"])), None),
     "QA: bloco com espaços antes das crases": (BASE_TXT.replace("```relatorio", "  ```relatorio").replace("\n```\n", "\n  ```\n"), None),
 }
+relatorios.update({
+    # BUG: regras vira dicionário e a última resposta ao mesmo ID vence. "violada" seguida de "ok" some (falso negativo grave).
+    "QA2 BUG: ID respondido violada e depois ok": (bloco(com(regras=["QA-1 violada", "QA-1 ok"])), "regra violada"),
+    "QA2: ID respondido ok e depois violada": (bloco(com(regras=["QA-1 ok", "QA-1 violada"])), "regra violada"),
+    # BUG: PROTOCOLO §4.5 diz que regra violada impede veredito aprovado, sem condicionar ao status.
+    "QA2 BUG: regra violada com aprovado e status precisa_decisao": (bloco(com(regras=["QA-1 violada"], status="precisa_decisao", perguntas_p1=["Q? Sim."])), "regra violada"),
+    "QA2 BUG: regra violada com aprovado e status bloqueado": (bloco(com(regras=["QA-1 violada"], status="bloqueado", nao_conferido=["CI fora"])), "regra violada"),
+    "QA2: regra violada com aprovado_com_ressalvas": (bloco(com(regras=["QA-1 violada"], veredito="aprovado_com_ressalvas")), None),
+    "QA2: regra com estado em maiúsculas": (bloco(com(regras=["QA-1 OK"])), "fora do formato"),
+    "QA2: regra com justificativa depois do estado": (bloco(com(regras=["QA-3 nao_se_aplica núcleo não mudou"])), None),
+    "QA2: regra com acento no estado": (bloco(com(regras=["QA-3 não_se_aplica"])), None),
+    # BUG: PROTOCOLO §4.3 e §3.1 dizem que area só existe para o dev. O código aceita em qualquer agente.
+    "QA2 BUG: relatório do qa com area": (bloco(com(area="nucleo")), "area"),
+    "QA2 BUG: relatório do revisor com area": (bloco(com(agente="revisor-dominio", area="nucleo")), "area"),
+    "QA2: commit com 7 dígitos": (bloco(com(commit="1234567")), None),
+    "QA2: commit com maiúsculas": (bloco(com(commit="ABCDEF1234")), "não é um SHA"),
+    "QA2: commit com 6 caracteres": (bloco(com(commit="abcdef")), "não é um SHA"),
+    "QA2: commit com 41 caracteres": (bloco(com(commit="a" * 41)), "não é um SHA"),
+    "QA2: evidência só com a palavra tabela passa": (bloco(com(evidencias=["ver tabela"])), None),
+    "QA2: evidência com §": (bloco(com(evidencias=["PROTOCOLO.md §4.7"])), None),
+    "QA2: evidência sem localizador entre duas boas": (bloco(com(evidencias=["a.py:3", "olhei", "b.py:4"])), "sem localizador"),
+    "QA2: arquiteto com evidência sem localizador": (bloco(com(agente="arquiteto", evidencias=["parece certo"])), "sem localizador"),
+    "QA2: auditor sem veredito não cobra localizador": (bloco(com(agente="auditor-processo", veredito="nao_se_aplica", evidencias=["parece"])), None),
+    "QA2: revisor reprovando sem evidência": (bloco(com(agente="revisor-dominio", veredito="reprovado", evidencias=["nenhum"])), None),
+    "QA2: revisor com ressalvas sem evidência": (bloco(com(agente="revisor-dominio", veredito="aprovado_com_ressalvas", evidencias=["nenhum"])), "sem evidência"),
+    "QA2: nenhum com ponto e acento em lista": (bloco(com(licoes=["Nenhuma."])), None),
+    "QA2: nenhum misturado com item real": (bloco(com(nao_conferido=["nenhum", "CI"])), None),
+    "QA2: pedido dentro de relatório não conta": (bloco(BASE, tipo="pedido"), "ausente"),
+    "QA2: quatro crases não abrem bloco": (BASE_TXT.replace("```", "````"), "ausente"),
+    "QA2: fecha com crases e texto": (BASE_TXT.replace("\n```\n", "\n``` fim\n"), "ausente"),
+    "QA2: chave com hífen é fora do formato": (BASE_TXT.replace("passo:", "passo-x:"), "fora do formato"),
+    "QA2: valor escalar em duas linhas é recusado": (BASE_TXT.replace("passo: B5", "passo: B5\n  continua"), "fora do formato"),
+    "QA2: bloco só com a abertura": ("```relatorio\n", "ausente"),
+    "QA2: bloco vazio": ("```relatorio\n```\n", "campo 'agente'"),
+    "QA2: modelo parcial no commit": (bloco(com(commit="<SHA do HEAD lido>")), "texto do modelo"),
+    "QA2: modelo da regra": (bloco(com(regras=["<ID da regra do PROJETO.md §4> ok"])), "texto do modelo"),
+    "QA2: bloqueado com perguntas 'nenhum' e conferido 'nenhum'": (bloco(com(status="bloqueado")), "sem motivo"),
+    "QA2: precisa_decisao com pergunta real": (bloco(com(status="precisa_decisao", perguntas_p1=["Usar A? Recomendo A."])), None),
+    "QA2: dev com veredito reprovado e área": (bloco(com(agente="dev", area="nucleo", veredito="reprovado")), None),
+    "QA2: auditor-processo alterando arquivo sem projeto": (bloco(com(agente="auditor-processo", veredito="nao_se_aplica", alterados=["x.md"])), None),
+})
 for nome, (texto, trecho) in relatorios.items():
     esperar(nome, ct.checar_relatorio(texto), trecho)
 
@@ -761,6 +1042,24 @@ with tempfile.TemporaryDirectory() as d:
         "orquestrador aceito": (bloco(com(agente="orquestrador", veredito="nao_se_aplica")), None),
         "caminho com ./ e comentário": (bloco(com(DEV, alterados=["./tests/t.py (novo)"])), None),
     }
+    com_raiz.update({
+        # BUG: casa_padrao aceita ".." no caminho: "src/../docs/x.md" começa com "src/" mas é docs/x.md (falso negativo grave).
+        "QA2 BUG: dev alterou docs/x.md por src/../": (bloco(com(DEV, alterados=["src/../docs/x.md"])), "fora dos arquivos de 'dev'"),
+        "QA2 BUG: dev alterou o agente por tests/../.claude": (bloco(com(DEV, alterados=["tests/../.claude/agents/dev.md"])), "fora dos arquivos de 'dev'"),
+        "QA2: regra com dois-pontos no ID não vale como resposta": (bloco(com(DEV, regras=["DEV-1: ok", "DEV-NUCLEO-1 ok"])), "regra 'DEV-1'"),
+        "QA2: dev com caminho absoluto": (bloco(com(DEV, alterados=["/src/a.cpp"])), "fora dos arquivos de 'dev'"),
+        "QA2: dev com pasta de nome parecido": (bloco(com(DEV, alterados=["src2/a.cpp"])), "fora dos arquivos de 'dev'"),
+        "QA2: dev com tests/ aninhado": (bloco(com(DEV, alterados=["tests/sub/t.py"])), None),
+        "QA2: dev com ./ e espaço no fim": (bloco(com(DEV, alterados=["./src/a.cpp "])), None),
+        "QA2: dev com a própria pasta": (bloco(com(DEV, alterados=["src/"])), None),
+        "QA2: dev sem alterados reais": (bloco(com(DEV, alterados=["nenhum"])), None),
+        "QA2: dev com regra desconhecida a mais": (bloco(com(DEV, regras=["DEV-1 ok", "DEV-NUCLEO-1 ok", "DEV-GODOT-1 ok"])), None),
+        "QA2: dev sem área no projeto": (bloco(com(DEV, area=None)), "campo 'area'"),
+        "QA2: revisor com regra violada e reprovado": (bloco(com(REV, regras=["REVISOR-DOMINIO-1 violada"], veredito="reprovado")), None),
+        "QA2: revisor sem responder regra": (bloco(com(REV, regras=["nenhum"])), "regra 'REVISOR-DOMINIO-1'"),
+        "QA2: arquiteto sem alterados no projeto": (bloco(com(agente="arquiteto", alterados=["nenhum"], regras=["ARQUITETO-1 ok"])), None),
+        "QA2: arquiteto alterando arquivo": (bloco(com(agente="arquiteto", alterados=["docs/x.md"], regras=["ARQUITETO-1 ok"])), "fora dos arquivos de 'arquiteto'"),
+    })
     for nome, (texto, trecho) in com_raiz.items():
         esperar(nome, ct.checar_relatorio(texto, proj), trecho)
 
@@ -776,6 +1075,7 @@ with tempfile.TemporaryDirectory() as d:
         "pedido ao dev sem área": (bloco(com(PED, area=None), tipo="pedido"), "campo 'area'", False),
         "pedido com texto do modelo": (bloco(com(PED, branch="<branch de trabalho>"), tipo="pedido"), "texto do modelo", False),
         "pedido válido ao revisor": (bloco(PREV, tipo="pedido"), None, False),
+        "pedido ao revisor com retrato": (bloco(com(PREV, retrato="/tmp/time/T1/retrato"), tipo="pedido"), None, False),
         "pedido ao revisor com entradas": (bloco(com(PREV, entradas=["raciocínio do autor"]), tipo="pedido"), "não pode levar 'entradas'", False),
         "pedido ao revisor com área": (bloco(com(PREV, area="nucleo"), tipo="pedido"), "não pode levar 'area'", False),
         "pedido sem bloco": ("nada", "ausente", False),
@@ -783,6 +1083,26 @@ with tempfile.TemporaryDirectory() as d:
         "pedido no projeto a agente não instalado": (bloco(com(PED, agente="validador", area=None), tipo="pedido"), "não está instalado", True),
         "pedido válido no projeto": (bloco(PED, tipo="pedido"), None, True),
     }
+    pedidos.update({
+        # BUG: PROTOCOLO §3.1 diz que area não existe nos outros pedidos. O código aceita area em qualquer agente.
+        "QA2 BUG: pedido ao qa com area": (bloco(com(PED, agente="qa"), tipo="pedido"), "area", False),
+        "QA2 BUG: pedido ao qa com area no projeto": (bloco(com(PED, agente="arquiteto"), tipo="pedido"), "area", True),
+        "QA2: pedido ao revisor com entregar": (bloco(com(PREV, entregar=["x"]), tipo="pedido"), "não pode levar 'entregar'", False),
+        "QA2: pedido ao revisor com criterio": (bloco(com(PREV, criterio_de_pronto=["x"]), tipo="pedido"), "não pode levar 'criterio_de_pronto'", False),
+        "QA2: pedido ao revisor sem fontes": (bloco(com(PREV, fontes=None), tipo="pedido"), None, False),
+        "QA2: pedido ao revisor com fontes vazias": (bloco(com(PREV, fontes=[]), tipo="pedido"), "lista 'fontes'", False),
+        "QA2: pedido ao qa com fontes": (bloco(com(PED, agente="qa", area=None, fontes=["FAO-1"]), tipo="pedido"), None, False),
+        "QA2: pedido sem entradas": (bloco(com(PED, entradas=None), tipo="pedido"), "lista 'entradas'", False),
+        "QA2: pedido com entradas vazias": (bloco(com(PED, entradas=[]), tipo="pedido"), "lista 'entradas'", False),
+        "QA2: pedido com 'nenhum' em entradas é aceito": (bloco(com(PED, entradas=["nenhum"]), tipo="pedido"), None, False),
+        "QA2: pedido com esforco maiúsculo": (bloco(com(PED, esforco="Alto"), tipo="pedido"), "esforco 'Alto'", False),
+        "QA2: pedido com marcador em entregar": (bloco(com(PED, entregar=["<o que volta>"]), tipo="pedido"), "texto do modelo", False),
+        "QA2: pedido com marcador de área": (bloco(com(PED, area="<área do PROJETO.md §4; só para dev>"), tipo="pedido"), "texto do modelo", False),
+        "QA2: pedido com campo de relatório": (bloco(com(PED, veredito="aprovado"), tipo="pedido"), "campo desconhecido 'veredito'", False),
+        "QA2: relatório dentro de pedido não conta": (bloco(PED, tipo="relatorio"), "ausente", False),
+        "QA2: pedido com agente em maiúsculas": (bloco(com(PED, agente="DEV"), tipo="pedido"), "kebab-case", False),
+        "QA2: pedido ao orquestrador no projeto": (bloco(com(PED, agente="orquestrador", area=None), tipo="pedido"), "não está instalado", True),
+    })
     for nome, (texto, trecho, usa_raiz) in pedidos.items():
         esperar(nome, ct.checar_pedido(texto, proj if usa_raiz else None), trecho)
 
@@ -817,6 +1137,118 @@ with tempfile.TemporaryDirectory() as d:
     subir_versao(repo / "kit" / "time-de-agentes")
     r = comparar()
     esperar("comparar-base com mudança e versão nova", [] if r.returncode == 0 else [r.stdout], None)
+
+# ---------------------------------------------------------------- donos de arquivo (casa_padrao)
+
+for caminho, padrao, esperado in [
+    ("tools/test_a.py", "tools/test_*.py", True),
+    ("tools/xtest_a.py", "tools/test_*.py", False),
+    # BUG: fnmatch deixa o * atravessar "/" e "..": "tools/test_x/../../CLAUDE.py" casa com tools/test_*.py.
+    ("tools/test_x/../../CLAUDE.py", "tools/test_*.py", False),
+    ("tools/test_a/b/c.py", "tools/test_*.py", False),
+    ("docs/16_x/../STATUS.md", "docs/16_*.md", False),
+    ("src/a.cpp", "src/", True),
+    ("src", "src/", True),
+    ("srcx/a.cpp", "src/", False),
+    ("src/../x", "src/", False),
+    ("a/src/x", "src/", False),
+    ("/src/x", "src/", False),
+    ("src\\..\\x", "src/", False),
+    ("CLAUDE.md", "CLAUDE.md", True),
+    ("./CLAUDE.md", "CLAUDE.md", True),
+    ("CLAUDE.md.bak", "CLAUDE.md", False),
+]:
+    rot = "QA2 BUG: " if ".." in caminho or caminho.count("/") > padrao.count("/") + 1 else "QA2: "
+    esperar(f"{rot}casa_padrao({caminho!r}, {padrao!r})", [] if ct.casa_padrao(caminho, padrao) == esperado else [f"deu {not esperado}"], None)
+
+# ---------------------------------------------------------------- comparar-base, segunda rodada
+
+with tempfile.TemporaryDirectory() as d:
+    repo = Path(d) / "repo"
+    kitr = repo / "kit" / "time-de-agentes"
+    shutil.copytree(KIT, kitr, ignore=shutil.ignore_patterns("__pycache__"))
+    git = ["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@t"]
+    subprocess.run(["git", "init", "-q", str(repo)], check=True)
+    subprocess.run(git + ["add", "-A"], check=True)
+    subprocess.run(git + ["commit", "-q", "-m", "base"], check=True)
+    ferr = kitr / "tools" / "conferir_time.py"
+
+    def comparar2(ref="HEAD"):
+        return subprocess.run([sys.executable, str(ferr), "comparar-base", ref], capture_output=True, text=True)
+
+    # BUG: ref que não existe cai em "a fonte não existe em REF; nada a comparar" e sai com 0. Erro de digitação passa no CI.
+    r = comparar2("origem-que-nao-existe")
+    esperar("QA2 BUG: comparar-base com ref inexistente", [] if r.returncode != 0 else [r.stdout], None)
+    # BUG: arquivo novo não rastreado fica fora do git diff; a fonte mudou e a VERSION não.
+    (kitr / "commands" / "novo.md").write_text("novo\n", encoding="utf-8")
+    r = comparar2()
+    # Orquestrador: a asserção original exigia código 0 e a mensagem de erro ao mesmo tempo e não passava nunca.
+    # Ficou na forma do caso "mudança commitada e mesma versão" (código 1 com a mensagem), que é o que o QA especificou.
+    esperar("QA2 BUG: comparar-base com arquivo novo não rastreado", [r.stdout] if r.returncode == 1 else ["passou"], "VERSION continua")
+    (kitr / "commands" / "novo.md").unlink()
+    # BUG: VERSION menor que a da base conta como "mudou".
+    (kitr / "VERSION").write_text("0.0.1\n", encoding="utf-8")
+    r = comparar2()
+    esperar("QA2 BUG: comparar-base com VERSION menor que a da base", [] if r.returncode != 0 else [r.stdout], None)
+    subprocess.run(git + ["checkout", "-q", "--", "kit/time-de-agentes/VERSION"], check=False)
+    r = comparar2("HEAD")
+    esperar("QA2: comparar-base de novo sem mudança", [] if r.returncode == 0 else [r.stdout], None)
+    r = subprocess.run([sys.executable, str(ferr), "comparar-base"], capture_output=True, text=True)
+    esperar("QA2: comparar-base sem REF é erro de uso", [] if r.returncode == 2 and "Traceback" not in r.stderr else [r.stdout + r.stderr], None)
+    # mudança commitada: compara com o commit anterior
+    editar(kitr / "agents" / "dev.md", "Você é o **dev**", "Você é o **dev v2**")
+    subprocess.run(git + ["commit", "-q", "-am", "muda sem versão"], check=True)
+    r = comparar2("HEAD~1")
+    esperar("QA2: comparar-base com mudança commitada e mesma versão", [r.stdout] if r.returncode == 1 else ["passou"], "VERSION continua")
+
+with tempfile.TemporaryDirectory() as d:
+    sem_git = Path(d) / "kit"
+    shutil.copytree(KIT, sem_git, ignore=shutil.ignore_patterns("__pycache__"))
+    r = subprocess.run([sys.executable, str(sem_git / "tools" / "conferir_time.py"), "comparar-base", "HEAD"], capture_output=True, text=True, cwd=d)
+    esperar("QA2: comparar-base fora de repositório git", [] if r.returncode == 2 and "Traceback" not in r.stderr else [r.stdout + r.stderr], None)
+
+with tempfile.TemporaryDirectory() as d:
+    repo = Path(d) / "repo"
+    kit_g = copiar_kit_selado(repo / "kit" / "time-de-agentes")
+    g = ["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@t"]
+    subprocess.run(["git", "init", "-q", str(repo)], check=True)
+    proj = repo
+    instalar_sh(kit_g, proj, *PADRAO)
+    escrever_vinculo(proj, PADRAO)
+    subprocess.run(g + ["add", "-A"], check=True)
+    subprocess.run(g + ["commit", "-q", "-m", "base"], check=True)
+    head = subprocess.run(g + ["rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    ferr = kit_g / "tools" / "conferir_time.py"
+
+    def selar_cli(*args):
+        return subprocess.run([sys.executable, str(ferr), "selar", *args], capture_output=True, text=True)
+
+    editar(kit_g / "agents" / "dev.md", "Você é o **dev**", "Você é o **dev novo**")
+    r = selar_cli()
+    esperar("selar sem base recusa a mesma versão", [r.stdout] if r.returncode == 2 else ["selou"], "suba a versão")
+    r = selar_cli("--base", "HEAD")
+    esperar("selar --base recusa a versão já publicada na base", [r.stdout] if r.returncode == 2 else ["selou"], "suba a versão")
+    (kit_g / "VERSION").write_text("1.0.1\n", encoding="utf-8")
+    calado(ct.selar, kit_g)
+    editar(kit_g / "agents" / "dev.md", "**dev novo**", "**dev novíssimo**")
+    r = selar_cli("--base", "HEAD")
+    esperar("selar --base aceita refazer o selo de versão ainda não publicada", [] if r.returncode == 0 else [r.stdout], None)
+    r = selar_cli("--base", "nao-existe")
+    esperar("selar --base com ref inexistente", [r.stdout] if r.returncode == 2 else ["passou"], "ref inexistente")
+
+    DEVG = com(agente="dev", area="nucleo", veredito="nao_se_aplica", commit=head, alterados=["src/a.cpp"],
+               regras=["DEV-1 ok", "DEV-NUCLEO-1 ok"])
+    esperar("commit inexistente no repositório", ct.checar_relatorio(bloco(com(DEVG, commit="1234567")), proj), "não existe no repositório")
+    esperar("commit do repositório aceito", ct.checar_relatorio(bloco(DEVG), proj), None)
+    antes = subprocess.run(g + ["status", "--porcelain", "--untracked-files=all"], capture_output=True, text=True).stdout
+    (proj / "src").mkdir()
+    (proj / "src" / "a.cpp").write_text("x", encoding="utf-8")
+    esperar("--antes com mudança declarada", ct.checar_relatorio(bloco(DEVG), proj, antes), None)
+    (proj / "docs").mkdir()
+    (proj / "docs" / "b.md").write_text("x", encoding="utf-8")
+    esperar("--antes com mudança não declarada", ct.checar_relatorio(bloco(DEVG), proj, antes), "'docs/b.md' mudou")
+    REVG = com(agente="revisor-dominio", commit=head, alterados=["nenhum"], regras=["REVISOR-DOMINIO-1 ok"])
+    esperar("--antes acusa mudança de papel só de leitura", ct.checar_relatorio(bloco(REVG), proj, antes), "mudou durante o agente")
 
 for f in falhas:
     print(f)

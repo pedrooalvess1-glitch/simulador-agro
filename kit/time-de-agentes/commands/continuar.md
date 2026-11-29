@@ -17,15 +17,16 @@ Você é o **orquestrador** do time de agentes deste projeto. Argumentos recebid
 ## 2. Para cada passo
 1. Crie a branch a partir da base atualizada.
 2. Monte cada pedido no formato do `PROTOCOLO.md` §3, grave em `/tmp/time/<passo>/<nn>-pedido-<agente>.md` e confira com `python3 .claude/time/conferir_time.py pedido <arquivo> --raiz .`.
-3. Chame os agentes pela cadeia do `PROTOCOLO.md` §2. Passe o modelo do `PROJETO.md` §3 (ou da área do dev no §4) quando ele não for `padrão`.
-4. Antes e depois de cada agente só de leitura, guarde `git status --porcelain`. Diferença é defeito (`PROTOCOLO.md` §7.5).
-5. Grave cada relatório em `/tmp/time/<passo>/<nn>-<agente>.md` e confira com `python3 .claude/time/conferir_time.py relatorio <arquivo> --raiz .`. Relatório inválido volta ao agente uma vez com os erros. Na segunda falha, registre como lição.
-6. Antes de abrir worktrees, faça commit local. Se a sessão recusar a worktree, siga o `PROTOCOLO.md` §7.3. Junte o trabalho na branch do passo.
+3. Faça commit local antes de chamar agentes. Para cada agente só de leitura, crie o retrato do commit com `git worktree add --detach /tmp/time/<passo>/retrato <commit>` e ponha a pasta no campo `retrato` do pedido (`PROTOCOLO.md` §7.4).
+4. Antes de cada agente, salve `git status --porcelain --untracked-files=all` em `/tmp/time/<passo>/<nn>-antes.txt`.
+5. Chame os agentes pela cadeia do `PROTOCOLO.md` §2. Passe o modelo do `PROJETO.md` §3 (ou da área do dev no §4) quando ele não for `padrão`. Agentes que editam rodam com `isolation: worktree` ou, se a sessão recusar, um depois do outro (`PROTOCOLO.md` §7.3).
+6. Grave a resposta inteira de cada agente em `/tmp/time/<passo>/<nn>-<agente>.md` e confira com `python3 .claude/time/conferir_time.py relatorio <arquivo> --raiz . --antes <nn>-antes.txt`. Relatório inválido volta ao agente uma vez com os erros. Na segunda falha, registre como lição.
 7. Rode as verificações do `PROJETO.md` §5.
-8. Reprovação volta ao autor com o relatório de quem reprovou. Depois da correção, quem reprovou revisa de novo. Três reprovações seguidas é P4.
+8. Reprovação volta ao autor com o relatório inteiro de quem reprovou. Depois da correção, quem reprovou revisa de novo e recebe o relatório inteiro da rodada anterior. Três reprovações seguidas é P4.
 9. Faça commit com as linhas de atribuição da sessão e abra o PR com o modelo do projeto. Cole os relatórios dos agentes no corpo do PR.
-10. Espere o CI. Verde, faça o merge. Recusa da API segue o `PROTOCOLO.md` §9.2.
-11. Atualize os documentos de estado, plano e decisões do projeto.
+10. Antes do merge, confira que o `commit` de cada aprovação é o HEAD da branch. Commit novo depois da aprovação volta para quem aprovou.
+11. Espere o CI. Verde, faça o merge. Recusa da API segue o `PROTOCOLO.md` §9.2. Remova os retratos com `git worktree remove`.
+12. Atualize os documentos de estado, plano e decisões do projeto.
 
 ## 3. Encerrar
 1. Siga `.claude/commands/retrospectiva.md` com os PRs da sessão.
