@@ -218,6 +218,66 @@ CASOS.extend([
     ("QA4: DECISOES só em docs/ (fora dela é ignorado)", [BOA], {"packs/DECISOES.md": "| 1 | a |\n| 1 | b |\n"}, []),
 ])
 
+# Fonte pendente na BASE_MODELOS §10 exige [VERIFICAR NA FONTE] em toda linha que a cita (lição do revisor-dominio, REV18).
+ID_B = "EMB-TESTE-2020-ALFACE"
+SEC10 = ("# Base\n## 9. Antes\n| 1 | valor [FONTE:" + ID_B + "] [VERIFICAR NA FONTE] fora da §10 |\n"
+         "## 10. Lacunas abertas e riscos\n| # | Lacuna | Situação | Próximo passo |\n|---|---|---|---|\n"
+         "| 20 | Tabela 1 | O texto [FONTE:" + ID_B + "] não abriu [VERIFICAR NA FONTE] | Outro acesso |\n")
+SEC10_SEM_ROTULO = SEC10.replace("não abriu [VERIFICAR NA FONTE]", "não abriu")
+CASOS.extend([
+    ("fonte pendente citada sem o rótulo", [BOA], {"docs/BASE_MODELOS.md": SEC10, "docs/a.md": "Kc 0,85 [FONTE:" + ID_B + "].\n"},
+     ["docs/a.md:1", "pendente na BASE_MODELOS §10"]),
+    ("fonte pendente citada com o rótulo", [BOA], {"docs/BASE_MODELOS.md": SEC10,
+     "packs/p/README.md": "Kc 0,85 [FONTE:" + ID_B + "] [VERIFICAR NA FONTE].\n"}, []),
+    ("linha da §10 sem o rótulo não deixa a fonte pendente", [BOA], {"docs/BASE_MODELOS.md": SEC10_SEM_ROTULO,
+     "docs/a.md": "[FONTE:" + ID_B + "]\n"}, []),
+    ("rótulo fora da §10 não deixa a fonte pendente", [BOA], {"docs/BASE_MODELOS.md": SEC10_SEM_ROTULO.replace("## 10.", "## 11."),
+     "docs/a.md": "[FONTE:" + ID_B + "]\n"}, []),
+    ("citação de fonte pendente em bloco de código é ignorada", [BOA], {"docs/BASE_MODELOS.md": SEC10,
+     "docs/a.md": "```\n[FONTE:" + ID_B + "]\n```\n"}, []),
+    ("número da linha conta as linhas do bloco de código", [BOA], {"docs/BASE_MODELOS.md": SEC10,
+     "docs/a.md": "```\nx\n```\nKc [FONTE:" + ID_B + "]\n"}, ["docs/a.md:4"]),
+    ("BASE_MODELOS sem §10 não deixa fonte pendente", [BOA], {"docs/BASE_MODELOS.md": "# Base\n", "docs/a.md": "[FONTE:" + ID_B + "]\n"}, []),
+])
+
+# Entradas hostis da fonte pendente (QA-4): caixa do rótulo, BOM, CRLF, tabela em bloco de código, duas fontes na linha.
+ID_C = "EMB-TESTE-2021-TOMATE"
+LINHA_ROTULO = "| 20 | Tabela 1 | O texto [FONTE:" + ID_B + "] não abriu [VERIFICAR NA FONTE] | Outro acesso |\n"
+CASOS.extend([
+    ("pendente: rótulo em minúsculas na §10 também marca a fonte", [BOA],
+     {"docs/BASE_MODELOS.md": SEC10.replace("[VERIFICAR NA FONTE] | Outro", "[verificar na fonte] | Outro"),
+      "docs/a.md": "Kc [FONTE:" + ID_B + "].\n"}, ["docs/a.md:1"]),
+    ("pendente: rótulo em minúsculas na citação não vale como rótulo", [BOA],
+     {"docs/BASE_MODELOS.md": SEC10, "docs/a.md": "Kc [FONTE:" + ID_B + "] [verificar na fonte].\n"}, ["docs/a.md:1"]),
+    ("pendente: §10 com BOM", [BOA],
+     {"docs/BASE_MODELOS.md": ("\ufeff" + SEC10).encode("utf-8"), "docs/a.md": "Kc [FONTE:" + ID_B + "].\n"}, ["docs/a.md:1"]),
+    ("pendente: §10 com BOM e §10 na primeira linha", [BOA],
+     {"docs/BASE_MODELOS.md": ("\ufeff## 10. Lacunas\n" + LINHA_ROTULO).encode("utf-8"), "docs/a.md": "Kc [FONTE:" + ID_B + "].\n"}, ["docs/a.md:1"]),
+    ("pendente: .md citante com BOM e rótulo", [BOA],
+     {"docs/BASE_MODELOS.md": SEC10, "docs/a.md": ("\ufeffKc [FONTE:" + ID_B + "] [VERIFICAR NA FONTE]\n").encode("utf-8")}, []),
+    ("pendente: §10 e citação com CRLF", [BOA],
+     {"docs/BASE_MODELOS.md": SEC10.replace("\n", "\r\n").encode("utf-8"),
+      "docs/a.md": ("x\r\nKc [FONTE:" + ID_B + "]\r\n").encode("utf-8")}, ["docs/a.md:2"]),
+    ("pendente: tabela da §10 dentro de bloco de código não deixa a fonte pendente", [BOA],
+     {"docs/BASE_MODELOS.md": "# Base\n## 10. Lacunas\n```\n" + LINHA_ROTULO + "```\n", "docs/a.md": "[FONTE:" + ID_B + "]\n"}, []),
+    ("pendente: linha da §10 depois de um bloco de código com '## 11.' continua na §10", [BOA],
+     {"docs/BASE_MODELOS.md": "# Base\n## 10. Lacunas\n```\n## 11. falso\n```\n" + LINHA_ROTULO, "docs/a.md": "[FONTE:" + ID_B + "]\n"}, ["docs/a.md:1"]),
+    ("pendente: duas fontes na mesma linha da §10 ficam pendentes", [BOA, dict(BOA, id=ID_C)],
+     {"docs/BASE_MODELOS.md": "## 10. L\n| 1 | [FONTE:" + ID_B + "] e [FONTE:" + ID_C + "] [VERIFICAR NA FONTE] | x |\n",
+      "docs/a.md": "[FONTE:" + ID_B + "]\n", "docs/b.md": "[FONTE:" + ID_C + "]\n"}, ["docs/a.md:1", "docs/b.md:1"]),
+    ("pendente: linha com duas fontes pendentes sem rótulo gera um erro por fonte", [BOA, dict(BOA, id=ID_C)],
+     {"docs/BASE_MODELOS.md": "## 10. L\n| 1 | [FONTE:" + ID_B + "] e [FONTE:" + ID_C + "] [VERIFICAR NA FONTE] | x |\n",
+      "docs/a.md": "Par [FONTE:" + ID_B + "] com [FONTE:" + ID_C + "].\n"}, ["[FONTE:" + ID_B + "]", "[FONTE:" + ID_C + "]"]),
+    ("pendente: pendente citada só na própria §10 não gera erro", [BOA],
+     {"docs/BASE_MODELOS.md": SEC10}, []),
+    ("pendente: outra linha da §10 sem rótulo que cita a fonte pendente gera erro", [BOA],
+     {"docs/BASE_MODELOS.md": SEC10 + "| 21 | Outro | Usa [FONTE:" + ID_B + "] | x |\n"}, ["docs/BASE_MODELOS.md:", "pendente na BASE_MODELOS §10"]),
+    ("pendente: só a fonte da linha com rótulo fica pendente", [BOA, dict(BOA, id=ID_C)],
+     {"docs/BASE_MODELOS.md": SEC10 + "| 21 | Ok | [FONTE:" + ID_C + "] | x |\n", "docs/a.md": "[FONTE:" + ID_C + "]\n"}, []),
+    ("pendente: o rótulo vale por linha e a mesma fonte com rótulo passa", [BOA],
+     {"docs/BASE_MODELOS.md": SEC10, "docs/a.md": "[FONTE:" + ID_B + "] [VERIFICAR NA FONTE]\n"}, []),
+])
+
 # Limites que não bloqueiam (o QA classificou assim no relatório): o caso descreve o comportamento certo, aparece na
 # saída como "limite" e não muda o código de saída. Cada um falha hoje por um motivo conhecido.
 LIMITES = [  # (nome, registro bruto ou lista de fontes, arquivos, trecho esperado; None = sem exceção e sem erro)
@@ -248,6 +308,9 @@ LIMITES = [  # (nome, registro bruto ou lista de fontes, arquivos, trecho espera
      {"docs/MAPA_DO_PROJETO.md": "```\n- **Z9.** exemplo\n```\n"}, "etapa 'Z9' não existe"),
     ("LIMITE: negrito **Z9.** citado no texto vira passo", {"dominios_permitidos": ["embrapa.br"], "fontes": [BOA], "fila_de_verificacao": [dict(FILA, etapa="Z9")]},
      {"docs/MAPA_DO_PROJETO.md": "- **B1.** a\nO passo **Z9.** ainda não existe.\n"}, "etapa 'Z9' não existe"),
+    ("LIMITE: dado do pacote .json com fonte pendente na §10 não exige o rótulo", None,
+     {"docs/BASE_MODELOS.md": SEC10, "packs/p/x.json": json.dumps({"kc": {"value": 0.85, "unit": "-", "fonte": ID_B, "local": "Tabela 1"}})},
+     "pendente"),
 ]
 
 AVISOS = [  # (nome, arquivos, trecho esperado nos avisos; None = nenhum aviso)

@@ -22,7 +22,10 @@ O que faz:
   4. Confere as contagens do registro marcadas nos .md de docs/ com N<!-- contagem:fontes --> ou
      N<!-- contagem:fila -->: cada número precisa ser igual ao do registro. Contagem que parece do
      registro e não tem marcador sai como aviso, sem barrar o PR.
-  5. Sai com código 1 e lista os erros, para o CI barrar o PR.
+  5. Fonte pendente: toda fonte citada como [FONTE:ID] numa linha da tabela da docs/BASE_MODELOS.md §10
+     que leva [VERIFICAR NA FONTE] está pendente. Cada linha dos .md de docs/ e packs/ que cita essa fonte
+     precisa levar também [VERIFICAR NA FONTE]. Os .json de packs/ ainda não são conferidos nesse item.
+  6. Sai com código 1 e lista os erros, para o CI barrar o PR.
 
 Só lê arquivos; não altera nada. Requisito: Python 3.9+ (só biblioteca padrão).
 """
@@ -199,6 +202,47 @@ def conferir_registro(erros: list[str]) -> set[str]:
     return ids
 
 
+BASE_MODELOS = Path("docs/BASE_MODELOS.md")
+VERIFICAR_NA_FONTE = "[VERIFICAR NA FONTE]"
+SECAO_LACUNAS = re.compile(r"^## 10\.[^\n]*\n(.*?)(?=^## |\Z)", re.M | re.S)
+
+
+def fontes_pendentes(erros: list[str]) -> set[str]:
+    """IDs citados nas linhas de tabela da BASE_MODELOS §10 que levam [VERIFICAR NA FONTE]."""
+    arq = RAIZ / BASE_MODELOS
+    if not arq.is_file():
+        return set()
+    texto = _ler(arq, erros)
+    if texto is None:
+        return set()
+    m = SECAO_LACUNAS.search(CODIGO.sub("", texto.lstrip("\ufeff")))
+    if m is None:
+        return set()
+    pendentes: set[str] = set()
+    for linha in m.group(1).splitlines():
+        if linha.lstrip().startswith("|") and VERIFICAR_NA_FONTE.lower() in linha.lower():  # na §10 qualquer caixa marca a pendência
+            pendentes.update(i for i in CITACAO.findall(linha) if i)
+    return pendentes
+
+
+def conferir_pendentes(pendentes: set[str], erros: list[str]) -> None:
+    """Linha que cita fonte pendente sem o rótulo [VERIFICAR NA FONTE] é erro."""
+    if not pendentes:
+        return
+    for pasta in PASTAS_MD:
+        for md in _arquivos(pasta, ".md"):
+            bruto = _ler(md, [])
+            if bruto is None:
+                continue
+            onde = md.relative_to(RAIZ)
+            for n, linha in enumerate(CODIGO.sub(lambda c: "\n" * c.group(0).count("\n"), bruto).splitlines(), 1):
+                if VERIFICAR_NA_FONTE in linha:
+                    continue
+                for fid in sorted(set(CITACAO.findall(linha)) & pendentes):
+                    erros.append(f"{onde}:{n}: cita [FONTE:{fid}], pendente na BASE_MODELOS §10, "
+                                 f"sem o rótulo {VERIFICAR_NA_FONTE}")
+
+
 def conferir_md(ids: set[str], erros: list[str]) -> int:
     total = 0
     for pasta in PASTAS_MD:
@@ -307,6 +351,7 @@ def checar() -> tuple[list[str], int, int, list[str]]:
     ids = conferir_registro(erros)
     conferir_decisoes(erros)
     citacoes = conferir_md(ids, erros) + conferir_json(ids, erros)
+    conferir_pendentes(fontes_pendentes(erros), erros)
     try:
         dados = json.loads((RAIZ / REGISTRO).read_text(encoding="utf-8"))
         fila = dados.get("fila_de_verificacao", []) if isinstance(dados, dict) else []

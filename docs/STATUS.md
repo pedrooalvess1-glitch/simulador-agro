@@ -6,7 +6,7 @@
 
 **Fase 0, Etapas V e C.** Quatro rodadas de pesquisa estão no `BASE_MODELOS`, com os valores da fase 1 conferidos na publicação original, salvo os de Amirouche 2020 e a base de radiação de Tei 1996, que ficaram sem acesso (`BASE_MODELOS` §10, linhas 19 e 20). As pendências estão na `BASE_MODELOS` §10. A arquitetura de simulação está no `ARQUITETURA_SIMULACAO` e já tem núcleo C++ testado em `engine/native/`, com astronomia, ET0 e balanço hídrico de uma camada conferidos contra os exemplos do FAO-56 e do NRCS. Clima e solo passaram a ser a base do simulador, validada sem cultura na Etapa V. O fluxo de ingestão de cultura (documento 19) e a interface (documento 13) estão em rascunho. O registro de fontes tem 77<!-- contagem:fontes --> publicações registradas, todas com licença conferida, e 16<!-- contagem:fila --> na fila de verificação, cada uma com a etapa que a usa. As especificações da planta, das daninhas e do relatório de safra da fase 1 foram corrigidas (decisões 60 a 63). Nada é produzido no Godot nesta fase.
 
-**Próximo passo.** Etapa B concluída. Seguem V1 a V5 (cenários de referência, documento 22 e validação da ET0 e do balanço hídrico em solo nu).
+**Próximo passo.** Etapa B concluída. Seguem V1 e V2 numa sessão `alto`, V3 (documento 22) numa sessão `extra` e V4 e V5 numa sessão `alto`. Cada sessão roda só os passos do seu esforço (`MAPA_DO_PROJETO` §1.2), e V4 e V5 dependem dos limites de aceite do V3 (decisão 78).
 
 ## 2. O que existe
 

@@ -94,11 +94,11 @@ flowchart LR
 **Etapa V. Base de clima e solo validada sem cultura**
 
 O núcleo C++ não depende do Godot, então a base pode ser construída e validada antes da fase 1 (`CLAUDE.md` §3, regra 3).
-- [ ] **V1.** 🤖 `alto` Escolher os cinco cenários de referência (semiárido, Cerrado, Sudeste, Sul e Amazônia) com série climática real e dados observados de solo. A série vem da grade BR-DWGD. O semiárido já tem candidato (Pesqueira, PE); as outras regiões ainda não.
+- [ ] **V1.** 🤖 `alto` Escolher os cinco cenários de referência (semiárido, Cerrado, Sudeste, Sul e Amazônia) com série climática real e dados observados de solo. A série vem da grade BR-DWGD. O semiárido já tem candidato (Pesqueira, PE, umidade por TDR a 20 cm em solo nu, só em figuras) [FONTE:AGRARIA-2015-SILVA]; as outras regiões ainda não. Os itens da fila com etapa V1 entram neste passo.
 - [ ] **V2.** 🤖 `alto` Executável de linha de comando do núcleo que roda um cenário sem cultura e grava as variáveis diárias em CSV.
 - [ ] **V3.** 🤖 `extra` Documento 22 com as métricas do Documentos 381 da Embrapa Cerrados (viés médio, raiz do erro quadrático médio, eficiência, índice d de Willmott e índice c) e limites de aceite por variável.
-- [ ] **V4.** 🤖 `alto` Validar astronomia e ET0 (depois de B5).
-- [ ] **V5.** 🤖 `alto` Validar o balanço hídrico em solo nu (depois de B6).
+- [ ] **V4.** 🤖 `alto` Validar astronomia e ET0 contra os limites do documento 22 (depois de V3).
+- [ ] **V5.** 🤖 `alto` Validar o balanço hídrico em solo nu contra os limites do documento 22 (depois de V3) e medir o efeito da camada evaporante (`BASE_MODELOS` §10, linha 21).
 - [ ] **V6.** 🤖 `extra` Modelo de temperatura do solo por camada no núcleo e validação contra medidas brasileiras.
 - [ ] **V7.** 🤖 `alto` Job de CI que roda os cenários de referência e barra o PR se uma métrica sair do limite.
 
@@ -112,7 +112,7 @@ Para cada documento, ler `CLAUDE.md`, `00_INDICE`, `BASE_MODELOS`, `ARQUITETURA_
 | 2 | 09 Relógio e clima | `extra` | ⬜ | Base dos modelos; absorve `ARQUITETURA_SIMULACAO` §3 |
 | 3 | 04 Modelo de conhecimento | `extra` | ⬜ | Formato do conteúdo e das citações |
 | 4 | 05 Modelo solo-planta-atmosfera | `extra` | ⬜ | O que torna o mundo calculado |
-| 4a | 22 Validação do clima e do solo | `extra` | ⬜ | Critérios que a base precisa cumprir antes de culturas novas |
+| 4a | 22 Validação do clima e do solo | `extra` | ⬜ escrito no passo V3 | Critérios que a base precisa cumprir antes de culturas novas |
 | 5 | 15 Save, replay e determinismo | `alto` | ⬜ | Absorve `ARQUITETURA_SIMULACAO` §7 e §10 |
 | 6 | 14 Pacote inicial | `alto` | ⬜ | Dados reais da fatia vertical |
 | 7 | 10 Fitossanidade | `alto` | ⬜ | Daninhas na fase 1; pragas e defensivos na fase 2 |
@@ -256,7 +256,7 @@ Passo a passo (Etapa J). Detalhado quando a fase 4 terminar.
 
 O usuário quer agentes confiáveis e reaproveitáveis em outros projetos. A fonte do kit fica em `kit/time-de-agentes/` e a cópia instalada em `.claude/`.
 - [x] **T1.** 🤖 Kit com protocolo, onze agentes genéricos, comandos, verificador, instalador, manifesto e selo, revisado pelo arquiteto e pelo QA. Vínculo do projeto em `.claude/time/PROJETO.md`.
-- [ ] **T2.** 🤖 `alto` Kit 1.1.0 com as propostas K1 a K11 da retrospectiva do T1 (corpo do PR #17). Primeiro uso do `comparar-base` contra versão publicada.
+- [ ] **T2.** 🤖 `alto` Kit 1.2.0 com as propostas K1 a K11 da retrospectiva do T1 (corpo do PR #17). A versão 1.1.0 trouxe só as propostas K12 a K15 (decisão 76). Primeiro uso do `comparar-base` contra versão publicada.
 - [ ] **T2b.** 🤖 `alto` Retrospectiva no fim de toda sessão com o auditor-processo. Lição geral muda o kit e sobe a versão.
 - [ ] **T3.** 👤 Decidir se a fonte do kit vai para um repositório próprio (P1).
 - [ ] **T4.** 🤖 `médio` A cada cinco passos, revisar o placar do `LICOES.md` e trocar o modelo ou a cadeia do papel com defeitos escapados.
