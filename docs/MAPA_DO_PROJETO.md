@@ -66,7 +66,7 @@ flowchart LR
 | E0.1 | Escolha de modelos por fase e dados levantados | `BASE_MODELOS.md` | Matriz C1 a C7, modelos por fase, lacunas com próximo passo | ✅ quatro rodadas; ⚠️ lacunas da §10 |
 | E0.2 | Arquitetura de simulação | `ARQUITETURA_SIMULACAO.md` | Agenda, ordem causal, árbitros, ledger, determinismo, save e testes descritos | ✅ |
 | E0.3 | Núcleo C++ determinístico | `engine/native/` | Agenda, relógio, ledger, alocação, RNG de eventos, detmath. Mesmo hash em gcc, clang, MinGW. Teste 1x = 8x = dormir = save/load | ✅ (Windows confirmado pelo CI) |
-| E0.4 | Registro de fontes da fase 1 | `docs/referencias/fontes.json` | Toda publicação usada pela fase 1 registrada com URL, local e licença. Fila vazia para os itens da fase 1 | 🔄 59 registradas, 24 na fila |
+| E0.4 | Registro de fontes da fase 1 | `docs/referencias/fontes.json` | Toda publicação usada pela fase 1 registrada com URL, local e licença. Fila vazia para os itens da fase 1 | 🔄 contagem no `STATUS` |
 | E0.5 | Documentos de planejamento 01 a 21 | `docs/NN_*.md` | Formato do `_MODELO_DOCUMENTO`, verificadores sem erro | 🔄 13 Interface em rascunho |
 | E0.6 | Revisão cruzada | todos os `docs/` | Sem contradição; `BASE_MODELOS` e `ARQUITETURA_SIMULACAO` absorvidos e retirados | ⬜ |
 | E0.7 | Fluxo de ingestão de cultura | `19_INGESTAO_DE_CULTURA.md` | Fluxo, ficha da cultura, regras de conflito e validação definidos | 🔄 rascunho |
@@ -255,7 +255,7 @@ Passo a passo (Etapa J). Detalhado quando a fase 4 terminar.
 ## 10. Etapa T. Time de agentes (contínua)
 
 O usuário quer agentes confiáveis e reaproveitáveis em outros projetos. A fonte do kit fica em `kit/time-de-agentes/` e a cópia instalada em `.claude/`.
-- [x] **T1.** 🤖 Kit 1.0.0 com protocolo, onze agentes genéricos, comandos, verificador e instalador. Vínculo do projeto em `.claude/time/PROJETO.md`.
+- [x] **T1.** 🤖 Kit 1.0.0 com protocolo, onze agentes genéricos, comandos, verificador, instalador, manifesto e selo, revisado pelo arquiteto e pelo QA. Vínculo do projeto em `.claude/time/PROJETO.md`.
 - [ ] **T2.** 🤖 `alto` Retrospectiva no fim de toda sessão com o auditor-processo. Lição geral muda o kit e sobe a versão.
 - [ ] **T3.** 👤 Decidir se a fonte do kit vai para um repositório próprio (P1).
 - [ ] **T4.** 🤖 `médio` A cada cinco passos, revisar o placar do `LICOES.md` e trocar o modelo ou a cadeia do papel com defeitos escapados.
@@ -265,7 +265,7 @@ O usuário quer agentes confiáveis e reaproveitáveis em outros projetos. A fon
 | # | Ponto fraco | Por que importa | Onde se resolve |
 |---|---|---|---|
 | 1 | Parâmetros de dossel, Ky, RUE e N crítico da alface estrangeiros | O ciclo brasileiro de verão e as cultivares tropicais podem ter outro comportamento | B1 e G2 |
-| 2 | 24 publicações na fila de verificação e pendências da `BASE_MODELOS` §10 | Item da fila não pode entrar no pacote | B1 |
+| 2 | Publicações na fila de verificação (contagem no `STATUS`) e pendências da `BASE_MODELOS` §10 | Item da fila não pode entrar no pacote | B1 |
 | 3 | Descompactação calibrada só para o nabo e sem persistência | Maior risco de credibilidade da fase 3 | H2 |
 | 4 | Eficiência do regador sem fonte; aspersão ainda não transcrita | É a primeira ferramenta da fatia | B1 |
 | 5 | Documentos 01 a 21 ainda não escritos | O projeto Godot só começa depois da Etapa C | Etapa C |

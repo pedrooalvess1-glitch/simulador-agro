@@ -15,9 +15,9 @@ O que faz:
   3. Percorre os .json de packs/ e confere cada objeto:
        - com a chave "fonte": o ID existe no registro e "local" não está vazio;
        - no formato de dado agronômico ({"value": número, "unit": ...}): precisa ter "fonte".
-  4. Confere as contagens do registro escritas nos .md de docs/ ("N fontes registradas",
-     "N publicações na fila", "N registradas, M na fila", "N publicações sem dados mínimos"):
-     cada número precisa ser igual ao do registro.
+  4. Confere as contagens do registro marcadas nos .md de docs/ com N<!-- contagem:fontes --> ou
+     N<!-- contagem:fila -->: cada número precisa ser igual ao do registro. Contagem que parece do
+     registro e não tem marcador sai como aviso, sem barrar o PR.
   5. Sai com código 1 e lista os erros, para o CI barrar o PR.
 
 Só lê arquivos; não altera nada. Requisito: Python 3.9+ (só biblioteca padrão).
@@ -180,42 +180,54 @@ def conferir_json(ids: set[str], erros: list[str]) -> int:
     return total
 
 
-CONTAGENS = (  # (padrão, grupo -> "fontes" ou "fila")
-    (re.compile(r"\b(\d+) (?:fontes|publicações) registradas"), ("fontes",)),
-    (re.compile(r"\b(\d+) registradas, (\d+) na fila"), ("fontes", "fila")),
-    (re.compile(r"\b(\d+) (?:publicações|itens) na fila"), ("fila",)),
-    (re.compile(r"\b(\d+) na fila de verificação"), ("fila",)),
-    (re.compile(r"\b(\d+) publicações sem dados mínimos"), ("fila",)),
+MARCADOR = re.compile(r"(\d+)\s*<!--\s*contagem:(fontes|fila)\s*-->")
+NUMERO = r"(\d{1,3}(?:\.\d{3})+|\d+)"
+SUSPEITAS = (  # contagem escrita sem marcador: vira aviso, não erro
+    re.compile(rf"(?<![\d.,]){NUMERO}\**\s+(?:fontes?|publicaç(?:ão|ões))\s+(?:registradas?|no registro)", re.I),
+    re.compile(rf"(?<![\d.,]){NUMERO}\s+registradas,\s+\d+\s+na fila", re.I),
+    re.compile(rf"(?<![\d.,]){NUMERO}\s+(?:(?:publicaç(?:ão|ões)|itens?)\s+)?na fila de verificação", re.I),
+    re.compile(rf"\|\s*(?:fontes registradas|na fila de verificação)\s*\|\s*{NUMERO}\s*\|", re.I),
 )
 
 
-def conferir_contagens(n_fontes: int, n_fila: int, erros: list[str]) -> None:
-    """Número do registro escrito à mão nos documentos precisa bater com o registro."""
+def conferir_contagens(n_fontes: int, n_fila: int, erros: list[str], avisos: list[str] | None = None) -> None:
+    """Contagem marcada com <!-- contagem:fontes --> ou <!-- contagem:fila --> precisa bater com o registro.
+
+    Contagem que parece do registro e não tem marcador vira aviso, porque a busca por frase erra nos dois sentidos.
+    """
     real = {"fontes": n_fontes, "fila": n_fila}
     for arq in _arquivos("docs", ".md"):
         texto = re.sub(r"```.*?```", "", arq.read_text(encoding="utf-8"), flags=re.S)
-        for padrao, grupos in CONTAGENS:
-            for m in padrao.finditer(texto):
-                for i, tipo in enumerate(grupos, 1):
-                    if int(m.group(i)) != real[tipo]:
-                        erros.append(f"{arq.relative_to(RAIZ)}: '{m.group(0)}' difere do registro "
-                                     f"({real[tipo]} {'fontes' if tipo == 'fontes' else 'na fila'})")
+        for m in MARCADOR.finditer(texto):
+            if int(m.group(1)) != real[m.group(2)]:
+                erros.append(f"{arq.relative_to(RAIZ)}: contagem '{m.group(2)}' = {m.group(1)} difere do registro "
+                             f"({real[m.group(2)]})")
+        if avisos is None:
+            continue
+        resto = re.sub(r"\s+", " ", MARCADOR.sub(" ", texto).replace("\u00a0", " ").replace("**", ""))
+        for padrao in SUSPEITAS:
+            for m in padrao.finditer(resto):
+                avisos.append(f"{arq.relative_to(RAIZ)}: contagem sem marcador '{m.group(0).strip()}' "
+                              f"(use N<!-- contagem:fontes --> ou N<!-- contagem:fila -->)")
 
 
-def checar() -> tuple[list[str], int, int]:
+def checar() -> tuple[list[str], int, int, list[str]]:
     erros: list[str] = []
+    avisos: list[str] = []
     ids = conferir_registro(erros)
     citacoes = conferir_md(ids, erros) + conferir_json(ids, erros)
     try:
         fila = json.loads((RAIZ / REGISTRO).read_text(encoding="utf-8")).get("fila_de_verificacao", [])
-        conferir_contagens(len(ids), len(fila) if isinstance(fila, list) else 0, erros)
+        conferir_contagens(len(ids), len(fila) if isinstance(fila, list) else 0, erros, avisos)
     except (FileNotFoundError, json.JSONDecodeError):
         pass
-    return erros, len(ids), citacoes
+    return erros, len(ids), citacoes, avisos
 
 
 def main() -> int:
-    erros, n_fontes, n_citacoes = checar()
+    erros, n_fontes, n_citacoes, avisos = checar()
+    for a in avisos:
+        print(f"aviso: {a}")
     if erros:
         print(f"{len(erros)} problema(s) no registro de fontes ou nas citações:")
         anotar = bool(os.environ.get("GITHUB_ACTIONS"))

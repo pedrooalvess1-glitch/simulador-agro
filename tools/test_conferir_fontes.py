@@ -67,10 +67,35 @@ CASOS = [  # (nome, fontes, arquivos, trechos esperados nos erros[, fila]; vazio
     ("item da fila incompleto", [BOA], {}, ["falta"], [{"id_proposto": "X-1", "referencia": "R"}]),
     ("item da fila não pode ser citado", [BOA], {"docs/a.md": "[FONTE:EMB-FILA-2020-X]"}, ["EMB-FILA-2020-X"], [FILA]),
     ("mesmo ID no registro e na fila", [BOA], {}, ["ao mesmo tempo"], [dict(FILA, id_proposto=BOA["id"])]),
-    ("contagens certas", [BOA], {"docs/s.md": "1 fontes registradas e 1 publicações na fila. 1 registradas, 1 na fila."}, [], [FILA]),
-    ("contagem de fontes errada", [BOA], {"docs/s.md": "O registro tem 59 publicações registradas."}, ["'59 publicações registradas' difere"]),
-    ("contagem da fila errada", [BOA], {"docs/m.md": "| 🔄 1 registradas, 13 na fila |"}, ["'1 registradas, 13 na fila' difere"], [FILA]),
-    ("contagem dentro de bloco de código é ignorada", [BOA], {"docs/c.md": "```\n9 fontes registradas\n```\n"}, []),
+    ("contagens marcadas certas", [BOA], {"docs/s.md": "1<!-- contagem:fontes --> fontes registradas e 1<!-- contagem:fila --> na fila."}, [], [FILA]),
+    ("contagem marcada de fontes errada", [BOA], {"docs/s.md": "O registro tem 59<!-- contagem:fontes --> publicações registradas."}, ["contagem 'fontes' = 59 difere"]),
+    ("contagem marcada da fila errada", [BOA], {"docs/m.md": "| 🔄 1<!-- contagem:fontes --> registradas, 13<!-- contagem:fila --> na fila |"}, ["contagem 'fila' = 13 difere"], [FILA]),
+    ("contagem marcada dentro de bloco de código é ignorada", [BOA], {"docs/c.md": "```\n9<!-- contagem:fontes -->\n```\n"}, []),
+]
+
+# Casos do QA (T1). A busca por frase virou aviso (decisão 68): só a contagem marcada barra o PR.
+# Por isso os casos de falso positivo esperam nenhum erro e os de falso negativo esperam aviso.
+CASOS.extend([
+    ("QA - contagem maiúscula e singular certas", [BOA], {"docs/q.md": "1 fonte registrada.\n1 publicação na fila."}, [], [FILA]),
+    ("QA - contagem com negrito e número certo", [BOA], {"docs/q.md": "**1** fontes registradas"}, []),
+    ("QA - contagem errada em docs/ aninhado", [BOA], {"docs/sub/q.md": "7<!-- contagem:fontes --> fontes registradas"}, ["difere"]),
+    ("QA - duas contagens erradas na mesma linha", [BOA], {"docs/q.md": "5<!-- contagem:fontes --> registradas, 9<!-- contagem:fila --> na fila"}, ["contagem 'fontes' = 5", "contagem 'fila' = 9"], [FILA]),
+    ("QA - contagem sem fila no registro", [BOA], {"docs/q.md": "0<!-- contagem:fila --> itens na fila"}, []),
+    ("QA - contagem errada com CRLF", [BOA], {"docs/q.md": "texto\r\n7<!-- contagem:fontes --> fontes registradas\r\n"}, ["difere"]),
+    ("QA - 'N fontes registradas' em frase sobre outra coisa", [BOA], {"docs/q.md": "Cada dossiê de cultura traz 3 fontes registradas por tema."}, []),
+    ("QA - 'N itens na fila' de outro assunto", [BOA], {"docs/q.md": "O runner do CI tem 7 itens na fila de espera."}, []),
+])
+
+AVISOS = [  # (nome, arquivos, trecho esperado nos avisos; None = nenhum aviso)
+    ("QA - milhar na contagem", {"docs/q.md": "1.200 fontes registradas"}, "'1.200 fontes registradas'"),
+    ("QA - singular errado", {"docs/q.md": "99 fonte registrada"}, "sem marcador"),
+    ("QA - negrito errado", {"docs/q.md": "**99** fontes registradas"}, "sem marcador"),
+    ("QA - frase quebrada em duas linhas", {"docs/q.md": "O registro tem 99 fontes\nregistradas."}, "sem marcador"),
+    ("QA - 'N fontes no registro'", {"docs/q.md": "Há 99 fontes no registro."}, "sem marcador"),
+    ("QA - contagem em tabela", {"docs/q.md": "| Fontes registradas | 99 |"}, "sem marcador"),
+    ("QA - espaço não separável", {"docs/q.md": "99\u00a0fontes registradas"}, "sem marcador"),
+    ("contagem marcada não gera aviso", {"docs/q.md": "1<!-- contagem:fontes --> fontes registradas"}, None),
+    ("fila de verificação sem marcador", {"docs/q.md": "24 na fila de verificação"}, "sem marcador"),
 ]
 
 falhas = []
@@ -83,7 +108,25 @@ for caso in CASOS:
         if not any(trecho in e for e in erros):
             falhas.append(f"{nome}: esperava erro com {trecho!r}, veio {erros}")
 
+for nome, arquivos, trecho in AVISOS:
+    with tempfile.TemporaryDirectory() as d:
+        raiz = Path(d)
+        (raiz / "docs/referencias").mkdir(parents=True)
+        (raiz / "docs/referencias/fontes.json").write_text(json.dumps({"dominios_permitidos": ["embrapa.br"], "fontes": [BOA]}), encoding="utf-8")
+        for n, c in arquivos.items():
+            (raiz / n).parent.mkdir(parents=True, exist_ok=True)
+            (raiz / n).write_text(c, encoding="utf-8")
+        cf.RAIZ = raiz
+        erros, _, _, avisos = cf.checar()
+        if erros:
+            falhas.append(f"{nome}: aviso não pode virar erro, veio {erros}")
+        if trecho is None and avisos:
+            falhas.append(f"{nome}: esperava nenhum aviso, veio {avisos}")
+        if trecho is not None and not any(trecho in a for a in avisos):
+            falhas.append(f"{nome}: esperava aviso com {trecho!r}, veio {avisos}")
+
 for f in falhas:
     print("FALHOU:", f)
-print(f"{len(CASOS) - len({f.split(':')[0] for f in falhas})}/{len(CASOS)} casos OK")
+total = len(CASOS) + len(AVISOS)
+print(f"{len(falhas)} falha(s) em {total} casos" if falhas else f"{total}/{total} casos OK")
 sys.exit(1 if falhas else 0)

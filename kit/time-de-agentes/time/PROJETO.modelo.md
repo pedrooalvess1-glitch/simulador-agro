@@ -1,9 +1,9 @@
 # Projeto do time
 
-> Vínculo do kit `time-de-agentes` com este projeto. Os agentes leem este arquivo antes de agir. Troque cada `<preencher>` e apague as linhas de papéis que o projeto não usa. O verificador `conferir_time.py` barra o arquivo enquanto houver `<preencher>`.
+> Vínculo do kit `time-de-agentes` com este projeto. Os agentes leem este arquivo antes de agir. Troque cada `<preencher>` e apague as linhas e seções dos papéis que o projeto não instalou. O verificador barra o arquivo enquanto houver `<preencher>`.
 
 ## 1. Domínio
-<preencher: o que o projeto produz, o domínio técnico, quem é o especialista de domínio e a política de fontes em uma ou duas frases>
+<preencher: o que o projeto produz, o domínio técnico, quem é o especialista de domínio e o que conta como fonte>
 
 ## 2. Documentos do projeto
 
@@ -11,72 +11,81 @@
 |---|---|
 | Regras permanentes | <preencher> |
 | Estado atual | <preencher> |
-| Plano e passos | <preencher> |
+| Plano e passos | <preencher: arquivo e formato dos passos, com ID, esforço e estado> |
 | Decisões | <preencher> |
+| Registro de referências | <preencher: arquivo e verificador, ou nenhum> |
 
-## 3. Donos de arquivo
+## 3. Papéis instalados
 
-| Agente | Origem | Dono de |
-|---|---|---|
-| orquestrador | sessão | <preencher> |
-| `arquiteto` | kit | nenhum (só leitura) |
-| `especialista-dominio` | kit | <preencher> |
-| `curador-fontes` | kit | <preencher> |
-| `revisor-dominio` | kit | nenhum (só leitura) |
-| `dev` | kit | <preencher por área> |
-| `qa` | kit | testes novos |
-| `validador` | kit | <preencher> |
-| `devops` | kit | <preencher> |
-| `designer-ux` | kit | <preencher> |
-| `artista-3d` | kit | <preencher> |
-| `auditor-processo` | kit | nenhum (só leitura) |
+| Agente | Origem | Modelo | Dono de |
+|---|---|---|---|
+| orquestrador | sessão | o da sessão | <preencher> |
+| `arquiteto` | kit | padrão | nenhum (só leitura) |
+| `especialista-dominio` | kit | padrão | <preencher: caminhos entre crases> |
+| `curador-fontes` | kit | padrão | <preencher: caminhos entre crases> |
+| `revisor-dominio` | kit | padrão | nenhum (só leitura) |
+| `dev` | kit | padrão | por área (§4) |
+| `qa` | kit | padrão | <preencher: caminhos dos testes entre crases> |
+| `validador` | kit | padrão | <preencher: caminhos entre crases> |
+| `devops` | kit | padrão | <preencher: caminhos entre crases> |
+| `designer-ux` | kit | padrão | <preencher: caminhos entre crases> |
+| `artista-3d` | kit | padrão | <preencher: caminhos entre crases> |
+| `auditor-processo` | kit | padrão | nenhum (só leitura) |
+
+Caminho que termina em `/` vale para a pasta inteira. Os outros aceitam `*`.
 
 ## 4. Notas por papel
+Cada regra começa com um ID entre crases. O relatório do papel responde cada ID no campo `regras`.
 
 ### arquiteto
-<preencher: regras de arquitetura que toda revisão confere>
+1. `ARQ-1` <preencher: regra de arquitetura que toda revisão confere>
 
 ### especialista-dominio
-<preencher: rótulos do projeto, erros típicos do domínio, onde fica a lista de lacunas>
+1. `ESP-1` <preencher>
 
 ### curador-fontes
-<preencher: registro de fontes, ordem de busca, política de fontes>
+1. `CUR-1` <preencher>
 
 ### revisor-dominio
-<preencher: o que conferir além do protocolo>
+1. `REV-1` <preencher>
 
 ### dev
-<preencher: uma subseção por área com caminhos, regras e comandos de teste>
+
+| Área | Modelo | Dono de |
+|---|---|---|
+| `<preencher: nome da área>` | padrão | <preencher: caminhos entre crases> |
+
+1. `DEV-1` <preencher: regra que vale para todas as áreas>
+
+#### <preencher: nome da área>
+1. `DEV-<AREA>-1` <preencher: regra da área>
 
 ### qa
-<preencher: suítes e invariantes do projeto>
+1. `QA-1` <preencher>
 
 ### validador
-<preencher: cenários, dados de referência e métricas>
+1. `VAL-1` <preencher>
 
 ### devops
-<preencher: CI, checks obrigatórios, versões fixadas>
+1. `OPS-1` <preencher>
 
 ### designer-ux
-<preencher: idioma, tom e pasta dos wireframes>
+1. `UX-1` <preencher>
 
 ### artista-3d
-<preencher: pipeline, estilo e orçamento de polígonos>
+1. `ART-1` <preencher>
 
 ### auditor-processo
-<preencher: onde ficam os PRs e as decisões do projeto>
+1. `AUD-1` <preencher>
 
-## 5. Modelos
-
-| Agente ou área | Modelo | Motivo |
-|---|---|---|
-| nenhum | | O padrão do `PROTOCOLO.md` §1 vale para todos |
-
-## 6. Verificações
+## 5. Verificações
 ```bash
 python3 .claude/time/conferir_time.py
 <preencher: demais verificações do projeto>
 ```
 
+## 6. Ambiente
+<preencher: onde as sessões rodam e as restrições do ambiente que o PROTOCOLO.md §9 não cobre>
+
 ## 7. Fonte do kit
-<preencher: onde fica a fonte do kit e como reinstalar>
+<preencher: onde fica a fonte do kit, a versão instalada e como reinstalar>

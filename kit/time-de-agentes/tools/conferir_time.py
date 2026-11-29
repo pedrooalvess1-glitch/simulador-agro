@@ -1,226 +1,500 @@
 #!/usr/bin/env python3
-"""Verificador do kit time-de-agentes.
+"""Ferramenta do kit time-de-agentes: confere a instalação, os pedidos e os relatórios e instala o kit.
 
-Instalação no projeto:
-    python3 .claude/time/conferir_time.py [--raiz DIR] [--kit DIR]
-    Sem --kit, usa kit/time-de-agentes da raiz quando a pasta existe.
-Relatório de um agente:
-    python3 .claude/time/conferir_time.py relatorio ARQUIVO   (use - para ler da entrada padrão)
+Uso:
+    conferir_time.py [--raiz DIR] [--kit DIR]          confere a instalação do time no projeto
+    conferir_time.py relatorio ARQ|- [--raiz DIR]      confere o bloco ```relatorio``` de um agente
+    conferir_time.py pedido ARQ|- [--raiz DIR]         confere o bloco ```pedido``` do orquestrador
+    conferir_time.py instalar DEST [agente ...]        instala ou atualiza o kit (só a partir da fonte do kit)
+    conferir_time.py selar                             grava o selo de conteúdo da fonte do kit
+    conferir_time.py comparar-base REF                 com git, exige VERSION nova se a fonte mudou desde REF
 
-Sai com código 1 se houver erro.
+Sem --raiz, a raiz é a pasta acima de .claude/ (cópia instalada). Sem --kit, a fonte é kit/time-de-agentes da raiz
+quando existe. Sai com código 1 se houver erro e 2 se o uso estiver errado.
 """
 import argparse
+import fnmatch
+import hashlib
 import re
+import shutil
 import sys
+import unicodedata
 from pathlib import Path
 
+# ---------------------------------------------------------------- contrato (espelha o PROTOCOLO.md; o teste confere)
+
 MODELOS = {"opus", "sonnet", "haiku", "inherit"}
-FERRAMENTAS = {"Read", "Grep", "Glob", "Bash", "Edit", "Write", "NotebookEdit", "WebSearch", "WebFetch"}
-ESCRITA = {"Edit", "Write", "NotebookEdit"}
-SO_LEITURA = {"arquiteto", "revisor-dominio", "auditor-processo"}
+MODELO_PADRAO = {"padrão", "padrao"}
+FERRAMENTAS = {"Read", "Grep", "Glob", "Bash", "Edit", "MultiEdit", "Write", "NotebookEdit",
+               "WebSearch", "WebFetch", "TodoWrite", "Task", "Agent"}
+ESCRITA = {"Edit", "MultiEdit", "Write", "NotebookEdit"}
+SO_LEITURA_KIT = {"arquiteto", "revisor-dominio", "auditor-processo"}
+VEREDITO_KIT = {"arquiteto", "revisor-dominio", "qa"}
 SECOES_AGENTE = ("## Leia antes de agir", "## Limites", "## Resposta ao orquestrador")
 PROIBICAO = "commit, push, PR nem merge"
-SECOES_PROJETO = (
-    "## 1. Domínio", "## 2. Documentos do projeto", "## 3. Donos de arquivo", "## 4. Notas por papel",
-    "## 5. Modelos", "## 6. Verificações", "## 7. Fonte do kit",
-)
+SECOES_PROJETO = ("## 1. Domínio", "## 2. Documentos do projeto", "## 3. Papéis instalados",
+                  "## 4. Notas por papel", "## 5. Verificações", "## 6. Ambiente", "## 7. Fonte do kit")
+DOCUMENTOS_PROJETO = ("Regras permanentes", "Estado atual", "Plano e passos", "Decisões", "Registro de referências")
 SECOES_LICOES = ("## 1. Gerais", "## 2. Do projeto", "## 3. Placar")
-ARQUIVOS_TIME = ("PROTOCOLO.md", "PROJETO.md", "LICOES.md", "KIT_VERSION", "conferir_time.py")
-NOME = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
-SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
+ARQUIVOS_TIME = ("PROTOCOLO.md", "PROJETO.md", "LICOES.md", "KIT_MANIFEST", "conferir_time.py")
+SO_LEITURA_DONO = "nenhum (só leitura)"
+PREFIXO_COMANDO_PROJETO = "projeto-"
 
 STATUS = {"concluido", "bloqueado", "precisa_decisao"}
 VEREDITOS = {"aprovado", "aprovado_com_ressalvas", "reprovado", "nao_se_aplica"}
-ESCALARES = ("agente", "passo", "status", "veredito")
-LISTAS = ("arquivos", "verificacoes", "evidencias", "nao_conferido", "perguntas_p1", "licoes")
-VEREDITO_OBRIGATORIO = {"arquiteto", "revisor-dominio", "qa"}
+ESFORCOS = {"medio", "alto", "extra"}
+ESTADOS_REGRA = {"ok", "violada", "nao_se_aplica"}
+REL_ESCALARES = ("agente", "passo", "commit", "status", "veredito")
+REL_OPCIONAIS = ("area",)
+REL_LISTAS = ("alterados", "lidos", "verificacoes", "evidencias", "nao_conferido", "perguntas_p1", "licoes")
+REL_LISTAS_OPCIONAIS = ("regras",)
+PED_ESCALARES = ("agente", "passo", "esforco", "branch", "base")
+PED_OPCIONAIS = ("area",)
+PED_LISTAS = ("entradas", "entregar", "criterio_de_pronto")
+PED_LISTAS_OPCIONAIS = ("fontes",)
+PED_REVISOR = {"agente", "passo", "esforco", "branch", "base", "fontes"}
+MARCADORES = {  # texto do modelo dos blocos do PROTOCOLO.md §3 e §4; o teste confere que são os mesmos
+    "<nome do agente>", "<ID do passo no plano>", "<área do PROJETO.md §4; só para dev>", "<branch de trabalho>",
+    "<ref da base do diff>", "<arquivo ou comando>", "<o que volta>", "<condição verificável>", "<ID de fonte>",
+    "<ID do passo>", "<SHA do HEAD lido>", "<caminho alterado>", "<caminho lido>", "<comando>", "<resultado>",
+    "<URL, caminho:linha ou ID da fonte com página>", "<ID da regra do PROJETO.md §4>",
+    "<o que ficou sem verificação e por quê>", "<pergunta ao usuário com a opção recomendada>",
+    "<o que faltou ou estava ambíguo nas instruções do agente>",
+}
+
+NOME = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
+SHA = re.compile(r"^[0-9a-f]{7,40}$")
+SHA256 = re.compile(r"^[0-9a-f]{64}$")
+ID_REGRA = re.compile(r"^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-\d+$")
+LOCALIZADOR = re.compile(r"https?://\S+|\S+:\d+|§\s*\d|\bpp?\.\s*\d|[Tt]abela|[Ff]igura|[Ll]inhas?\s+\d|[Ee]q(?:uação|\.)\s*\d")
+FERRAMENTA_PADRAO = re.compile(r"^(\w+)\((.+)\)$")
+FERRAMENTA_MCP = re.compile(r"^mcp__[A-Za-z0-9_-]+__[A-Za-z0-9_-]+$")
 VAZIO = {"nenhum", "nenhuma"}
 
 
-# ---------------------------------------------------------------- utilidades
-
-def ler_frontmatter(texto):
-    """Devolve (campos, corpo) de um arquivo com frontmatter 'chave: valor' entre linhas '---'."""
-    if not texto.startswith("---\n"):
-        return None, texto
-    fim = texto.find("\n---\n", 4)
-    if fim < 0:
-        return None, texto
-    campos = {}
-    for linha in texto[4:fim].splitlines():
-        if ":" in linha:
-            chave, valor = linha.split(":", 1)
-            campos[chave.strip()] = valor.strip()
-    return campos, texto[fim + 5:]
+class ErroUso(Exception):
+    pass
 
 
-def secao(texto, titulo):
-    """Trecho de um .md entre o título '## ...' dado e o próximo título de mesmo nível."""
-    ini = texto.find(titulo + "\n")
-    if ini < 0:
+# ---------------------------------------------------------------- texto
+
+def normalizar(texto):
+    return texto.lstrip("﻿").replace("\r\n", "\n").replace("\r", "\n")
+
+
+def ler_texto(caminho):
+    """Lê um arquivo como UTF-8, sem BOM e com fim de linha LF."""
+    try:
+        texto = Path(caminho).read_bytes().decode("utf-8")
+    except FileNotFoundError:
+        raise ErroUso(f"arquivo não encontrado: {caminho}")
+    except IsADirectoryError:
+        raise ErroUso(f"esperava um arquivo e veio uma pasta: {caminho}")
+    except UnicodeDecodeError:
+        raise ErroUso(f"arquivo fora de UTF-8: {caminho}")
+    return normalizar(texto)
+
+
+def sem_acento(s):
+    return "".join(c for c in unicodedata.normalize("NFKD", s) if not unicodedata.combining(c))
+
+
+def sem_codigo(texto):
+    """Apaga o conteúdo dos blocos de código cercados por ```, mantendo o número de linhas."""
+    saida, dentro = [], False
+    for linha in texto.split("\n"):
+        if re.match(r"^ {0,3}```", linha):
+            dentro = not dentro
+            saida.append("")
+            continue
+        saida.append("" if dentro else linha)
+    return "\n".join(saida)
+
+
+def secao(texto, titulo, nivel="## "):
+    """Trecho entre a linha de título dada e o próximo título de mesmo nível ou acima."""
+    m = re.search(rf"^{re.escape(titulo)}[ \t]*$", texto, re.M)
+    if not m:
         return ""
-    resto = texto[ini + len(titulo) + 1:]
-    prox = re.search(r"^## ", resto, re.M)
+    resto = texto[m.end():]
+    niveis = "|".join(re.escape("#" * n + " ") for n in range(1, len(nivel.strip()) + 1))
+    prox = re.search(rf"^(?:{niveis})", resto, re.M)
     return resto[:prox.start()] if prox else resto
 
 
-def linhas_tabela(trecho):
-    """Linhas de tabela markdown cuja primeira célula começa com um nome entre crases.
+def tem_titulo(texto, titulo):
+    return re.search(rf"^{re.escape(titulo)}[ \t]*$", texto, re.M) is not None
 
-    Devolve (nome, rótulo da célula sem crases, [demais colunas]).
-    """
-    for linha in trecho.splitlines():
+
+def linhas_tabela(trecho):
+    """Linhas de tabela cuja primeira célula começa com nome entre crases: (nome, rótulo, [colunas])."""
+    for linha in trecho.split("\n"):
         m = re.match(r"^\|\s*`([^`]+)`([^|]*)\|(.*)\|\s*$", linha)
         if m:
-            rotulo = (m.group(1) + m.group(2)).strip()
-            yield m.group(1), rotulo, [c.strip() for c in m.group(3).split("|")]
+            yield m.group(1), (m.group(1) + m.group(2)).strip(), [c.strip() for c in m.group(3).split("|")]
+
+
+def padroes(celula):
+    """Caminhos entre crases numa célula de tabela."""
+    return re.findall(r"`([^`]+)`", celula)
+
+
+def casa_padrao(caminho, padrao):
+    if caminho.startswith("./"):
+        caminho = caminho[2:]
+    if padrao.endswith("/"):
+        return caminho.startswith(padrao) or caminho + "/" == padrao
+    return caminho == padrao or fnmatch.fnmatch(caminho, padrao)
+
+
+def ler_frontmatter(texto):
+    """Devolve (campos, corpo, erro) de um arquivo com frontmatter 'chave: valor' entre linhas '---'."""
+    if texto.startswith("﻿"):
+        return None, texto, "frontmatter ausente ou mal fechado (o arquivo começa com BOM)"
+    texto = texto.replace("\r\n", "\n")
+    if not texto.startswith("---\n"):
+        return None, texto, "frontmatter ausente ou mal fechado"
+    fim = texto.find("\n---\n", 3)
+    if fim < 0:
+        return None, texto, "frontmatter ausente ou mal fechado"
+    campos = {}
+    for linha in texto[4:fim].split("\n"):
+        m = re.match(r"^([A-Za-z_][\w-]*):(.*)$", linha)
+        if m:
+            valor = m.group(2).strip()
+            if len(valor) >= 2 and valor[0] == valor[-1] and valor[0] in "\"'":
+                valor = valor[1:-1]
+            campos[m.group(1)] = valor
+        elif linha.strip().startswith("- "):
+            campos["_lista_yaml"] = "sim"
+    return campos, texto[fim + 5:], None
+
+
+# ---------------------------------------------------------------- manifesto e selo
+
+def sha256(caminho):
+    return hashlib.sha256(Path(caminho).read_bytes()).hexdigest()
+
+
+def arquivos_do_kit(kit):
+    """Arquivos que entram no selo de conteúdo da fonte do kit, em ordem fixa (sem VERSION nem CONTEUDO)."""
+    kit = Path(kit)
+    return sorted(p for p in kit.rglob("*")
+                  if p.is_file() and p.name not in ("CONTEUDO", "VERSION") and "__pycache__" not in p.relative_to(kit).parts)
+
+
+def conteudo_do_kit(kit):
+    kit = Path(kit)
+    h = hashlib.sha256()
+    for p in arquivos_do_kit(kit):
+        h.update(p.relative_to(kit).as_posix().encode("utf-8") + b"\0" + sha256(p).encode("ascii") + b"\n")
+    return h.hexdigest()
+
+
+def ler_selo(kit):
+    """Devolve (versão, hash) gravados em CONTEUDO, ou (None, None)."""
+    arq = Path(kit) / "CONTEUDO"
+    if not arq.is_file():
+        return None, None
+    partes = arq.read_text(encoding="utf-8").split()
+    return (partes[0], partes[1]) if len(partes) == 2 else (None, None)
+
+
+def ler_versao(kit):
+    arq = Path(kit) / "VERSION"
+    return arq.read_text(encoding="utf-8").strip() if arq.is_file() else ""
+
+
+def ler_manifesto(raiz):
+    """Devolve (versão, selo de conteúdo, {caminho: sha256}) do KIT_MANIFEST, ou None."""
+    arq = Path(raiz) / ".claude" / "time" / "KIT_MANIFEST"
+    if not arq.is_file():
+        return None
+    versao = conteudo = None
+    arquivos = {}
+    for linha in normalizar(arq.read_text(encoding="utf-8")).split("\n"):
+        partes = linha.split()
+        if len(partes) == 2 and partes[0] == "versao":
+            versao = partes[1]
+        elif len(partes) == 2 and partes[0] == "conteudo":
+            conteudo = partes[1]
+        elif len(partes) == 2 and SHA256.match(partes[0]):
+            arquivos[partes[1]] = partes[0]
+    return versao, conteudo, arquivos
+
+
+# ---------------------------------------------------------------- PROJETO.md
+
+def ler_projeto(raiz):
+    """Devolve o texto do PROJETO.md sem blocos de código, ou None."""
+    arq = Path(raiz) / ".claude" / "time" / "PROJETO.md"
+    return sem_codigo(ler_texto(arq)) if arq.is_file() else None
+
+
+def papeis(projeto):
+    """{agente: {'origem', 'modelo', 'dono'}} da tabela do §3."""
+    tabela = {}
+    for nome, _, cols in linhas_tabela(secao(projeto, "## 3. Papéis instalados")):
+        cols = cols + [""] * (3 - len(cols))
+        tabela[nome] = {"origem": cols[0], "modelo": cols[1], "dono": cols[2]}
+    return tabela
+
+
+def notas(projeto, agente):
+    return secao(secao(projeto, "## 4. Notas por papel"), f"### {agente}", "### ")
+
+
+def areas_dev(projeto):
+    """{área: {'modelo', 'dono'}} da tabela de áreas na seção ### dev."""
+    areas = {}
+    for nome, _, cols in linhas_tabela(notas(projeto, "dev")):
+        cols = cols + ["", ""]
+        areas[nome] = {"modelo": cols[0], "dono": cols[1]}
+    return areas
+
+
+def ids_regras(trecho):
+    return [i for i in re.findall(r"^\s*(?:\d+\.|-)\s+`([^`]+)`", trecho, re.M) if ID_REGRA.match(i)]
+
+
+def regras_exigidas(projeto, agente, area=None):
+    """IDs que o relatório do agente precisa responder."""
+    trecho = notas(projeto, agente)
+    if agente != "dev":
+        return ids_regras(trecho)
+    ids = ids_regras(re.split(r"^#### ", trecho, maxsplit=1, flags=re.M)[0])
+    if area:
+        ids += ids_regras(secao(trecho, f"#### {area}", "#### "))
+    return ids
 
 
 # ---------------------------------------------------------------- instalação
 
-def checar_agente(arq, raiz):
+def checar_ferramentas(tools_txt, onde):
+    erros, nomes = [], set()
+    tools = [t.strip() for t in tools_txt.split(",") if t.strip()]
+    if not tools:
+        erros.append(f"{onde}: 'tools' vazio")
+    for t in tools:
+        m = FERRAMENTA_PADRAO.match(t)
+        base = m.group(1) if m else t
+        if not (base in FERRAMENTAS or FERRAMENTA_MCP.match(t)):
+            erros.append(f"{onde}: ferramenta desconhecida '{t}'")
+        nomes.add(base)
+    return erros, nomes
+
+
+def checar_agente(arq, raiz, so_leitura):
+    onde = arq.relative_to(raiz).as_posix()
+    campos, corpo, erro = ler_frontmatter(arq.read_bytes().decode("utf-8", errors="replace"))
+    if erro:
+        return [f"{onde}: {erro}"]
     erros = []
-    onde = arq.relative_to(raiz)
-    campos, corpo = ler_frontmatter(arq.read_text(encoding="utf-8"))
-    if campos is None:
-        return [f"{onde}: frontmatter ausente ou mal fechado"]
-    for c in ("name", "description", "tools", "model"):
+    if campos.get("_lista_yaml"):
+        erros.append(f"{onde}: 'tools' deve ser uma linha com nomes separados por vírgula, não lista YAML")
+    for c in ("name", "description", "model"):
         if not campos.get(c):
             erros.append(f"{onde}: campo '{c}' ausente")
+    if "tools" not in campos:
+        erros.append(f"{onde}: campo 'tools' ausente")
     if campos.get("name") and campos["name"] != arq.stem:
         erros.append(f"{onde}: name '{campos['name']}' difere do nome do arquivo")
     if not NOME.match(arq.stem):
         erros.append(f"{onde}: nome de arquivo fora do padrão kebab-case")
     if campos.get("model") and campos["model"] not in MODELOS:
         erros.append(f"{onde}: model '{campos['model']}' inválido")
-    tools = {t.strip() for t in campos.get("tools", "").split(",") if t.strip()}
-    for t in sorted(tools - FERRAMENTAS):
-        erros.append(f"{onde}: ferramenta desconhecida '{t}'")
-    if arq.stem in SO_LEITURA and tools & ESCRITA:
-        erros.append(f"{onde}: papel só de leitura com {sorted(tools & ESCRITA)}")
+    if "tools" in campos and not campos.get("_lista_yaml"):
+        e, tools = checar_ferramentas(campos["tools"], onde)
+        erros += e
+        if so_leitura and tools & ESCRITA:
+            erros.append(f"{onde}: papel só de leitura com {sorted(tools & ESCRITA)}")
+    corpo = sem_codigo(corpo)
     for s in SECOES_AGENTE:
-        if s not in corpo:
+        if not tem_titulo(corpo, s):
             erros.append(f"{onde}: seção '{s}' ausente")
-    if PROIBICAO not in corpo:
-        erros.append(f"{onde}: falta a regra '{PROIBICAO}'")
-    if "relatorio" not in corpo:
-        erros.append(f"{onde}: não pede o bloco 'relatorio'")
+    if PROIBICAO not in secao(corpo, "## Limites"):
+        erros.append(f"{onde}: falta a regra '{PROIBICAO}' na seção Limites")
+    if "relatorio" not in secao(corpo, "## Resposta ao orquestrador"):
+        erros.append(f"{onde}: a seção Resposta ao orquestrador não pede o bloco 'relatorio'")
     return erros
 
 
 def checar_projeto(raiz, agentes):
     erros = []
-    arq = raiz / ".claude" / "time" / "PROJETO.md"
-    if not arq.is_file():
-        return erros, {}
-    texto = arq.read_text(encoding="utf-8")
-    if "<preencher" in texto:
-        erros.append(".claude/time/PROJETO.md: ainda tem campos <preencher>")
+    caminho = ".claude/time/PROJETO.md"
+    bruto = ler_texto(Path(raiz) / caminho)
+    texto = sem_codigo(bruto)
+    if "<preencher" in bruto:
+        erros.append(f"{caminho}: ainda tem campos <preencher>")
     for s in SECOES_PROJETO:
-        if s + "\n" not in texto:
-            erros.append(f".claude/time/PROJETO.md: seção '{s}' ausente")
-    donos = {nome: cols for nome, _, cols in linhas_tabela(secao(texto, "## 3. Donos de arquivo"))}
-    for nome, cols in donos.items():
-        origem = cols[0] if cols else ""
-        if origem not in ("kit", "projeto"):
-            erros.append(f".claude/time/PROJETO.md §3: origem de '{nome}' deve ser kit ou projeto")
+        if not tem_titulo(texto, s):
+            erros.append(f"{caminho}: seção '{s}' ausente")
+    docs = secao(texto, "## 2. Documentos do projeto")
+    for d in DOCUMENTOS_PROJETO:
+        if not re.search(rf"^\|\s*{re.escape(d)}\s*\|", docs, re.M):
+            erros.append(f"{caminho} §2: falta a linha '{d}'")
+    tabela = papeis(texto)
+    for nome, p in tabela.items():
+        if p["origem"] not in ("kit", "projeto"):
+            erros.append(f"{caminho} §3: origem de '{nome}' deve ser kit ou projeto")
+        if p["modelo"] not in MODELOS | MODELO_PADRAO:
+            erros.append(f"{caminho} §3: modelo de '{nome}' inválido ('{p['modelo']}')")
         if nome not in agentes:
-            erros.append(f".claude/time/PROJETO.md §3: '{nome}' não tem arquivo em .claude/agents/")
-    notas = secao(texto, "## 4. Notas por papel")
+            erros.append(f"{caminho} §3: '{nome}' não tem arquivo em .claude/agents/")
+        if nome in SO_LEITURA_KIT and p["origem"] == "kit" and p["dono"] != SO_LEITURA_DONO:
+            erros.append(f"{caminho} §3: '{nome}' é só de leitura; a coluna Dono de deve ser '{SO_LEITURA_DONO}'")
+        if nome != "dev" and p["dono"] != SO_LEITURA_DONO and not padroes(p["dono"]):
+            erros.append(f"{caminho} §3: 'Dono de' de '{nome}' precisa de caminhos entre crases ou '{SO_LEITURA_DONO}'")
+    notas_txt = secao(texto, "## 4. Notas por papel")
     for nome in sorted(agentes):
-        if nome not in donos:
-            erros.append(f".claude/time/PROJETO.md §3: agente '{nome}' fora da tabela de donos")
-        if not re.search(rf"^### {re.escape(nome)}\s*$", notas, re.M):
-            erros.append(f".claude/time/PROJETO.md §4: falta a seção '### {nome}'")
-    for nome, rotulo, cols in linhas_tabela(secao(texto, "## 5. Modelos")):
-        if nome not in agentes:
-            erros.append(f".claude/time/PROJETO.md §5: '{rotulo}' não é agente instalado")
-        if not cols or cols[0] not in MODELOS:
-            erros.append(f".claude/time/PROJETO.md §5: modelo de '{rotulo}' inválido")
-    return erros, {n: (c[0] if c else "") for n, c in donos.items()}
+        if nome not in tabela:
+            erros.append(f"{caminho} §3: agente '{nome}' fora da tabela de papéis")
+        if not tem_titulo(notas_txt, f"### {nome}"):
+            erros.append(f"{caminho} §4: falta a seção '### {nome}'")
+    if "dev" in agentes and tem_titulo(notas_txt, "### dev"):
+        areas = areas_dev(texto)
+        if not areas:
+            erros.append(f"{caminho} §4: a seção '### dev' precisa da tabela de áreas (| `area` | modelo | dono de |)")
+        for area, a in areas.items():
+            if a["modelo"] not in MODELOS | MODELO_PADRAO:
+                erros.append(f"{caminho} §4: modelo da área '{area}' inválido ('{a['modelo']}')")
+            if not padroes(a["dono"]):
+                erros.append(f"{caminho} §4: área '{area}' precisa de caminhos entre crases em Dono de")
+    vistos = set()
+    for i in ids_regras(notas_txt):
+        if i in vistos:
+            erros.append(f"{caminho} §4: ID de regra repetido '{i}'")
+        vistos.add(i)
+    return erros, tabela
 
 
-def checar_licoes(raiz):
+def checar_licoes(raiz, agentes):
     erros = []
-    arq = raiz / ".claude" / "time" / "LICOES.md"
-    if not arq.is_file():
-        return erros
-    texto = arq.read_text(encoding="utf-8")
-    if "<preencher" in texto:
-        erros.append(".claude/time/LICOES.md: ainda tem campos <preencher>")
+    caminho = ".claude/time/LICOES.md"
+    bruto = ler_texto(Path(raiz) / caminho)
+    texto = sem_codigo(bruto)
+    if "<preencher" in bruto:
+        erros.append(f"{caminho}: ainda tem campos <preencher>")
     for s in SECOES_LICOES:
-        if s + "\n" not in texto:
-            erros.append(f".claude/time/LICOES.md: seção '{s}' ausente")
+        if not tem_titulo(texto, s):
+            erros.append(f"{caminho}: seção '{s}' ausente")
+    if tem_titulo(texto, "## 3. Placar"):
+        placar = {n for n, _, _ in linhas_tabela(secao(texto, "## 3. Placar"))}
+        for nome in sorted(agentes - placar):
+            erros.append(f"{caminho} §3: agente '{nome}' fora do placar")
     return erros
 
 
-def checar_fidelidade(raiz, kit, origens):
-    """Arquivos de origem kit precisam ser cópias exatas da fonte do kit."""
+def checar_manifesto(raiz, tabela):
+    raiz = Path(raiz)
+    m = ler_manifesto(raiz)
+    if m is None:
+        return [], None
     erros = []
-    pares = [
-        (kit / "time" / "PROTOCOLO.md", raiz / ".claude" / "time" / "PROTOCOLO.md"),
-        (kit / "tools" / "conferir_time.py", raiz / ".claude" / "time" / "conferir_time.py"),
-    ]
-    pares += [(c, raiz / ".claude" / "commands" / c.name) for c in sorted((kit / "commands").glob("*.md"))]
-    for nome, origem in sorted(origens.items()):
-        fonte = kit / "agents" / f"{nome}.md"
-        if origem == "kit":
-            if not fonte.is_file():
-                erros.append(f"agente '{nome}' marcado como kit, mas não existe em {kit / 'agents'}")
-            else:
-                pares.append((fonte, raiz / ".claude" / "agents" / f"{nome}.md"))
-        elif origem == "projeto" and fonte.is_file():
-            erros.append(f"agente '{nome}' marcado como projeto tem o mesmo nome de um agente do kit")
-    for fonte, copia in pares:
-        if not copia.is_file():
-            erros.append(f"{copia.relative_to(raiz)}: ausente (reinstale o kit)")
-        elif fonte.read_bytes() != copia.read_bytes():
-            erros.append(f"{copia.relative_to(raiz)}: difere da fonte do kit (mude a fonte e reinstale)")
-    versao_kit = (kit / "VERSION").read_text(encoding="utf-8").strip() if (kit / "VERSION").is_file() else ""
-    instalada = raiz / ".claude" / "time" / "KIT_VERSION"
-    if instalada.is_file() and instalada.read_text(encoding="utf-8").strip() != versao_kit:
-        erros.append(f".claude/time/KIT_VERSION difere da versão do kit ({versao_kit})")
+    versao, conteudo, arquivos = m
+    if not versao or not SEMVER.match(versao):
+        erros.append(".claude/time/KIT_MANIFEST: versão ausente ou fora do formato N.N.N")
+    if not conteudo or not SHA256.match(conteudo):
+        erros.append(".claude/time/KIT_MANIFEST: selo de conteúdo ausente ou inválido")
+    for rel, h in sorted(arquivos.items()):
+        arq = raiz / rel
+        if not arq.is_file():
+            erros.append(f"{rel}: ausente (reinstale o kit)")
+        elif sha256(arq) != h:
+            erros.append(f"{rel}: difere do manifesto (mude a fonte do kit e reinstale)")
+    for arq in sorted((raiz / ".claude" / "agents").glob("*.md")):
+        rel = arq.relative_to(raiz).as_posix()
+        origem = tabela.get(arq.stem, {}).get("origem")
+        if rel not in arquivos and origem != "projeto":
+            erros.append(f"{rel}: fora do manifesto e não declarado como origem projeto no PROJETO.md §3")
+        if rel in arquivos and origem == "projeto":
+            erros.append(f"{rel}: declarado como origem projeto, mas veio do kit")
+    for arq in sorted((raiz / ".claude" / "commands").glob("*.md")):
+        rel = arq.relative_to(raiz).as_posix()
+        if rel not in arquivos and not arq.name.startswith(PREFIXO_COMANDO_PROJETO):
+            erros.append(f"{rel}: fora do manifesto; comando próprio do projeto precisa do prefixo '{PREFIXO_COMANDO_PROJETO}'")
+    for nome, p in sorted(tabela.items()):
+        rel = f".claude/agents/{nome}.md"
+        if p["origem"] == "kit" and rel not in arquivos:
+            erros.append(f"{rel}: marcado como kit, mas fora do manifesto (reinstale o kit)")
+    return erros, (versao, conteudo)
+
+
+def checar_fonte(kit):
+    """Confere a fonte do kit: VERSION no formato e selo de conteúdo atualizado."""
+    erros = []
+    kit = Path(kit)
+    versao = ler_versao(kit)
+    if not SEMVER.match(versao):
+        erros.append(f"{kit.name}/VERSION: versão ausente ou fora do formato N.N.N")
+    v_selo, h_selo = ler_selo(kit)
+    if h_selo is None:
+        erros.append(f"{kit.name}/CONTEUDO: selo ausente (rode conferir_time.py selar)")
+    elif h_selo != conteudo_do_kit(kit):
+        erros.append(f"{kit.name}: conteúdo mudou desde o selo (suba a VERSION e rode conferir_time.py selar)")
+    elif v_selo != versao:
+        erros.append(f"{kit.name}: VERSION {versao} difere da versão do selo {v_selo} (rode conferir_time.py selar)")
     return erros
+
+
+def validar_kit(kit):
+    kit = Path(kit)
+    if not (kit / "VERSION").is_file() or not (kit / "agents").is_dir() or not (kit / "time" / "PROTOCOLO.md").is_file():
+        raise ErroUso(f"fonte do kit inválida ou inexistente: {kit}")
+    return kit
 
 
 def checar_instalacao(raiz, kit=None):
     raiz = Path(raiz)
+    if not raiz.is_dir():
+        raise ErroUso(f"raiz inexistente: {raiz}")
     erros = []
-    pasta_time = raiz / ".claude" / "time"
     for a in ARQUIVOS_TIME:
-        if not (pasta_time / a).is_file():
+        if not (raiz / ".claude" / "time" / a).is_file():
             erros.append(f".claude/time/{a}: ausente")
-    versao = pasta_time / "KIT_VERSION"
-    if versao.is_file() and not SEMVER.match(versao.read_text(encoding="utf-8").strip()):
-        erros.append(".claude/time/KIT_VERSION: versão fora do formato N.N.N")
     arquivos = sorted((raiz / ".claude" / "agents").glob("*.md"))
     if not arquivos:
         erros.append(".claude/agents/: nenhum agente instalado")
-    for arq in arquivos:
-        erros += checar_agente(arq, raiz)
     agentes = {a.stem for a in arquivos}
-    erros_proj, origens = checar_projeto(raiz, agentes)
-    erros += erros_proj
-    erros += checar_licoes(raiz)
+    tabela = {}
+    if (raiz / ".claude" / "time" / "PROJETO.md").is_file():
+        e, tabela = checar_projeto(raiz, agentes)
+        erros += e
+    for arq in arquivos:
+        so_leitura = arq.stem in SO_LEITURA_KIT or tabela.get(arq.stem, {}).get("dono") == SO_LEITURA_DONO
+        erros += checar_agente(arq, raiz, so_leitura)
+    if (raiz / ".claude" / "time" / "LICOES.md").is_file():
+        erros += checar_licoes(raiz, agentes)
+    e, instalado = checar_manifesto(raiz, tabela)
+    erros += e
     if kit is None and (raiz / "kit" / "time-de-agentes" / "VERSION").is_file():
         kit = raiz / "kit" / "time-de-agentes"
     if kit is not None:
-        erros += checar_fidelidade(raiz, Path(kit), origens)
+        kit = validar_kit(kit)
+        erros += checar_fonte(kit)
+        if instalado and (instalado[1] != ler_selo(kit)[1] or instalado[0] != ler_versao(kit)):
+            erros.append(f".claude/time/KIT_MANIFEST: instalação do kit {instalado[0]} desatualizada em relação à "
+                         f"fonte {ler_versao(kit)} (reinstale o kit)")
     return erros
 
 
-# ---------------------------------------------------------------- relatório
+# ---------------------------------------------------------------- blocos de pedido e relatório
 
-def ler_relatorio(texto):
-    """Devolve (campos, erros) do último bloco ```relatorio``` do texto."""
-    blocos = re.findall(r"^```relatorio[ \t]*\n(.*?)^```[ \t]*$", texto, re.S | re.M)
+def ler_bloco(texto, tipo):
+    """Devolve (campos, erros) do último bloco ```tipo``` do texto, tolerante na forma e estrito no conteúdo."""
+    texto = normalizar(texto)
+    blocos = re.findall(rf"^( {{0,3}})```{tipo}[ \t]*\n(.*?)^ {{0,3}}```[ \t]*$", texto, re.S | re.M)
     if not blocos:
-        return None, ["bloco ```relatorio``` ausente"]
+        return None, [f"bloco ```{tipo}``` ausente"]
+    recuo, corpo = blocos[-1]
     campos, erros, atual = {}, [], None
-    for n, linha in enumerate(blocos[-1].splitlines(), 1):
+    for n, linha in enumerate(corpo.split("\n"), 1):
+        if recuo and linha.startswith(recuo):
+            linha = linha[len(recuo):]
         if not linha.strip():
             continue
-        m = re.match(r"^([a-z_0-9]+):(.*)$", linha)
+        m = re.match(r"^\*{0,2}([a-z_0-9]+)\*{0,2}:(.*)$", linha)
         if m:
             chave, valor = m.group(1), m.group(2).strip()
             if chave in campos:
@@ -229,8 +503,11 @@ def ler_relatorio(texto):
                 campos[chave], atual = valor, None
             else:
                 campos[chave], atual = [], chave
-        elif re.match(r"^\s*- ", linha) and atual is not None:
-            campos[atual].append(linha.strip()[2:].strip())
+        elif re.match(r"^\s*[-*] ", linha) and atual is not None:
+            item = re.sub(r"^\s*[-*] ", "", linha, count=1).strip()
+            if not item:
+                erros.append(f"linha {n}: item vazio em '{atual}'")
+            campos[atual].append(item)
         elif linha.startswith("  ") and atual is not None and campos[atual]:
             campos[atual][-1] += " " + linha.strip()
         else:
@@ -239,71 +516,293 @@ def ler_relatorio(texto):
 
 
 def real(itens):
-    return [i for i in itens if i.lower().rstrip(".") not in VAZIO]
+    return [i for i in itens if i and sem_acento(i).lower().rstrip(". ") not in VAZIO]
 
 
-def checar_relatorio(texto):
-    campos, erros = ler_relatorio(texto)
-    if campos is None:
-        return erros
-    for c in sorted(set(campos) - set(ESCALARES) - set(LISTAS)):
+def checar_campos(campos, escalares, opcionais, listas, listas_opcionais):
+    """Devolve (erros, estrutura_ok). estrutura_ok é falso quando falta campo obrigatório."""
+    erros, ok = [], True
+    conhecidos = set(escalares) | set(opcionais) | set(listas) | set(listas_opcionais)
+    for c in sorted(set(campos) - conhecidos):
         erros.append(f"campo desconhecido '{c}'")
-    for c in ESCALARES:
+    for c in escalares:
         if not isinstance(campos.get(c), str):
             erros.append(f"campo '{c}' ausente ou vazio")
-    for c in LISTAS:
+            ok = False
+    for c in opcionais:
+        if c in campos and not isinstance(campos[c], str):
+            erros.append(f"campo '{c}' deve ter um valor na mesma linha")
+            ok = False
+    for c in listas:
         if not isinstance(campos.get(c), list) or not campos[c]:
             erros.append(f"lista '{c}' ausente ou vazia (use '- nenhum')")
+            ok = False
+    for c in listas_opcionais:
+        if c in campos and (not isinstance(campos[c], list) or not campos[c]):
+            erros.append(f"lista '{c}' vazia (use '- nenhum' ou retire o campo)")
+            ok = False
     for c, v in campos.items():
-        valores = v if isinstance(v, list) else [v]
-        if any(re.search(r"<[^<>]+>", x) for x in valores):
-            erros.append(f"campo '{c}' ainda tem texto do modelo entre < >")
-    if erros:
+        for x in (v if isinstance(v, list) else [v]):
+            for marca in sorted(MARCADORES):
+                if marca in x:
+                    erros.append(f"campo '{c}' ainda tem o texto do modelo {marca}")
+    return erros, ok
+
+
+def checar_relatorio(texto, raiz=None):
+    campos, erros = ler_bloco(texto, "relatorio")
+    if campos is None:
+        return erros
+    e, ok = checar_campos(campos, REL_ESCALARES, REL_OPCIONAIS, REL_LISTAS, REL_LISTAS_OPCIONAIS)
+    erros += e
+    if not ok:
         return erros
     agente, status, veredito = campos["agente"], campos["status"], campos["veredito"]
+    st, vd = sem_acento(status), sem_acento(veredito)
     if not NOME.match(agente):
         erros.append(f"agente '{agente}' fora do padrão kebab-case")
-    if status not in STATUS:
+    if not SHA.match(campos["commit"]):
+        erros.append(f"commit '{campos['commit']}' não é um SHA (use git rev-parse HEAD)")
+    if st not in STATUS:
         erros.append(f"status '{status}' inválido; use {sorted(STATUS)}")
-    if veredito not in VEREDITOS:
+    if vd not in VEREDITOS:
         erros.append(f"veredito '{veredito}' inválido; use {sorted(VEREDITOS)}")
-    if status in ("bloqueado", "precisa_decisao") and not (real(campos["nao_conferido"]) or real(campos["perguntas_p1"])):
+    if st in ("bloqueado", "precisa_decisao") and not (real(campos["nao_conferido"]) or real(campos["perguntas_p1"])):
         erros.append(f"status '{status}' sem motivo em nao_conferido ou perguntas_p1")
-    if status == "concluido" and agente in VEREDITO_OBRIGATORIO and veredito == "nao_se_aplica":
-        erros.append(f"'{agente}' precisa dar veredito")
-    if agente == "revisor-dominio" and veredito in ("aprovado", "aprovado_com_ressalvas") and not real(campos["evidencias"]):
+    if agente == "dev" and not campos.get("area"):
+        erros.append("relatório do dev precisa do campo 'area'")
+    da_veredito = agente in VEREDITO_KIT
+    if st == "concluido" and da_veredito and vd == "nao_se_aplica":
+        erros.append(f"'{agente}' precisa dar veredito quando conclui")
+    evid = real(campos["evidencias"])
+    if agente == "revisor-dominio" and vd in ("aprovado", "aprovado_com_ressalvas") and not evid:
         erros.append("aprovação do revisor-dominio sem evidência")
+    if da_veredito:
+        for ev in evid:
+            if not LOCALIZADOR.search(ev):
+                erros.append(f"evidência sem localizador (URL, caminho:linha, página, tabela ou §): '{ev[:50]}'")
+    regras = {}
+    for item in real(campos.get("regras", [])):
+        partes = item.split()
+        if len(partes) < 2 or sem_acento(partes[1]) not in ESTADOS_REGRA:
+            erros.append(f"regra '{item[:40]}' fora do formato 'ID ok|violada|nao_se_aplica'")
+            continue
+        regras[partes[0]] = sem_acento(partes[1])
+    if "violada" in regras.values() and st == "concluido" and vd in ("aprovado", "nao_se_aplica"):
+        erros.append("regra violada com veredito aprovado ou nao_se_aplica")
+    if raiz is not None:
+        erros += checar_relatorio_no_projeto(campos, agente, regras, raiz)
     return erros
+
+
+def checar_relatorio_no_projeto(campos, agente, regras, raiz):
+    projeto = ler_projeto(raiz)
+    if projeto is None:
+        return [f"PROJETO.md não encontrado em {raiz}/.claude/time"]
+    tabela = papeis(projeto)
+    if agente == "orquestrador":
+        return []
+    if agente not in tabela:
+        return [f"agente '{agente}' não está instalado (PROJETO.md §3)"]
+    erros = []
+    area = campos.get("area")
+    if agente == "dev":
+        areas = areas_dev(projeto)
+        if area not in areas:
+            return [f"área '{area}' não existe na tabela de áreas do dev"]
+        donos = padroes(areas[area]["dono"])
+    else:
+        donos = [] if tabela[agente]["dono"] == SO_LEITURA_DONO else padroes(tabela[agente]["dono"])
+    for item in real(campos["alterados"]):
+        caminho = item.split()[0]
+        if not any(casa_padrao(caminho, p) for p in donos):
+            erros.append(f"'{caminho}' alterado fora dos arquivos de '{agente}'" + (f" (área {area})" if area else ""))
+    for i in regras_exigidas(projeto, agente, area):
+        if i not in regras:
+            erros.append(f"regra '{i}' do PROJETO.md §4 sem resposta no campo regras")
+    return erros
+
+
+def checar_pedido(texto, raiz=None):
+    campos, erros = ler_bloco(texto, "pedido")
+    if campos is None:
+        return erros
+    agente = campos.get("agente") if isinstance(campos.get("agente"), str) else ""
+    if agente == "revisor-dominio":
+        for c in sorted(set(campos) - PED_REVISOR):
+            erros.append(f"pedido ao revisor-dominio não pode levar '{c}' (independência, PROTOCOLO.md §6)")
+        e, ok = checar_campos(campos, PED_ESCALARES, PED_OPCIONAIS, [], PED_LISTAS + PED_LISTAS_OPCIONAIS)
+    else:
+        e, ok = checar_campos(campos, PED_ESCALARES, PED_OPCIONAIS, PED_LISTAS, PED_LISTAS_OPCIONAIS)
+    erros += e
+    if not ok:
+        return erros
+    if not NOME.match(agente):
+        erros.append(f"agente '{agente}' fora do padrão kebab-case")
+    if sem_acento(campos["esforco"]) not in ESFORCOS:
+        erros.append(f"esforco '{campos['esforco']}' inválido; use médio, alto ou extra")
+    if agente == "dev" and not campos.get("area"):
+        erros.append("pedido ao dev precisa do campo 'area'")
+    if raiz is not None:
+        projeto = ler_projeto(raiz)
+        if projeto is None:
+            return erros + [f"PROJETO.md não encontrado em {raiz}/.claude/time"]
+        if agente not in papeis(projeto):
+            erros.append(f"agente '{agente}' não está instalado (PROJETO.md §3)")
+        if agente == "dev" and campos.get("area") not in areas_dev(projeto):
+            erros.append(f"área '{campos.get('area')}' não existe na tabela de áreas do dev")
+    return erros
+
+
+# ---------------------------------------------------------------- instalar e selar
+
+def instalar(dest, nomes, kit):
+    """Instala ou atualiza o kit em dest. Valida tudo antes de escrever qualquer arquivo."""
+    kit, dest = validar_kit(kit), Path(dest)
+    if not dest.is_dir():
+        raise ErroUso(f"pasta inexistente: {dest}")
+    erros_fonte = checar_fonte(kit)
+    if erros_fonte:
+        raise ErroUso("fonte do kit sem selo válido: " + "; ".join(erros_fonte))
+    disponiveis = sorted(p.stem for p in (kit / "agents").glob("*.md"))
+    anterior = ler_manifesto(dest)
+    if not nomes:
+        projeto = ler_projeto(dest)
+        if projeto is not None and papeis(projeto):
+            nomes = [n for n, p in papeis(projeto).items() if p["origem"] == "kit"]
+        elif anterior is not None:
+            nomes = [Path(r).stem for r in anterior[2] if r.startswith(".claude/agents/")]
+        else:
+            nomes = disponiveis
+    escolhidos = []
+    for n in nomes:
+        if not NOME.match(n or "") or n not in disponiveis:
+            raise ErroUso(f"agente desconhecido no kit: '{n}'")
+        if n not in escolhidos:
+            escolhidos.append(n)
+    copias = [(kit / "agents" / f"{n}.md", f".claude/agents/{n}.md") for n in escolhidos]
+    copias += [(c, f".claude/commands/{c.name}") for c in sorted((kit / "commands").glob("*.md"))]
+    copias += [(kit / "time" / "PROTOCOLO.md", ".claude/time/PROTOCOLO.md"),
+               (kit / "tools" / "conferir_time.py", ".claude/time/conferir_time.py")]
+    novos = {rel for _, rel in copias}
+    removidos, mantidos = [], []
+    if anterior is not None:
+        for rel, h in sorted(anterior[2].items()):
+            arq = dest / rel
+            if rel not in novos and arq.is_file():
+                if sha256(arq) == h:
+                    arq.unlink()
+                    removidos.append(rel)
+                else:
+                    mantidos.append(rel)
+    for pasta in (".claude/agents", ".claude/commands", ".claude/time"):
+        (dest / pasta).mkdir(parents=True, exist_ok=True)
+    for fonte, rel in copias:
+        shutil.copyfile(fonte, dest / rel)
+    criados = []
+    for modelo, rel in (("PROJETO.modelo.md", ".claude/time/PROJETO.md"), ("LICOES.modelo.md", ".claude/time/LICOES.md")):
+        if not (dest / rel).is_file():
+            shutil.copyfile(kit / "time" / modelo, dest / rel)
+            criados.append(rel)
+    linhas = [f"versao {ler_versao(kit)}", f"conteudo {ler_selo(kit)[1]}"]
+    linhas += [f"{sha256(dest / rel)}  {rel}" for rel in sorted(novos)]
+    (dest / ".claude" / "time" / "KIT_MANIFEST").write_text("\n".join(linhas) + "\n", encoding="utf-8")
+    print(f"Kit {ler_versao(kit)} instalado em {dest} com {len(escolhidos)} agente(s).")
+    if criados:
+        print("Criados a partir dos modelos: " + ", ".join(criados))
+    if removidos:
+        print("Removidos porque saíram do kit ou da escolha: " + ", ".join(removidos))
+    for rel in mantidos:
+        print(f"aviso: {rel} saiu do kit mas foi editado à mão; não foi removido")
+    return 0
+
+
+def comparar_base(kit, ref):
+    """Com git: se a fonte do kit mudou desde ref, a VERSION também precisa ter mudado."""
+    import subprocess
+    kit = validar_kit(kit)
+    raiz = subprocess.run(["git", "-C", str(kit), "rev-parse", "--show-toplevel"], capture_output=True, text=True)
+    if raiz.returncode != 0:
+        raise ErroUso("comparar-base precisa de um repositório git")
+    rel = kit.resolve().relative_to(Path(raiz.stdout.strip()).resolve()).as_posix()
+    antes = subprocess.run(["git", "-C", raiz.stdout.strip(), "show", f"{ref}:{rel}/VERSION"], capture_output=True, text=True)
+    if antes.returncode != 0:
+        print(f"A fonte do kit não existe em {ref}; nada a comparar.")
+        return 0
+    diff = subprocess.run(["git", "-C", raiz.stdout.strip(), "diff", "--quiet", ref, "--", rel], capture_output=True)
+    if diff.returncode == 0:
+        print(f"Fonte do kit igual a {ref}.")
+        return 0
+    if antes.stdout.strip() == ler_versao(kit):
+        print(f"erro: a fonte do kit mudou desde {ref} e a VERSION continua {ler_versao(kit)} (PROTOCOLO.md §10)")
+        return 1
+    print(f"Fonte do kit mudou de {antes.stdout.strip()} para {ler_versao(kit)}.")
+    return 0
+
+
+def selar(kit):
+    kit = validar_kit(kit)
+    versao = ler_versao(kit)
+    if not SEMVER.match(versao):
+        raise ErroUso(f"{kit.name}/VERSION fora do formato N.N.N")
+    v_selo, h_selo = ler_selo(kit)
+    novo = conteudo_do_kit(kit)
+    if h_selo == novo and v_selo == versao:
+        print(f"Selo já atualizado: {versao}.")
+        return 0
+    if h_selo is not None and h_selo != novo and v_selo == versao:
+        raise ErroUso(f"o conteúdo mudou e a VERSION continua {versao}; suba a versão (PROTOCOLO.md §10) antes de selar")
+    (kit / "CONTEUDO").write_text(f"{versao} {novo}\n", encoding="utf-8")
+    print(f"Selo gravado: {versao} {novo[:12]}.")
+    return 0
 
 
 # ---------------------------------------------------------------- entrada
 
+def _imprimir(rotulo, erros, ok):
+    for e in erros:
+        print(f"{rotulo}{e}")
+    if not erros:
+        print(ok)
+    return 1 if erros else 0
+
+
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
-    if argv and argv[0] == "relatorio":
-        if len(argv) != 2:
-            print("uso: conferir_time.py relatorio ARQUIVO|-")
-            return 2
-        texto = sys.stdin.read() if argv[1] == "-" else Path(argv[1]).read_text(encoding="utf-8")
-        erros = checar_relatorio(texto)
-        for e in erros:
-            print(f"relatório: {e}")
-        if not erros:
-            print("Relatório OK.")
-        return 1 if erros else 0
-    p = argparse.ArgumentParser(description="Confere a instalação do time de agentes.")
-    p.add_argument("--raiz", default=None, help="raiz do projeto (padrão: dois níveis acima deste arquivo)")
-    p.add_argument("--kit", default=None, help="pasta da fonte do kit, para conferir as cópias")
-    a = p.parse_args(argv)
-    raiz = Path(a.raiz) if a.raiz else Path(__file__).resolve().parent.parent.parent
-    erros = checar_instalacao(raiz, a.kit)
-    for e in erros:
-        print(e)
-    if not erros:
+    kit_proprio = Path(__file__).resolve().parent.parent
+    try:
+        if argv and argv[0] in ("relatorio", "pedido"):
+            p = argparse.ArgumentParser(prog=f"conferir_time.py {argv[0]}")
+            p.add_argument("arquivo")
+            p.add_argument("--raiz", default=None)
+            a = p.parse_args(argv[1:])
+            texto = normalizar(sys.stdin.read()) if a.arquivo == "-" else ler_texto(a.arquivo)
+            raiz = Path(a.raiz) if a.raiz else None
+            if argv[0] == "relatorio":
+                return _imprimir("relatório: ", checar_relatorio(texto, raiz), "Relatório OK.")
+            return _imprimir("pedido: ", checar_pedido(texto, raiz), "Pedido OK.")
+        if argv and argv[0] == "instalar":
+            if len(argv) < 2:
+                raise ErroUso("uso: conferir_time.py instalar DEST [agente ...]")
+            return instalar(argv[1], argv[2:], kit_proprio)
+        if argv and argv[0] == "selar":
+            return selar(kit_proprio)
+        if argv and argv[0] == "comparar-base":
+            if len(argv) != 2:
+                raise ErroUso("uso: conferir_time.py comparar-base REF")
+            return comparar_base(kit_proprio, argv[1])
+        p = argparse.ArgumentParser(description="Confere a instalação do time de agentes.")
+        p.add_argument("--raiz", default=None)
+        p.add_argument("--kit", default=None)
+        a = p.parse_args(argv)
+        raiz = Path(a.raiz) if a.raiz else Path(__file__).resolve().parent.parent.parent
+        erros = checar_instalacao(raiz, a.kit)
+        m = ler_manifesto(raiz)
         n = len(list((raiz / ".claude" / "agents").glob("*.md")))
-        v = (raiz / ".claude" / "time" / "KIT_VERSION").read_text(encoding="utf-8").strip()
-        print(f"Time OK: kit {v}, {n} agente(s).")
-    return 1 if erros else 0
+        return _imprimir("", erros, f"Time OK: kit {m[0] if m else '?'}, {n} agente(s).")
+    except ErroUso as e:
+        print(f"erro: {e}")
+        return 2
 
 
 if __name__ == "__main__":

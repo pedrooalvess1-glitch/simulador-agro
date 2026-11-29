@@ -1,25 +1,25 @@
 # Protocolo do time de agentes
 
-> Parte genérica do kit `time-de-agentes`. Ela vale em qualquer projeto e é copiada sem mudança. O que é próprio do projeto fica em `PROJETO.md`. As lições em vigor ficam em `LICOES.md`. A versão instalada fica em `KIT_VERSION`.
+> Parte genérica do kit `time-de-agentes`. Ela vale em qualquer projeto e é copiada sem mudança. O que é próprio do projeto fica em `PROJETO.md`. As lições em vigor ficam em `LICOES.md`. A versão instalada e o hash de cada cópia ficam em `KIT_MANIFEST`.
 
 ## 1. Papéis
 
-| Agente | Função | Edita arquivos | Modelo padrão |
-|---|---|---|---|
-| orquestrador | Sessão principal. Escolhe o passo, monta os pedidos, junta o trabalho, roda as verificações, faz commit, PR e merge e fala com o usuário | sim | o da sessão |
-| `arquiteto` | Desenha e revisa contratos, interfaces, estruturas de dados e formatos de arquivo | não | opus |
-| `especialista-dominio` | Transforma fontes do domínio em especificação com unidade, método, domínio de validade e teste | sim | opus |
-| `curador-fontes` | Registra fontes, confere página e licença e mantém a fila de verificação | sim | sonnet |
-| `revisor-dominio` | Confere o conteúdo técnico contra as fontes sem ver o raciocínio do autor | não | opus |
-| `dev` | Implementa código numa área definida no `PROJETO.md` | sim | sonnet |
-| `qa` | Escreve os testes que o autor não escreveu e roda todas as suítes | sim | sonnet |
-| `validador` | Compara a saída do sistema com dados de referência e mantém os limites de aceite | sim | sonnet |
-| `devops` | CI, versões fixadas, build e releases | sim | sonnet |
-| `designer-ux` | Interface, fluxos e didática | sim | sonnet |
-| `artista-3d` | Modelos 3D e pipeline de arte | sim | sonnet |
-| `auditor-processo` | Retrospectiva. Acha falhas do processo e propõe mudanças nas lições e no kit | não | opus |
+| Agente | Função | Edita arquivos | Dá veredito | Modelo padrão |
+|---|---|---|---|---|
+| orquestrador | Sessão principal. Escolhe o passo, monta os pedidos, junta o trabalho, roda as verificações, faz commit, PR e merge e fala com o usuário | sim | não | o da sessão |
+| `arquiteto` | Desenha e revisa contratos, interfaces, estruturas de dados e formatos de arquivo | não | sim | opus |
+| `especialista-dominio` | Transforma fontes do domínio em especificação com unidade, método, domínio de validade e teste | sim | não | opus |
+| `curador-fontes` | Registra fontes, confere página e licença e mantém a fila de verificação | sim | não | sonnet |
+| `revisor-dominio` | Confere o conteúdo técnico contra as fontes sem ver o raciocínio do autor | não | sim | opus |
+| `dev` | Implementa código numa área definida no `PROJETO.md` | sim | não | sonnet |
+| `qa` | Escreve os testes que o autor não escreveu e roda todas as suítes | sim | sim | sonnet |
+| `validador` | Compara a saída do sistema com dados de referência e mantém os limites de aceite | sim | não | sonnet |
+| `devops` | CI, versões fixadas, build e releases | sim | não | sonnet |
+| `designer-ux` | Interface, fluxos e textos ao usuário final | sim | não | sonnet |
+| `artista-3d` | Modelos 3D e pipeline de arte | sim | não | sonnet |
+| `auditor-processo` | Retrospectiva. Acha falhas do processo e propõe mudanças nas lições e no kit | não | não | opus |
 
-O `PROJETO.md` diz quais papéis o projeto usa, de quais arquivos cada um é dono e se algum papel troca de modelo.
+O `PROJETO.md` §3 diz quais papéis o projeto instala, o modelo de cada um e de quais arquivos cada um é dono.
 
 ## 2. Cadeia por esforço
 
@@ -29,18 +29,21 @@ O `PROJETO.md` diz quais papéis o projeto usa, de quais arquivos cada um é don
 | `alto` | Autor, depois QA, depois revisor-dominio se há conteúdo técnico, depois arquiteto se há contrato |
 | `extra` | especialista-dominio, curador-fontes, arquiteto, autor, QA, revisor-dominio com arquiteto e por fim auditor-processo |
 
-1. Reprovação volta ao autor junto com o relatório de quem reprovou. Três reprovações seguidas no mesmo passo são ponto P4.
-2. O auditor-processo roda no fim de todo passo `extra` e no fim de toda sessão.
-3. Pressa não encurta a cadeia. Um passo só desce de esforço por decisão registrada no projeto.
+1. Papel que o projeto não instalou sai da cadeia.
+2. Reprovação volta ao autor junto com o relatório de quem reprovou. Depois da correção, quem reprovou revisa de novo. Três reprovações seguidas no mesmo passo são ponto P4.
+3. O auditor-processo roda no fim de todo passo `extra` e no fim de toda sessão.
+4. Pressa não encurta a cadeia. Um passo só desce de esforço por decisão registrada no projeto.
 
 ## 3. Pedido do orquestrador
-Todo pedido a um agente traz este bloco.
+Todo pedido a um agente traz este bloco. O orquestrador grava o pedido num arquivo e o confere com `python3 .claude/time/conferir_time.py pedido <arquivo> --raiz .` antes de chamar o agente.
 
 ```pedido
+agente: <nome do agente>
 passo: <ID do passo no plano>
 esforco: médio | alto | extra
-area: <só para dev; uma área do PROJETO.md §4>
+area: <área do PROJETO.md §4; só para dev>
 branch: <branch de trabalho>
+base: <ref da base do diff>
 entradas:
 - <arquivo ou comando>
 entregar:
@@ -51,22 +54,30 @@ fontes:
 - <ID de fonte>
 ```
 
-O revisor-dominio recebe só `passo`, `branch` e `fontes`.
+1. `area` é obrigatório no pedido ao dev e não existe nos outros.
+2. `fontes` é opcional. Projeto sem registro de referências não usa o campo.
+3. O pedido ao revisor-dominio leva só `agente`, `passo`, `esforco`, `branch`, `base` e `fontes` (§6).
 
 ## 4. Relatório do agente
-Todo agente termina a resposta com este bloco. O orquestrador grava o relatório num arquivo e o confere com `python3 .claude/time/conferir_time.py relatorio <arquivo>` antes de usar o conteúdo.
+Todo agente termina a resposta com este bloco. O orquestrador grava o relatório num arquivo e o confere com `python3 .claude/time/conferir_time.py relatorio <arquivo> --raiz .` antes de usar o conteúdo.
 
 ```relatorio
 agente: <nome do agente>
 passo: <ID do passo>
+commit: <SHA do HEAD lido>
+area: <área do PROJETO.md §4; só para dev>
 status: concluido | bloqueado | precisa_decisao
 veredito: aprovado | aprovado_com_ressalvas | reprovado | nao_se_aplica
-arquivos:
-- <arquivo alterado ou lido>
+alterados:
+- <caminho alterado>
+lidos:
+- <caminho lido>
 verificacoes:
 - <comando> -> <resultado>
 evidencias:
-- <URL, página, tabela ou linha que sustenta cada afirmação>
+- <URL, caminho:linha ou ID da fonte com página>
+regras:
+- <ID da regra do PROJETO.md §4> ok | violada | nao_se_aplica
 nao_conferido:
 - <o que ficou sem verificação e por quê>
 perguntas_p1:
@@ -75,34 +86,40 @@ licoes:
 - <o que faltou ou estava ambíguo nas instruções do agente>
 ```
 
-1. Lista vazia leva uma linha `- nenhum`.
-2. `bloqueado` e `precisa_decisao` exigem o motivo em `nao_conferido` ou em `perguntas_p1`.
-3. Arquiteto, revisor-dominio e qa sempre dão veredito diferente de `nao_se_aplica`.
-4. Aprovação do revisor-dominio exige ao menos uma evidência.
-5. O orquestrador cola os relatórios no corpo do PR. O histórico do time fica nos PRs.
+1. Lista vazia leva uma linha `- nenhum`. Item vazio é erro.
+2. `commit` é a saída de `git rev-parse HEAD` no momento da leitura. A aprovação vale só até esse commit.
+3. `area` é obrigatório no relatório do dev.
+4. `alterados` só tem caminhos do papel (`PROJETO.md` §3, ou a área do dev no §4). Papel só de leitura escreve `- nenhum`.
+5. `regras` responde cada regra com ID da seção do papel no `PROJETO.md` §4. Regra violada impede veredito aprovado.
+6. `bloqueado` e `precisa_decisao` exigem o motivo em `nao_conferido` ou em `perguntas_p1`.
+7. Quem dá veredito (§1) não usa `nao_se_aplica` quando conclui. Cada evidência dele traz um localizador (URL, `caminho:linha`, página, tabela ou §).
+8. Aprovação do revisor-dominio exige ao menos uma evidência.
+9. O orquestrador cola os relatórios no corpo do PR. O histórico do time fica nos PRs.
 
 ## 5. Regras comuns
 1. Leia `PROTOCOLO.md`, `PROJETO.md` e `LICOES.md` antes de agir.
 2. Só o orquestrador faz commit, push, PR e merge e fala com o usuário.
-3. Edite só os arquivos do seu papel (`PROJETO.md` §3). Se outro arquivo precisa mudar, descreva a mudança no relatório.
+3. Edite só os arquivos do seu papel. Se outro arquivo precisa mudar, descreva a mudança no relatório.
 4. Nenhum fato técnico vem de memória. Fato sem fonte aberta vai para `nao_conferido`.
 5. Fonte lida só no resumo não sustenta afirmação sobre método, unidade ou base de medida.
 6. Parâmetro empírico vale só junto com o método e as condições que o geraram.
-7. Todo efeito mostrado ao usuário final nasce de um mecanismo calculado.
+7. Todo resultado ou explicação entregue ao usuário final nasce de um cálculo, de um dado ou de uma fonte rastreável.
 8. Pedido ambíguo leva a `precisa_decisao`. Não preencha a lacuna com suposição.
-9. Teste que falha e limite de aceite não são afrouxados para passar.
+9. Teste que falha e limite de aceite não são afrouxados para passar. Mudança de especificação que muda um teste é registrada como decisão.
 10. Número que descreve o próprio repositório (contagens, versões) é conferido por script.
 
 ## 6. Independência da revisão
-1. O revisor-dominio recebe só a branch e os IDs das fontes.
-2. O arquiteto recebe a branch e o contrato em jogo, sem a justificativa do autor.
+1. O revisor-dominio recebe só a branch, a base e os IDs das fontes. O verificador de pedido barra os outros campos.
+2. O arquiteto recebe a branch, a base e o contrato em jogo, sem a justificativa do autor.
 3. O auditor-processo recebe relatórios e PRs, não a conversa com o usuário.
 4. Um agente nunca revisa o próprio trabalho. O trabalho do orquestrador também passa pela revisão.
 
-## 7. Paralelismo e donos de arquivo
+## 7. Paralelismo, donos de arquivo e papéis só de leitura
 1. Agentes sem dependência entre si rodam ao mesmo tempo.
-2. Agente que edita roda com `isolation: worktree` quando outro também edita. A worktree nasce do último commit, então o orquestrador faz commit local antes de abrir worktrees.
-3. Dois agentes nunca editam o mesmo arquivo no mesmo passo.
+2. Agente que edita roda com `isolation: worktree` quando outro também edita. A worktree nasce do último commit, então o orquestrador faz commit local antes.
+3. Se a sessão recusar a worktree, os agentes que editam rodam um depois do outro. Dois agentes só rodam juntos na mesma pasta quando um deles é só de leitura ou quando os dois editam arquivos diferentes e nenhum roda comandos do git que mudam a árvore.
+4. Dois agentes nunca editam o mesmo arquivo no mesmo passo.
+5. Papel só de leitura tem Bash para git e testes. O orquestrador compara `git status --porcelain` antes e depois de cada um. Diferença é defeito e entra no placar.
 
 ## 8. Pontos de parada
 
@@ -114,15 +131,19 @@ licoes:
 | P4 | CI vermelho depois de três tentativas, três reprovações seguidas ou dado que não bate com a fonte | Para o item, explica a causa e passa ao seguinte |
 
 ## 9. Restrições conhecidas do ambiente
-1. Cada agente começa sem a conversa e relê os arquivos. Uma revisão de esforço `alto` custa perto de 65 mil tokens. Por isso a cadeia completa fica nos passos caros.
+1. Cada agente começa sem a conversa e relê os arquivos. Uma revisão custa dezenas de milhares de tokens. Por isso a cadeia completa fica nos passos caros e o placar registra o custo.
 2. A sessão pode recusar o merge pela API. O PR fica com CI verde e o usuário autoriza de novo ou faz o merge pelo navegador.
-3. A sessão recusa push forçado. Não use PR empilhado. Se uma branch precisa da base, faça merge da base nela.
+3. A sessão pode recusar push forçado. Não use PR empilhado. Se uma branch precisa da base, faça merge da base nela.
 4. WebFetch e WebSearch de um agente podem pedir aprovação do usuário. Avise o usuário antes de lançar agentes que leem a web. Com o usuário ausente, deixe esses agentes para depois.
-5. Agente novo ou renomeado só vira tipo de agente depois que o arquivo está no diretório do projeto e a sessão recarrega.
+5. A sessão pode recusar `isolation: worktree`. Siga o §7.3.
+6. Os tipos de agente carregam no início da sessão. Depois de reinstalar o kit, os agentes da mesma sessão ainda rodam com as instruções antigas. Recarregue a sessão antes de chamar agentes. Se não der, chame o agente genérico com o pedido de ler e seguir o arquivo do papel em `.claude/agents/` e registre isso no relatório.
 
-## 10. Evolução do kit
+## 10. Evolução e versão do kit
 1. Todo relatório traz `licoes`. O auditor-processo classifica cada lição como geral ou do projeto.
 2. Lição do projeto entra no `LICOES.md` do projeto.
-3. Lição geral muda o kit (este protocolo, um agente, um comando ou o verificador) e sobe a versão. Patch para texto. Minor para regra, campo ou papel novo. Major para mudança que quebra o pedido ou o relatório.
-4. Falha que escapou para um PR seguinte ou para o usuário vira verificação automática quando der. Senão vira item de checklist do papel.
-5. O placar do `LICOES.md` mostra a confiabilidade de cada agente.
+3. Lição geral muda a fonte do kit (este protocolo, um agente, um comando ou o verificador). A cópia instalada nunca é editada à mão. O manifesto denuncia a edição.
+4. Toda mudança na fonte sobe a `VERSION`. Patch para texto. Minor para regra, campo opcional ou papel novo. Major para campo obrigatório novo no pedido, no relatório, no `PROJETO.md` ou no `LICOES.md`.
+5. Depois de subir a versão, `conferir_time.py selar` grava o selo de conteúdo. O selo recusa conteúdo novo com a mesma versão.
+6. A instalação grava `KIT_MANIFEST` com a versão, o selo e o hash de cada cópia. O verificador confere as cópias contra o manifesto mesmo sem a fonte do kit.
+7. Falha que escapou para um PR seguinte ou para o usuário vira verificação automática quando der. Senão vira item de checklist do papel.
+8. O placar do `LICOES.md` mostra a confiabilidade de cada agente.
