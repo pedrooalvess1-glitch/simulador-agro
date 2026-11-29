@@ -283,7 +283,11 @@ A fase 1 usa o AquaCrop simplificado. A interface já aceita o híbrido da fase 
 3. **Biomassa limitada por água.** B_W,i = WP*_i·Tr_alloc,i/ET0.
 4. **Crescimento.** ΔB_i = min(B_L,i, B_W,i). É a lei de Liebig entre dois recursos co-limitantes. Com água farta a luz manda e aparecem sombreamento, densidade e competição por luz. Na seca a água manda e o modelo volta ao comportamento do AquaCrop.
 5. **Nitrogênio.** A demanda é a concentração crítica vezes ΔB. A alocação vem do árbitro de N. O fator f(N) = N_alocado/N_demanda limita o RUE no dia seguinte.
-6. **Daninhas** usam o mesmo código com parâmetros próprios (temperatura-base, RUE, WP*, k, altura máxima, profundidade de raiz). A hipérbole de Cousens passa a ser **teste de validação**. O simulador deve reproduzir a perda hiperbólica ao variar a densidade de daninhas. Se não reproduzir, os parâmetros estão errados.
+6. **Daninhas** têm dois modelos separados [INFERÊNCIA] (a validar).
+   1. **Crescimento.** A daninha emerge do banco de sementes do solo como densidade esperada (`ARQUITETURA_SIMULACAO` §8). A emergência segue a temperatura e a umidade do solo. Depois cresce com o mesmo código da planta e parâmetros próprios (temperatura-base, RUE, WP*, k, altura máxima, profundidade de raiz). Nenhuma regra desse modelo cita a cultura. A daninha nasce num canteiro vazio e cresce do mesmo jeito.
+   2. **Competição.** A daninha e a cultura retiram luz, água e nitrogênio do mesmo estoque da célula. Os árbitros dos itens 1, 3 e 5 dividem cada recurso. O nitrogênio que a daninha absorve sai do ledger e falta à cultura. A perda da cultura nasce dessa divisão. A daninha também perde quando a cultura a sombreia, pela mesma regra de luz.
+   3. **Validação.** A hipérbole de Cousens e as curvas de convivência da §4.8 passam a ser **testes de validação**. O simulador deve reproduzir a perda hiperbólica ao variar a densidade de daninhas e a forma da curva ao variar os dias de convivência. Se não reproduzir, os parâmetros estão errados.
+   4. A fase 1 usa a curva de convivência como atalho, porque os parâmetros de crescimento e de emergência das daninhas ainda não têm fonte (§10, linha 10).
 
 ## 8. Terreno e encosta
 
@@ -318,7 +322,7 @@ Qualidade das fontes baixa. Vêm de guias e fóruns de comunidade.
 | 7 | DT50 de agrotóxicos medido no Brasil | Correções FOCUS confirmadas; DT50 do PPDB [PROVISÓRIO] | Revisões brasileiras; termos do PPDB |
 | 8 | Descompactação por braquiária, milheto e guandu; persistência τ | Só nabo calibrado | Calonego e Rosolem; Silveira Junior et al. 2012 |
 | 9 | Fatores C de hortaliças e K por classe de solo | P e LS confirmados | Teses abertas com a tabela de Bertoni e Lombardi Neto |
-| 10 | Cousens i e a para alface e parâmetros das daninhas | Forma da equação com fonte; valores da alface não encontrados; a fase 1 usa a curva de convivência | *Planta Daninha*, *Horticultura Brasileira* |
+| 10 | Parâmetros das daninhas comuns em horta (emergência do banco de sementes por temperatura e umidade do solo; Tb, RUE, k, WP*, altura e raiz) e Cousens i e a para alface | Forma de Cousens com fonte; nenhum valor encontrado; a fase 1 usa a curva de convivência como atalho (§7.6) | *Planta Daninha*, *Horticultura Brasileira*, *Weed Research* |
 | 11 | Dados observados para os cenários de referência (Cerrado, Sudeste, Sul, Amazônia), temperatura do solo e mineralização | Só o semiárido tem candidato | Embrapa Cerrados, IAC, ESALQ, torres LBA |
 | 12 | Classes de aceite do índice c (Camargo e Sentelhas 1997) | Fonte primária não encontrada; item da fila para o passo V3 | Revista Brasileira de Agrometeorologia |
 | 13 | Colunas do CSV do Agrofit | Base registrada; colunas não conferidas | Abrir o cabeçalho pelo navegador |
@@ -328,3 +332,4 @@ Qualidade das fontes baixa. Vêm de guias e fóruns de comunidade.
 | 17 | Coeficientes da curva de convivência da alface | Formas conhecidas (exponencial em Dariva, Boltzmann em Giancotti); coeficientes de Dariva não publicados | Digitalizar a figura de Dariva 2023 e conferir a Boltzmann de Giancotti 2010 |
 | 18 | CGC e CDC da alface em graus-dia | Só valores de calendário da Argélia | Anexos do manual 7.3 do AquaCrop ou dados diários da calibração |
 | 19 | Coeficiente de extinção k (0,60 ou 0,655) | Duas leituras de Tei 1996 | Conferir no artigo |
+| 20 | Valores da Tabela 1 de Amirouche 2020 (Tb, Tu, CCx, CGC, CDC, p_exp, p_sto) | O texto não abriu pelo IntechOpen nem pelo DOI; os valores vêm de leitura anterior e não foram conferidos [VERIFICAR NA FONTE] | Outro acesso ao capítulo ou a tese de origem |

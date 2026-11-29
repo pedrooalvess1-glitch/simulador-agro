@@ -41,7 +41,7 @@
 |---|---|---|---|
 | `especialista-dominio` | Cada relógio térmico guarda Tb, Tu e método de cálculo | PR #16 | `PROJETO.md` `ESP-1` |
 | `revisor-dominio` | Conferir se pares de parâmetros vêm da mesma calibração | PR #16 | `PROJETO.md` `REV-2` |
-| `curador-fontes` | Tei 1996 tem acesso fechado e Amirouche 2020 não abriu pelo IntechOpen nem pelo DOI | Revisão do PR #13 | Pendente. O especialista-dominio registra os dois na `BASE_MODELOS` §10 no próximo passo B1 |
+| `curador-fontes` | Tei 1996 tem acesso fechado e Amirouche 2020 não abriu pelo IntechOpen nem pelo DOI | Revisão do PR #13 | `BASE_MODELOS` §10, linhas 19 (Tei) e 20 (Amirouche) |
 | `arquiteto` | Revisão de ferramenta ou de processo também tem regra de arquitetura a conferir | Arquiteto do passo T1 | `PROJETO.md` `ARQ-4` |
 | `qa` | O verificador de fontes do projeto tinha falsos negativos antigos (citação malformada, campo numérico, fonte em lista, marcador malformado, arquivo fora de UTF-8) | QA, segunda e terceira rodadas do T1 | `tools/conferir_fontes.py` e os casos de `tools/test_conferir_fontes.py` |
 | `qa` | Número de decisão repetido e `etapa` da fila inexistente no MAPA não eram conferidos | Defeitos 3 e 6 da integração (retrospectiva INT1) | `tools/conferir_fontes.py` e os casos de `tools/test_conferir_fontes.py`; `PROJETO.md` §3 (dono) |
