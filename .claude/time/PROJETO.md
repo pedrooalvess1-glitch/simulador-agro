@@ -92,7 +92,7 @@ O arquiteto propõe o texto de `docs/ARQUITETURA_SIMULACAO.md` e dos documentos 
 1. `QA-1` Invariantes do núcleo. Fechamento exato do ledger, mesmo hash em 1x, 8x, dormir, pular até o evento e save/load, mesmo hash em gcc, clang e MinGW.
 2. `QA-2` Testes de modelo contra o valor publicado da especificação, com tolerância declarada.
 3. `QA-3` Da fase 1 em diante, mede FPS e custo por célula no notebook (passos D1b e D9).
-4. `QA-4` Em revisão de ferramenta ou de processo, cada regra numerada que a ferramenta implementa tem caso de teste e cada leitor de arquivo passa por entradas hostis (vazio, só espaço, duplicado, BOM, CRLF, fora de UTF-8, `..`, caminho absoluto, nome com espaço e acento, ref inexistente, código de saída).
+4. `QA-4` Em revisão de ferramenta ou de processo, cada regra numerada que a ferramenta implementa tem caso de teste e cada leitor de arquivo passa por entradas hostis (vazio, só espaço, duplicado, rótulo ou marcador em outra caixa, BOM, CRLF, fora de UTF-8, `..`, caminho absoluto, nome com espaço e acento, ref inexistente, código de saída).
 
 ### validador
 1. `VAL-1` Etapa V do `MAPA_DO_PROJETO`. Cenários sem cultura nas cinco regiões com a série BR-DWGD.
