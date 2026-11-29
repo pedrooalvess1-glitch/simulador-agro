@@ -278,6 +278,51 @@ CASOS.extend([
      {"docs/BASE_MODELOS.md": SEC10, "docs/a.md": "[FONTE:" + ID_B + "] [VERIFICAR NA FONTE]\n"}, []),
 ])
 
+# Decisão 79: o rótulo da citação é exato e fica na mesma linha; a linha seguinte não vale.
+CASOS.append(("pendente: rótulo na linha seguinte à citação dá erro", [BOA],
+              {"docs/BASE_MODELOS.md": SEC10, "docs/a.md": "Kc 0,85 [FONTE:" + ID_B + "]\n[VERIFICAR NA FONTE]\n"},
+              ["docs/a.md:1", "pendente na BASE_MODELOS §10"]))
+
+# G32: o "Próximo passo" do STATUS cita IDs que existem no MAPA e os esforços deles, e só esses.
+MAPA_T = "- [ ] **V1.** 🤖 `alto` a\n- [ ] **V3.** 🤖 `extra` b\n- [ ] **M1.** 🤖 `médio` c\n- [ ] **E2.** 🤖 sem esforço\n- [ ] **T2b.** 🤖 `médio` d\n"
+OK_PP = "**Próximo passo.** V1 numa sessão `alto` e V3 numa sessão `extra`.\n"
+def pp(status, mapa=MAPA_T):
+    return {"docs/STATUS.md": status, "docs/MAPA_DO_PROJETO.md": mapa}
+CASOS.extend([
+    ("G32: parágrafo correto", [BOA], pp("# S\n\n" + OK_PP), []),
+    ("G32: sem parágrafo Próximo passo", [BOA], pp("# S\n\nOutro texto V1 `alto`.\n"), ["não há parágrafo"]),
+    ("G32: nenhum ID citado", [BOA], pp("**Próximo passo.** Seguir em `alto`.\n"), ["não cita nenhum ID"]),
+    ("G32: ID que não existe no MAPA", [BOA], pp("**Próximo passo.** V1 e V9 em `alto`.\n"), ["'V9'", "não existe"]),
+    ("G32: esforço do MAPA ausente no parágrafo", [BOA], pp("**Próximo passo.** V1 e V3 em `alto`.\n"), ["não cita o esforço `extra`"]),
+    ("G32: esforço citado que nenhum ID tem", [BOA], pp("**Próximo passo.** V1 em `alto` e `médio`.\n"), ["cita o esforço `médio`"]),
+    ("G32: esforço sem crases também conta", [BOA], pp("**Próximo passo.** V1 em alto.\n"), []),
+    ("G32: passo sem esforço no MAPA fica de fora", [BOA], pp("**Próximo passo.** V1 e E2 em `alto`.\n"), []),
+    ("G32: só passo sem esforço e nenhum esforço citado", [BOA], pp("**Próximo passo.** E2 depois.\n"), []),
+    ("G32: só passo sem esforço e esforço citado", [BOA], pp("**Próximo passo.** E2 em `alto`.\n"), ["cita o esforço `alto`"]),
+    ("G32: ID com sufixo T2b", [BOA], pp("**Próximo passo.** T2b em `médio`.\n"), []),
+    ("G32: ID no fim da frase com ponto", [BOA], pp("**Próximo passo.** Em `alto` segue o V1.\n"), []),
+    ("G32: sem STATUS não roda", [BOA], {"docs/MAPA_DO_PROJETO.md": MAPA_T}, []),
+    ("G32: sem MAPA não roda", [BOA], {"docs/STATUS.md": "**Próximo passo.** V9 em `alto`.\n"}, []),
+    ("G32: parágrafo em várias linhas", [BOA], pp("**Próximo passo.** V1 numa sessão\n`alto`, V3 numa sessão\n`extra`.\n"), []),
+    ("G32: esforço em outro parágrafo não conta", [BOA], pp("**Próximo passo.** V1 e V3 em `alto`.\n\nOutro `extra`.\n"), ["não cita o esforço `extra`"]),
+    ("G32: esforço em outro parágrafo antes não conta", [BOA], pp("Antes `extra`.\n\n**Próximo passo.** V1 em `alto`.\n"), []),
+    ("G32: dois parágrafos, o segundo errado", [BOA], pp(OK_PP + "\n**Próximo passo.** V9 em `alto`.\n"), ["'V9'"]),
+    ("G32: STATUS com BOM e CRLF", [BOA], pp(("\ufeff# S\r\n\r\n" + OK_PP.replace("\n", "\r\n")).encode("utf-8"), MAPA_T.replace("\n", "\r\n").encode("utf-8")), []),
+    ("G32: Próximo decomposto (NFD)", [BOA], pp(__import__("unicodedata").normalize("NFD", OK_PP)), []),
+    ("G32: MAPA em NFD com esforço médio", [BOA], pp("**Próximo passo.** M1 em `médio`.\n", __import__("unicodedata").normalize("NFD", MAPA_T)), []),
+    ("G32: parágrafo em bloco de código é ignorado", [BOA], pp("```\n**Próximo passo.** V9\n```\n"), ["não há parágrafo"]),
+    ("G32: passo só em bloco de código do MAPA não existe", [BOA], pp("**Próximo passo.** Z9 em `alto`.\n", "- **V1.** `alto`\n```\n- **Z9.** `alto`\n```\n"), ["'Z9'"]),
+    ("G32: esforço de outra linha do MAPA não vaza para o passo", [BOA], pp("**Próximo passo.** E2 depois.\n", "- **E2.** sem\n- **V1.** `alto`\n"), []),
+    ("G32: palavra que contém esforço não conta", [BOA], pp("**Próximo passo.** V1 em `alto`, extraordinário e altos.\n"), []),
+    ("G32: esforço em maiúsculas não conta", [BOA], pp("**Próximo passo.** V1 em `alto`, nível EXTRA.\n"), []),
+    ("G32: sigla com número dentro de palavra não é ID", [BOA], pp("**Próximo passo.** V1 com ET0 e ABC12 em `alto`.\n"), []),
+    ("G32: STATUS fora de UTF-8 lista o erro", [BOA], pp(b"**Pr\xf3ximo passo.** V1\n"), ["UTF-8"]),
+    ("G32: STATUS vazio", [BOA], pp(""), ["não há parágrafo"]),
+    ("G32: MAPA vazio", [BOA], pp(OK_PP, ""), ["'V1'"]),
+    ("G32: Próximo passo sem negrito não é o parágrafo", [BOA], pp("Próximo passo. V9 em `alto`.\n"), ["não há parágrafo"]),
+])
+
+
 # Limites que não bloqueiam (o QA classificou assim no relatório): o caso descreve o comportamento certo, aparece na
 # saída como "limite" e não muda o código de saída. Cada um falha hoje por um motivo conhecido.
 LIMITES = [  # (nome, registro bruto ou lista de fontes, arquivos, trecho esperado; None = sem exceção e sem erro)
@@ -311,6 +356,9 @@ LIMITES = [  # (nome, registro bruto ou lista de fontes, arquivos, trecho espera
     ("LIMITE: dado do pacote .json com fonte pendente na §10 não exige o rótulo", None,
      {"docs/BASE_MODELOS.md": SEC10, "packs/p/x.json": json.dumps({"kc": {"value": 0.85, "unit": "-", "fonte": ID_B, "local": "Tabela 1"}})},
      "pendente"),
+    # Lição REV18: BASE_MODELOS.md:188 citava "o capítulo IntechOpen" sem [FONTE:ID] e escapou da varredura.
+    ("LIMITE: fonte pendente citada só pelo nome do autor ou da editora, sem [FONTE:ID]", None,
+     {"docs/BASE_MODELOS.md": SEC10, "docs/a.md": "Segundo o capítulo IntechOpen, o Kc é 0,85.\n"}, "pendente"),
 ]
 
 AVISOS = [  # (nome, arquivos, trecho esperado nos avisos; None = nenhum aviso)
