@@ -44,6 +44,8 @@
 | `curador-fontes` | Tei 1996 tem acesso fechado e Amirouche 2020 não abriu pelo IntechOpen nem pelo DOI | Revisão do PR #13 | `BASE_MODELOS` §10, linhas 19 (Tei) e 20 (Amirouche) |
 | `arquiteto` | Revisão de ferramenta ou de processo também tem regra de arquitetura a conferir | Arquiteto do passo T1 | `PROJETO.md` `ARQ-4` |
 | `qa` | O verificador de fontes do projeto tinha falsos negativos antigos (citação malformada, campo numérico, fonte em lista, marcador malformado, arquivo fora de UTF-8) | QA, segunda e terceira rodadas do T1 | `tools/conferir_fontes.py` e os casos de `tools/test_conferir_fontes.py` |
+| `revisor-dominio` | Corrigir o rótulo de uma fonte pendente exige varrer todas as menções dela, inclusive as que citam a fonte pelo nome | REV18 (Amirouche nas linhas 169 a 188) | Pendente. Proposta ao `qa` de uma checagem no `conferir_fontes.py`: fonte com [VERIFICAR NA FONTE] na §10 exige o mesmo rótulo em toda citação |
+| `qa` | Relatório com caminho absoluto em `alterados` e lista vazia sem `- nenhum` é barrado pelo verificador | REV18 | Pedido ao agente lembra caminho relativo e `- nenhum` |
 | `qa` | Número de decisão repetido e `etapa` da fila inexistente no MAPA não eram conferidos | Defeitos 3 e 6 da integração (retrospectiva INT1) | `tools/conferir_fontes.py` e os casos de `tools/test_conferir_fontes.py`; `PROJETO.md` §3 (dono) |
 | `qa` | QA-1 a QA-3 não cobriam revisão de ferramenta; as quatro chamadas do T1 responderam nao_se_aplica | Auditor-processo, retrospectiva do T1 | `PROJETO.md` `QA-4` |
 
