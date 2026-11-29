@@ -36,6 +36,12 @@ def rodar(fontes, arquivos, fila=None):
         for nome, conteudo in arquivos.items():
             p = raiz / nome
             p.parent.mkdir(parents=True, exist_ok=True)
+            if nome.endswith("q.md") and conteudo == "é":
+                p.write_bytes("é".encode("latin-1"))
+                continue
+            if isinstance(conteudo, bytes):
+                p.write_bytes(conteudo)
+                continue
             p.write_text(conteudo if isinstance(conteudo, str) else json.dumps(conteudo), encoding="utf-8")
         cf.RAIZ = raiz
         return cf.checar()[0]
@@ -67,19 +73,177 @@ CASOS = [  # (nome, fontes, arquivos, trechos esperados nos erros[, fila]; vazio
     ("item da fila incompleto", [BOA], {}, ["falta"], [{"id_proposto": "X-1", "referencia": "R"}]),
     ("item da fila não pode ser citado", [BOA], {"docs/a.md": "[FONTE:EMB-FILA-2020-X]"}, ["EMB-FILA-2020-X"], [FILA]),
     ("mesmo ID no registro e na fila", [BOA], {}, ["ao mesmo tempo"], [dict(FILA, id_proposto=BOA["id"])]),
+    ("contagens marcadas certas", [BOA], {"docs/s.md": "1<!-- contagem:fontes --> fontes registradas e 1<!-- contagem:fila --> na fila."}, [], [FILA]),
+    ("contagem marcada de fontes errada", [BOA], {"docs/s.md": "O registro tem 59<!-- contagem:fontes --> publicações registradas."}, ["contagem 'fontes' = 59 difere"]),
+    ("contagem marcada da fila errada", [BOA], {"docs/m.md": "| 🔄 1<!-- contagem:fontes --> registradas, 13<!-- contagem:fila --> na fila |"}, ["contagem 'fila' = 13 difere"], [FILA]),
+    ("contagem marcada dentro de bloco de código é ignorada", [BOA], {"docs/c.md": "```\n9<!-- contagem:fontes -->\n```\n"}, []),
+]
+
+# Casos do QA (T1). A busca por frase virou aviso (decisão 68): só a contagem marcada barra o PR.
+# Por isso os casos de falso positivo esperam nenhum erro e os de falso negativo esperam aviso.
+CASOS.extend([
+    ("QA - contagem maiúscula e singular certas", [BOA], {"docs/q.md": "1 fonte registrada.\n1 publicação na fila."}, [], [FILA]),
+    ("QA - contagem com negrito e número certo", [BOA], {"docs/q.md": "**1** fontes registradas"}, []),
+    ("QA - contagem errada em docs/ aninhado", [BOA], {"docs/sub/q.md": "7<!-- contagem:fontes --> fontes registradas"}, ["difere"]),
+    ("QA - duas contagens erradas na mesma linha", [BOA], {"docs/q.md": "5<!-- contagem:fontes --> registradas, 9<!-- contagem:fila --> na fila"}, ["contagem 'fontes' = 5", "contagem 'fila' = 9"], [FILA]),
+    ("QA - contagem sem fila no registro", [BOA], {"docs/q.md": "0<!-- contagem:fila --> itens na fila"}, []),
+    ("QA - contagem errada com CRLF", [BOA], {"docs/q.md": "texto\r\n7<!-- contagem:fontes --> fontes registradas\r\n"}, ["difere"]),
+    ("QA - 'N fontes registradas' em frase sobre outra coisa", [BOA], {"docs/q.md": "Cada dossiê de cultura traz 3 fontes registradas por tema."}, []),
+    ("QA - 'N itens na fila' de outro assunto", [BOA], {"docs/q.md": "O runner do CI tem 7 itens na fila de espera."}, []),
+])
+
+# Segunda rodada do QA (T1). Casos "BUG:" revelam defeito do verificador e ficam sem afrouxar.
+CASOS.extend([
+    # BUG: CITACAO exige ID sem espaço colado ao ':' e FONTE_SEM_ID só pega "[FONTE]". "[FONTE: ID]" escapa das duas (falso negativo).
+    ("QA2 BUG: citação com espaço depois dos dois-pontos", [BOA], {"docs/q.md": "Dado [FONTE: EMB-X-2020-Y]."}, ["EMB-X-2020-Y"]),
+    ("QA2 BUG: citação com ID vazio", [BOA], {"docs/q.md": "Dado [FONTE:]."}, ["FONTE"]),
+    ("QA2 BUG: citação com dois IDs separados por vírgula", [BOA], {"docs/q.md": "Dado [FONTE:EMB-TESTE-2020-ALFACE, EMB-X-2020-Y]."}, ["EMB-X-2020-Y"]),
+    ("QA2: citação com dois IDs em colchetes separados", [BOA], {"docs/q.md": "[FONTE:EMB-TESTE-2020-ALFACE][FONTE:EMB-X-2020-Y]"}, ["EMB-X-2020-Y"]),
+    ("QA2: citação em código inline é ignorada", [BOA], {"docs/q.md": "Use `[FONTE:EMB-X-2020-Y]` assim."}, []),
+    ("QA2: citação em packs/.md é conferida", [BOA], {"packs/p/README.md": "[FONTE:EMB-X-2020-Y]"}, ["EMB-X-2020-Y"]),
+    ("QA2: citação em pasta pdf é ignorada", [BOA], {"docs/referencias/pdf/n.md": "[FONTE:EMB-X-2020-Y]"}, []),
+    # BUG: acesso, url e id só são validados quando são texto. Número no lugar passa em silêncio.
+    ("QA2 BUG: acesso numérico", [dict(BOA, acesso=20261122)], {}, ["acesso"]),
+    ("QA2 BUG: url numérica", [dict(BOA, url=123)], {}, ["url"]),
+    ("QA2 BUG: id numérico", [dict(BOA, id=123)], {}, ["id"]),
+    ("QA2: ano booleano", [dict(BOA, ano=True)], {}, ["'ano'"]),
+    ("QA2: ano no futuro", [dict(BOA, ano=2999)], {}, ["'ano'"]),
+    ("QA2: acesso no futuro", [dict(BOA, acesso="2999-01-01")], {}, ["futuro"]),
+    ("QA2: domínio parecido não vale", [dict(BOA, url="https://evilembrapa.br/x")], {}, ["fora de"]),
+    ("QA2: usuário na URL não engana o domínio", [dict(BOA, url="https://www.embrapa.br@evil.com/x")], {}, ["evil.com"]),
+    ("QA2: subdomínio vale", [dict(BOA, url="https://ainfo.cnptia.embrapa.br/x")], {}, []),
+    ("QA2 BUG: campo obrigatório só com espaços", [dict(BOA, titulo="   ")], {}, ["titulo"]),
+    # BUG: fonte que não é texto (lista) quebra com TypeError em vez de listar o erro.
+    ("QA2 BUG: json com fonte em lista", [BOA], {"packs/p/x.json": {"a": {"fonte": ["EMB-TESTE-2020-ALFACE"], "local": "p. 1"}}}, ["fonte"]),
+    ("QA2: json com fonte vazia", [BOA], {"packs/p/x.json": {"a": {"fonte": "", "local": "p. 1"}}}, ["não existe"]),
+    ("QA2: json com local só espaços", [BOA], {"packs/p/x.json": {"a": {"fonte": BOA["id"], "local": "  "}}}, ["'local'"]),
+    ("QA2: dado aninhado em lista sem fonte", [BOA], {"packs/p/x.json": {"l": [{"value": 2, "unit": "m"}]}}, ["sem 'fonte'"]),
+    ("QA2: dado com value booleano não é dado agronômico", [BOA], {"packs/p/x.json": {"a": {"value": True, "unit": "x"}}}, []),
+    # BUG: arquivo .md fora de UTF-8 derruba o verificador com traceback.
+    # Orquestrador: o caso esperava nenhum erro, mas o próprio relatório do QA pede que o verificador liste o problema
+    # em vez de quebrar. A expectativa ficou mais estrita (erro listado, sem exceção).
+    ("QA2 BUG: md fora de UTF-8", [BOA], {"docs/q.md": "é"}, ["UTF-8"]),
+    # contagens marcadas
+    ("QA2: marcador com espaços internos", [BOA], {"docs/q.md": "7 <!--  contagem:fontes  -->"}, ["difere"]),
+    # BUG: marcador sem número ou com nome errado é ignorado em silêncio, e a contagem fica sem conferência.
+    ("QA2 BUG: marcador sem número", [BOA], {"docs/q.md": "fontes registradas <!-- contagem:fontes -->"}, ["contagem"]),
+    ("QA2 BUG: marcador com nome errado", [BOA], {"docs/q.md": "7<!-- contagem:fonte -->"}, ["contagem"]),
+    # BUG: a contagem não tira o código inline; o exemplo de sintaxe com número em crases é cobrado como contagem real,
+    # enquanto as citações em código inline são ignoradas (inconsistência, falso positivo).
+    ("QA2 BUG: exemplo de marcador em código inline", [BOA], {"docs/q.md": "Escreva `7<!-- contagem:fontes -->` no texto."}, []),
+    ("QA2: marcador fora de docs/ não é conferido", [BOA], {"packs/p/README.md": "7<!-- contagem:fontes -->"}, []),
+    ("QA2: marcador em docs/ de pasta ignorada pdf", [BOA], {"docs/referencias/pdf/q.md": "7<!-- contagem:fontes -->"}, []),
+    ("QA2: contagem da fila com fila ausente igual a zero", [BOA], {"docs/q.md": "0<!-- contagem:fila -->"}, []),
+    ("QA2: contagem da fila errada sem fila", [BOA], {"docs/q.md": "3<!-- contagem:fila -->"}, ["difere"]),
+    ("QA2: dois marcadores na mesma linha, um certo e um errado", [BOA], {"docs/q.md": "1<!-- contagem:fontes --> e 4<!-- contagem:fila -->"}, ["contagem 'fila' = 4"], [FILA]),
+    ("QA2: contagem de fontes ignora ID repetido", [BOA, BOA], {"docs/q.md": "2<!-- contagem:fontes -->"}, ["ID repetido", "difere"]),
+])
+
+# Terceira rodada do QA (T1). Casos passam hoje e protegem contra regressão.
+CASOS.extend([
+    ("QA3: id da fonte em lista", [dict(BOA, id=["X-Y"])], {}, ["'id' precisa ser texto"]),
+    ("QA3: json fora de UTF-8 lista o arquivo", [BOA], {"packs/p/x.json": b"\xe9"}, ["UTF-8"]),
+    ("QA3: json com BOM é listado como inválido", [BOA], {"packs/p/x.json": "\ufeff{}"}, ["JSON inválido"]),
+    ("QA3: fonte null no json", [BOA], {"packs/p/x.json": {"a": {"fonte": None, "local": "p. 1"}}}, ["texto"]),
+    ("QA3: ano decimal", [dict(BOA, ano=2020.0)], {}, ["'ano'"]),
+    ("QA3: acesso com dia inexistente", [dict(BOA, acesso="2026-02-30")], {}, ["AAAA-MM-DD"]),
+    ("QA3: URL sem host", [dict(BOA, url="https://")], {}, ["fora de"]),
+    ("QA3: pendência só com espaços", [dict(BOA, pendencias=["  "])], {}, ["'pendencias'"]),
+    ("QA3: item da fila que não é objeto", [BOA], {}, ["objeto"], ["x"]),
+    ("QA3: fonte maiúscula em citação com dois pontos no fim", [BOA], {"docs/q.md": "Veja [FONTE:EMB-TESTE-2020-ALFACE]: p. 3."}, []),
+    ("QA3: citação em bloco de código não fechado é cobrada", [BOA], {"docs/q.md": "```\n[FONTE:EMB-X-2020-Y]\n"}, ["EMB-X-2020-Y"]),
+    ("QA3: marcador dentro de comentário HTML aberto é cobrado", [BOA], {"docs/q.md": "<!-- 7<!-- contagem:fontes -->"}, ["difere"]),
+])
+
+# Limites que não bloqueiam (o QA classificou assim no relatório): o caso descreve o comportamento certo, aparece na
+# saída como "limite" e não muda o código de saída. Cada um falha hoje por um motivo conhecido.
+LIMITES = [  # (nome, registro bruto ou lista de fontes, arquivos, trecho esperado; None = sem exceção e sem erro)
+    ("LIMITE: registro que é lista vira erro listado, não AttributeError", "[]", {}, "fontes.json"),
+    ("LIMITE: registro null vira erro listado, não AttributeError", "null", {}, "fontes.json"),
+    ("LIMITE: id_proposto em lista na fila vira erro listado, não TypeError", {"dominios_permitidos": ["embrapa.br"], "fontes": [BOA],
+     "fila_de_verificacao": [{"id_proposto": ["x"], "referencia": "r", "falta": "f"}]}, {}, "id_proposto"),
+    ("LIMITE: citação sem o colchete final", None, {"docs/q.md": "[FONTE:EMB-X-2020-Y e mais texto"}, "EMB-X-2020-Y"),
+    ("LIMITE: rótulo em minúsculas [fonte:ID]", None, {"docs/q.md": "[fonte:EMB-X-2020-Y]"}, "EMB-X-2020-Y"),
+    ("LIMITE: citação em cerca ~~~ é ignorada como código", None, {"docs/q.md": "~~~\n[FONTE:EMB-X-2020-Y]\n~~~\n"}, "ignorada"),
+    ("LIMITE: campo 'falta' da fila só com espaços", {"dominios_permitidos": ["embrapa.br"], "fontes": [BOA],
+     "fila_de_verificacao": [{"id_proposto": "A-B", "referencia": "r", "falta": "  "}]}, {}, "falta"),
+    ("LIMITE: id_proposto repetido na fila", {"dominios_permitidos": ["embrapa.br"], "fontes": [BOA],
+     "fila_de_verificacao": [{"id_proposto": "A-B", "referencia": "r", "falta": "f"}] * 2}, {}, "repetido"),
+    ("LIMITE: id_proposto fora do formato na fila", {"dominios_permitidos": ["embrapa.br"], "fontes": [BOA],
+     "fila_de_verificacao": [{"id_proposto": "ab", "referencia": "r", "falta": "f"}]}, {}, "formato"),
+    ("LIMITE: contagem com ponto de milhar", None, {"docs/q.md": "1.000<!-- contagem:fontes -->"}, "1.000"),
+]
+
+AVISOS = [  # (nome, arquivos, trecho esperado nos avisos; None = nenhum aviso)
+    ("QA - milhar na contagem", {"docs/q.md": "1.200 fontes registradas"}, "'1.200 fontes registradas'"),
+    ("QA - singular errado", {"docs/q.md": "99 fonte registrada"}, "sem marcador"),
+    ("QA - negrito errado", {"docs/q.md": "**99** fontes registradas"}, "sem marcador"),
+    ("QA - frase quebrada em duas linhas", {"docs/q.md": "O registro tem 99 fontes\nregistradas."}, "sem marcador"),
+    ("QA - 'N fontes no registro'", {"docs/q.md": "Há 99 fontes no registro."}, "sem marcador"),
+    ("QA - contagem em tabela", {"docs/q.md": "| Fontes registradas | 99 |"}, "sem marcador"),
+    ("QA - espaço não separável", {"docs/q.md": "99\u00a0fontes registradas"}, "sem marcador"),
+    ("contagem marcada não gera aviso", {"docs/q.md": "1<!-- contagem:fontes --> fontes registradas"}, None),
+    ("fila de verificação sem marcador", {"docs/q.md": "24 na fila de verificação"}, "sem marcador"),
 ]
 
 falhas = []
 for caso in CASOS:
     nome, fontes, arquivos, esperado = caso[:4]
-    erros = rodar(fontes, arquivos, caso[4] if len(caso) > 4 else None)
+    try:
+        erros = rodar(fontes, arquivos, caso[4] if len(caso) > 4 else None)
+    except Exception as e:  # o verificador não pode quebrar com entrada estranha: precisa listar o problema
+        falhas.append(f"{nome}: exceção {type(e).__name__}: {e}")
+        continue
     if not esperado and erros:
         falhas.append(f"{nome}: esperava nenhum erro, veio {erros}")
     for trecho in esperado:
         if not any(trecho in e for e in erros):
             falhas.append(f"{nome}: esperava erro com {trecho!r}, veio {erros}")
 
+for nome, arquivos, trecho in AVISOS:
+    with tempfile.TemporaryDirectory() as d:
+        raiz = Path(d)
+        (raiz / "docs/referencias").mkdir(parents=True)
+        (raiz / "docs/referencias/fontes.json").write_text(json.dumps({"dominios_permitidos": ["embrapa.br"], "fontes": [BOA]}), encoding="utf-8")
+        for n, c in arquivos.items():
+            (raiz / n).parent.mkdir(parents=True, exist_ok=True)
+            (raiz / n).write_text(c, encoding="utf-8")
+        cf.RAIZ = raiz
+        erros, _, _, avisos = cf.checar()
+        if erros:
+            falhas.append(f"{nome}: aviso não pode virar erro, veio {erros}")
+        if trecho is None and avisos:
+            falhas.append(f"{nome}: esperava nenhum aviso, veio {avisos}")
+        if trecho is not None and not any(trecho in a for a in avisos):
+            falhas.append(f"{nome}: esperava aviso com {trecho!r}, veio {avisos}")
+
+limites = []
+for nome, reg, arquivos, trecho in LIMITES:
+    with tempfile.TemporaryDirectory() as d:
+        raiz = Path(d)
+        (raiz / "docs/referencias").mkdir(parents=True)
+        if reg is None:
+            reg = {"dominios_permitidos": ["embrapa.br"], "fontes": [BOA]}
+        (raiz / "docs/referencias/fontes.json").write_text(reg if isinstance(reg, str) else json.dumps(reg), encoding="utf-8")
+        for n, c in arquivos.items():
+            (raiz / n).parent.mkdir(parents=True, exist_ok=True)
+            (raiz / n).write_text(c, encoding="utf-8")
+        cf.RAIZ = raiz
+        try:
+            erros = cf.checar()[0]
+        except Exception as e:
+            limites.append(f"{nome}: exceção {type(e).__name__}")
+            continue
+        if trecho == "ignorada":
+            if erros:
+                limites.append(f"{nome}: veio {erros}")
+        elif not any(trecho in e for e in erros):
+            limites.append(f"{nome}: esperava erro com {trecho!r}, veio {erros}")
+
 for f in falhas:
     print("FALHOU:", f)
-print(f"{len(CASOS) - len({f.split(':')[0] for f in falhas})}/{len(CASOS)} casos OK")
+for l in limites:
+    print("limite:", l)
+total = len(CASOS) + len(AVISOS)
+print(f"{len(falhas)} falha(s) em {total} casos" if falhas else f"{total}/{total} casos OK")
 sys.exit(1 if falhas else 0)

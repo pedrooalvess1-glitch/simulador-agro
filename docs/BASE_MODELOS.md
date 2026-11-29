@@ -317,7 +317,7 @@ Qualidade das fontes baixa. Vêm de guias e fóruns de comunidade.
 | 11 | Dados observados para os cenários de referência (Cerrado, Sudeste, Sul, Amazônia), temperatura do solo e mineralização | Só o semiárido tem candidato | Embrapa Cerrados, IAC, ESALQ, torres LBA |
 | 12 | Classes de aceite do índice c (Camargo e Sentelhas 1997) | Fonte primária não encontrada | Revista Brasileira de Agrometeorologia |
 | 13 | Colunas do CSV do Agrofit | Base registrada; colunas não conferidas | Abrir o cabeçalho pelo navegador |
-| 14 | Itens da fila de verificação | 24 publicações sem dados mínimos, incluindo 11 citadas no texto sem registro (NRCS TR-55, Parton e Logan, Hargreaves–Samani, SiBCS, livro de cultivares da Embrapa Hortaliças, Busscher, Cousens, Wilks, USDA Handbook 60, Maas e Hoffman, PPDB) | Próxima sessão de pesquisa |
+| 14 | Itens da fila de verificação | Publicações sem dados mínimos (contagem no `STATUS`), incluindo 11 citadas no texto sem registro (NRCS TR-55, Parton e Logan, Hargreaves–Samani, SiBCS, livro de cultivares da Embrapa Hortaliças, Busscher, Cousens, Wilks, USDA Handbook 60, Maas e Hoffman, PPDB) | Próxima sessão de pesquisa |
 | 15 | Custo real por célula | Estimativa de ordem de grandeza | Benchmark no passo D1b |
 | 16 | N mineral inicial do canteiro | O laudo de rotina não traz nitrato | Valor de referência por classe de solo em publicação da Embrapa |
 | 17 | Coeficientes da curva de convivência da alface | Formas conhecidas (exponencial em Dariva, Boltzmann em Giancotti); coeficientes de Dariva não publicados | Digitalizar a figura de Dariva 2023 e conferir a Boltzmann de Giancotti 2010 |

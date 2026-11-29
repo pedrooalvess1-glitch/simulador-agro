@@ -14,8 +14,10 @@
 | **Tempo simulado** | Relógio do mundo, 24 vezes mais rápido que o real em 1x. O multiplicador muda quanto tempo de jogo roda por quadro e nunca o passo dos modelos. | `ARQUITETURA_SIMULACAO` §3.2 |
 | **Agenda de eventos** | Fila única de tudo que muda o mundo (passo diário, passo horário, evento de mundo, ação do jogador), ordenada pela chave (tick, fase, seq). | `ARQUITETURA_SIMULACAO` §3.1 |
 | **Dormir** | Pulo até a hora de acordar, processando os mesmos eventos sem renderizar. | `ARQUITETURA_SIMULACAO` §3.2 |
-| **Orquestrador** | Sessão principal do Claude Code. Escolhe o passo, chama os agentes do time, faz commit, PR e *merge* e fala com o usuário. | documento 23 |
-| **Agente do time** | Papel definido em `.claude/agents/`, com arquivos próprios e formato de resposta ao orquestrador. | documento 23 |
+| **Orquestrador** | Sessão principal do Claude Code. Escolhe o passo, chama os agentes do time, faz commit, PR e *merge* e fala com o usuário. | `.claude/time/PROTOCOLO.md` |
+| **Agente do time** | Papel genérico do kit em `.claude/agents/`, ligado ao projeto pelo `.claude/time/PROJETO.md` e com resposta no bloco `relatorio`. | `.claude/time/PROTOCOLO.md` |
+| **Kit time-de-agentes** | Fonte reaproveitável do time em `kit/time-de-agentes/`, com versão e selo de conteúdo, instalada em `.claude/` por `instalar.sh`. | `kit/time-de-agentes/README.md` |
+| **Manifesto do kit** | `.claude/time/KIT_MANIFEST`, com a versão instalada e o hash de cada cópia. Denuncia cópia editada à mão. | `PROTOCOLO.md` §10 |
 | **Estado de leitura** | Estimativa do momento que instrumentos e visual mostram, calculada a partir do estado oficial da manhã e das ações do dia. Não é gravada. | `ARQUITETURA_SIMULACAO` §4.1 |
 | **Árbitro de recurso** | Módulo dono de um recurso (luz, água, nitrogênio). Recebe a demanda de cada consumidor, decide quanto entrega pelo método do maior resto e debita o estoque. | `ARQUITETURA_SIMULACAO` §4.3 |
 | **Ledger** | Contas inteiras de cada grandeza conservada (água em mL, N, P e K em µg, C em mg, solo em g). Toda mudança é uma transferência com o mesmo inteiro nos dois lados. | `ARQUITETURA_SIMULACAO` §6 |

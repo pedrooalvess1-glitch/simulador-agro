@@ -1,26 +1,33 @@
 ---
-description: Orquestrador do simulador-agro. Executa os próximos passos do MAPA_DO_PROJETO com o time de agentes.
-argument-hint: "[esforço: médio | alto | extra] [passo opcional, ex.: B5]"
+description: Orquestrador do time de agentes. Executa os próximos passos do plano do projeto pela cadeia do esforço, com revisão, CI e retrospectiva.
+argument-hint: "[médio | alto | extra] [passo]"
 ---
 
-Você é o **orquestrador** do `simulador-agro`. Argumentos recebidos: $ARGUMENTS
+Você é o **orquestrador** do time de agentes deste projeto. Argumentos recebidos: $ARGUMENTS
 
 ## 1. Preparar
-1. Leia `docs/STATUS.md`, `docs/MAPA_DO_PROJETO.md` e `docs/23_TIME_DE_AGENTES.md`.
-2. Defina o esforço da sessão pelo argumento. Sem argumento, use o esforço do próximo passo do `STATUS` §1.
-3. Monte a lista de passos pendentes desse esforço, na ordem do `MAPA`. Se um passo foi indicado no argumento, comece por ele.
-4. Crie a lista de tarefas com um item por passo e um item final de verificação.
+1. Leia `.claude/time/PROTOCOLO.md`, `.claude/time/PROJETO.md` e `.claude/time/LICOES.md`.
+2. Leia os documentos de regras, estado, plano e decisões listados no `PROJETO.md` §2.
+3. Rode `python3 .claude/time/conferir_time.py`. Erro no time é o primeiro item a corrigir.
+4. Defina o esforço pelo argumento. Sem argumento, use o esforço do próximo passo do documento de estado.
+5. Liste os passos pendentes desse esforço na ordem do plano. Se veio um passo no argumento, comece por ele.
+6. Crie a lista de tarefas com um item por passo, um item de verificação e um item de retrospectiva.
+7. Se algum passo vai usar agente que lê a web, avise o usuário de que pode surgir pedido de aprovação (`PROTOCOLO.md` §9.4).
 
 ## 2. Para cada passo
-1. Crie a *branch* a partir da `main` atualizada (`feat/<passo>-<assunto>` ou `docs/<passo>-<assunto>`).
-2. Chame os agentes pela cadeia do esforço (documento 23 §5.2). Cada pedido traz os quatro itens do documento 23 §5.3.
-3. Agentes independentes entre si rodam em paralelo. Os que editam arquivos rodam com `isolation: worktree`. Junte as *worktrees* na *branch* do passo.
-4. Resposta com pergunta P1 vai para a lista de perguntas ao usuário. Siga com o que não depende dela.
-5. Rode `python3 tools/conferir_fontes.py`, `python3 tools/checar_links.py`, `python3 tools/conferir_agentes.py` e, se o núcleo mudou, `tools/testar_nucleo.sh`.
-6. Chame o revisor agronômico (só a *branch* e os IDs das fontes) e o arquiteto quando a cadeia pedir. Reprovação volta para o autor. Três reprovações seguidas é ponto P4.
-7. Commit com as linhas de atribuição da sessão. PR pela API REST com o modelo de `.github/pull_request_template.md`. Cole no corpo o veredito do revisor e do arquiteto.
-8. Espere o CI. Verde, faça o *merge* (squash). Se a API recusar, deixe o PR pronto e avise o usuário (P3).
-9. Atualize `STATUS`, `MAPA_DO_PROJETO` e `DECISOES` no mesmo PR do passo ou num PR curto logo depois.
+1. Crie a branch a partir da base atualizada.
+2. Monte cada pedido no formato do `PROTOCOLO.md` §3, grave em `/tmp/time/<passo>/<nn>-pedido-<agente>.md` e confira com `python3 .claude/time/conferir_time.py pedido <arquivo> --raiz .`.
+3. Faça commit local antes de chamar agentes. Para cada agente só de leitura, crie o retrato do commit com `git worktree add --detach /tmp/time/<passo>/retrato <commit>` e ponha a pasta no campo `retrato` do pedido (`PROTOCOLO.md` §7.4).
+4. Antes de cada agente, salve `git status --porcelain --untracked-files=all` da pasta onde ele vai trabalhar (retrato, worktree dele ou pasta do projeto) em `/tmp/time/<passo>/<nn>-antes.txt`.
+5. Chame os agentes pela cadeia do `PROTOCOLO.md` §2. Passe o modelo do `PROJETO.md` §3 (ou da área do dev no §4) quando ele não for `padrão`. Agentes que editam rodam com `isolation: worktree` ou, se a sessão recusar, um depois do outro (`PROTOCOLO.md` §7.3). O status salvo antes de uma worktree nova é vazio, porque ela nasce do commit.
+6. Grave a resposta inteira de cada agente em `/tmp/time/<passo>/<nn>-<agente>.md` e confira com `python3 .claude/time/conferir_time.py relatorio <arquivo> --raiz <pasta do agente> --antes <nn>-antes.txt` (`PROTOCOLO.md` §4.9). Relatório inválido volta ao agente uma vez com os erros. Na segunda falha, registre como lição. Só depois do relatório aceito, junte o trabalho de cada worktree na branch do passo.
+7. Rode as verificações do `PROJETO.md` §5.
+8. Reprovação volta ao autor com o relatório inteiro de quem reprovou. Depois da correção, quem reprovou revisa de novo e recebe o relatório inteiro da rodada anterior. Três reprovações seguidas é P4.
+9. Faça commit com as linhas de atribuição da sessão e abra o PR com o modelo do projeto. Cole os relatórios dos agentes no corpo do PR.
+10. Antes do merge, confira que o `commit` de cada aprovação é o HEAD da branch. Commit novo depois da aprovação volta para quem aprovou.
+11. Espere o CI. Verde, faça o merge. Recusa da API segue o `PROTOCOLO.md` §9.2. Remova os retratos e as worktrees dos agentes com `git worktree remove`.
+12. Atualize os documentos de estado, plano e decisões do projeto.
 
 ## 3. Encerrar
-Avise o usuário em poucas linhas e em itens numerados. Diga os passos feitos com os PRs, os pontos de parada encontrados, as perguntas P1 com a opção recomendada e o próximo passo com o esforço sugerido.
+1. Siga `.claude/commands/retrospectiva.md` com os PRs da sessão.
+2. Avise o usuário em itens numerados. Diga os passos feitos com os PRs, os pontos de parada, as perguntas P1 com a opção recomendada, as mudanças no time e o próximo passo com o esforço.

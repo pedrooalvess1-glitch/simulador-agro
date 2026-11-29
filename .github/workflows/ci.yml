@@ -29,10 +29,17 @@ jobs:
         run: python3 tools/test_checar_links.py
       - name: Links internos entre os .md existem
         run: python3 tools/checar_links.py
-      - name: Testes do verificador de agentes
-        run: python3 tools/test_conferir_agentes.py
-      - name: Agentes do time coerentes com o documento 23
-        run: python3 tools/conferir_agentes.py
+      - name: Testes do kit time-de-agentes (verificador, instalador e selo)
+        run: python3 kit/time-de-agentes/tools/test_conferir_time.py
+      - name: Time de agentes instalado, fiel ao manifesto e à fonte do kit (ferramenta da fonte, não da cópia)
+        run: python3 kit/time-de-agentes/tools/conferir_time.py --raiz .
+      - name: Fonte do kit só muda com versão nova
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE"
+          python3 kit/time-de-agentes/tools/conferir_time.py comparar-base FETCH_HEAD
 
   fontes:
     name: Fontes (registro e citações)

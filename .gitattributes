@@ -1,0 +1,3 @@
+# Fim de linha fixo nos arquivos cujo hash o kit time-de-agentes confere
+.claude/** text eol=lf
+kit/** text eol=lf

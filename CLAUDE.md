@@ -1,6 +1,6 @@
 # CLAUDE.md — regras permanentes do projeto `simulador-agro`
 
-> Lido no início de toda sessão do Claude Code. Todo o projeto é conduzido no Claude Code. A sessão principal é o **orquestrador** e chama o time de agentes de `.claude/agents/` (`docs/23_TIME_DE_AGENTES.md`).
+> Lido no início de toda sessão do Claude Code. Todo o projeto é conduzido no Claude Code. A sessão principal é o **orquestrador** e chama o time de agentes do kit `time-de-agentes` (`.claude/time/PROTOCOLO.md` e `.claude/time/PROJETO.md`).
 > Estado: `docs/STATUS.md`. Fases, entregáveis, passo a passo, esforço e regra de autonomia: `docs/MAPA_DO_PROJETO.md`. Planejamento: `docs/00_INDICE.md`. Arquitetura de simulação: `docs/ARQUITETURA_SIMULACAO.md`. Decisões: `docs/DECISOES.md`.
 
 ## 1. O projeto em resumo
@@ -16,7 +16,7 @@
 
 ## 2. Quem faz o quê e onde
 - **O usuário faz só quatro coisas:** U1 manda fotos de objetos (ferramenta, implemento, planta, praga) e aprova a prévia do modelo 3D; U2 usa o simulador e conta o que estranhou; U3 concede acesso (notebook ligado com o app Claude Desktop aberto quando avisado; aprova os pedidos de acesso); U4 responde perguntas essenciais e valida o conteúdo técnico.
-- **O orquestrador e o time de agentes fazem todo o resto** (papéis, donos de arquivo e cadeia por esforço no documento 23). Só o orquestrador faz commit, PR e *merge* e fala com o usuário. O agente trabalha com permissão total e pergunta só o essencial (decisão que só o usuário pode tomar, ou irreversível). A um "continue", segue o `MAPA_DO_PROJETO` sem pedir aprovação a cada passo, só nos passos do esforço escolhido para a sessão (Opus 5.5; `médio`, `alto` ou `extra`, `MAPA_DO_PROJETO` §1.2), e para só nos pontos P1–P4 (`MAPA_DO_PROJETO` §1.1).
+- **O orquestrador e o time de agentes fazem todo o resto** (papéis e cadeia por esforço no `.claude/time/PROTOCOLO.md`; donos de arquivo e notas de cada papel no `.claude/time/PROJETO.md`). Só o orquestrador faz commit, PR e *merge* e fala com o usuário. O agente trabalha com permissão total e pergunta só o essencial (decisão que só o usuário pode tomar, ou irreversível). A um "continue", segue o `MAPA_DO_PROJETO` sem pedir aprovação a cada passo, só nos passos do esforço escolhido para a sessão (Opus 5.5; `médio`, `alto` ou `extra`, `MAPA_DO_PROJETO` §1.2), e para só nos pontos P1–P4 (`MAPA_DO_PROJETO` §1.1).
 
 | Ambiente | Para quê |
 |---|---|
@@ -45,10 +45,10 @@ docs/referencias/ fontes.json (registro de fontes) · FONTES.md (como registrar)
 art/              blender/ (scripts .py) · glb/ · previews/ · fotos/ (local, ignorada)
 engine/           motor genérico (não conhece nenhuma cultura) · native/ núcleo C++ agro_core (detmath, agenda, relógio, ledger, alocação, RNG de eventos, testes, golden/)
 packs/            pacotes de conteúdo agronômico (culturas, solos, clima, pragas, insumos)
-tools/            conferir_fontes.py (+ teste) · checar_links.py (+ teste) · conferir_agentes.py (+ teste) · testar_nucleo.sh · medir_erro_detmath.py · ambiente/ (versões fixadas, instaladores, cena de fumaça)
+tools/            conferir_fontes.py (+ teste) · checar_links.py (+ teste) · testar_nucleo.sh · medir_erro_detmath.py · ambiente/ (versões fixadas, instaladores, cena de fumaça)
 .github/          CI · modelos de issue (bug, conteudo-tecnico, desempenho) e de PR
-.claude/agents/   um arquivo por agente do time (documento 23)
-.claude/commands/ /continuar (orquestrador), /revisar, /registrar-fonte
+kit/              time-de-agentes/ (fonte do kit reaproveitável: agentes, comandos, protocolo, verificador, instalador)
+.claude/          cópia instalada do kit (agents/, commands/, time/) · time/PROJETO.md e time/LICOES.md são do projeto
 ```
 
 ## 5. Comandos
@@ -57,8 +57,12 @@ tools/            conferir_fontes.py (+ teste) · checar_links.py (+ teste) · c
 python3 tools/conferir_fontes.py          # testes do próprio verificador: tools/test_conferir_fontes.py
 # Links internos entre os .md (também no CI)
 python3 tools/checar_links.py             # testes: tools/test_checar_links.py
-# Agentes do time contra o documento 23 (também no CI, no job de links)
-python3 tools/conferir_agentes.py         # testes: tools/test_conferir_agentes.py
+# Time de agentes (também no CI, no job de links): instalação contra o manifesto e a fonte, pedido e relatório
+python3 .claude/time/conferir_time.py                 # testes: kit/time-de-agentes/tools/test_conferir_time.py
+python3 .claude/time/conferir_time.py pedido <arq> --raiz .      # antes de chamar um agente
+python3 .claude/time/conferir_time.py relatorio <arq> --raiz <pasta do agente> --antes <status salvo nela>   # antes de usar a resposta
+# Mudou a fonte do kit: suba kit/time-de-agentes/VERSION, sele e reinstale
+python3 kit/time-de-agentes/tools/conferir_time.py selar --base origin/main && bash kit/time-de-agentes/instalar.sh .
 # Núcleo C++ (também no CI, Linux e Windows): testes, hash dos vetores do detmath e erro em ulp (pip install mpmath)
 tools/testar_nucleo.sh                    # --rapido = só g++ -O2; detalhes em engine/native/Makefile
 # Ferramentas na nuvem (versões e somas em tools/ambiente/versoes.env; Godot também no CI)
@@ -82,7 +86,7 @@ Versões fixadas: **Godot 4.7.2** (`4.7.2.stable.official.ed1daf0bf`), **Blender
 5. Plantas têm um modelo por estádio fenológico (ex.: muda, vegetativo, floração, frutificação, ponto de colheita), trocado pelo motor conforme o estado calculado.
 
 ## 7. Laço de trabalho
-ler `STATUS` e `MAPA_DO_PROJETO` → pegar o próximo passo do esforço da sessão → *branch* → chamar os agentes pela cadeia do esforço (documento 23 §5.2) → implementar → testar → PR → CI verde → *merge* → atualizar `STATUS`, `MAPA_DO_PROJETO` e `DECISOES` → próximo passo. Cada Release é testada no notebook pelo agente. Ao fim da sessão, avisar o usuário em poucas linhas.
+ler `STATUS` e `MAPA_DO_PROJETO` → pegar o próximo passo do esforço da sessão → *branch* → chamar os agentes pela cadeia do esforço (`PROTOCOLO.md` §2) → implementar → testar → PR com os relatórios dos agentes → CI verde → *merge* → atualizar `STATUS`, `MAPA_DO_PROJETO` e `DECISOES` → próximo passo. No fim de toda sessão, retrospectiva do time (`/retrospectiva`). O time evolui a cada sessão e as lições gerais voltam para a fonte do kit. Cada Release é testada no notebook pelo agente. Ao fim da sessão, avisar o usuário em poucas linhas.
 
 ## 8. Como falar com o usuário
 Português do Brasil; termos técnicos em inglês quando forem do jargão. Respostas numeradas, ponto a ponto, explicando o mecanismo de cada decisão ("use X porque é melhor" não serve). Passos bem separados, sem escrita compacta. Ele conhece LLMs; não explique IA. Ele chama o assistente de "Claudinho".
