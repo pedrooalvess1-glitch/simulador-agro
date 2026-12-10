@@ -3,7 +3,7 @@
  "descricao": "Catálogo dos cinco cenários de referência sem cultura da Etapa V. Valor numérico é objeto com fonte (ID do registro) e local. Lacuna é objeto com lacuna e onde_procurar.",
  "convencoes": {
   "valor_derivado": "objeto com derivado, metodo e rotulo ([MODELO] ou [INFERÊNCIA])",
-  "situacao": "recomendado (dado na fonte e solo nu) ou a_validar_usuario (pergunta P1 aberta)",
+  "situacao": "recomendado (dado na fonte e solo nu) ou a_validar_usuario (aguarda a resposta do usuário)",
   "serie_climatica": "decisão 80: célula de 0,1° da BR-DWGD que contém o ponto"
  },
  "metricas_de_referencia": {
@@ -71,9 +71,7 @@
     "falha_de_registro": {
      "fonte": "AGRARIA-2015-SILVA",
      "local": "texto, Resultados e Discussão (p. 298), frase sobre a Fig. 6",
-     "inicio": "2012-03-15",
-     "fim": "2012-06-06",
-     "descricao": "o artigo diz que existe falha de registro por problemas técnicos do equipamento nesse intervalo; o texto não separa a parcela descoberta da parcela com cobertura natural; a Fig. 6 (p. 299) mostra o vazio na série"
+     "remissao": "o intervalo e o que o texto diz dele estão na nota do registro (fontes.json, AGRARIA-2015-SILVA)"
     }
    },
    "classe_de_solo": {
@@ -140,7 +138,7 @@
      },
      "forma_do_dado": "figura",
      "fonte": "AGRARIA-2015-SILVA",
-     "local": "Fig. 6 (p. 299; parcelas PCN e PD no mesmo gráfico, janeiro de 2012 a maio de 2013), Fig. 7B (p. 299; 2012), Fig. 9B (p. 300; 2013); correlações nas Figs. 8B (p. 299) e 10B (p. 301)",
+     "local": "Fig. 6 (p. 299; parcelas PCN e PD no mesmo gráfico, janeiro de 2012 a maio de 2013; é a única figura com a série medida da parcela descoberta em 2012), Fig. 9B (p. 300; 2013); correlações nas Figs. 8B (p. 299) e 10B (p. 301); a Fig. 7B não entra (nota do registro)",
      "ressalva_unidade": "o eixo das Figs. 6, 7 e 9 é em g/g, enquanto a Eq. 2 (p. 296) define θ em m3 m-3 e a Tabela 4 (p. 297) usa 'cm cm-1' para θr e θs; o texto não diz como a umidade medida em g/g foi comparada com o θ simulado (a Tabela 1, p. 295, dá a densidade do solo por horizonte, mas o artigo não afirma que a conversão foi feita)"
     },
     {
@@ -176,10 +174,7 @@
      "valor": 49.5,
      "unidade": "m2",
      "fonte": "AGRARIA-2015-SILVA",
-     "local": "texto, Área de estudo (p. 295)",
-     "derivado": true,
-     "metodo": "produto de 4,5 m por 11,0 m da parcela de solo descoberto (valor impresso no registro como 49,5 m2)",
-     "rotulo": "[INFERÊNCIA]"
+     "local": "texto, Área de estudo (p. 295): 'perfazendo uma área de 49,5 m²' para as parcelas de 4,5 m por 11,0 m"
     },
     "depth_m": {
      "lacuna": "profundidade da camada do modelo para este solo",
@@ -199,7 +194,7 @@
     },
     "theta_initial": {
      "lacuna": "umidade inicial em 01/01/2012",
-     "onde_procurar": "o artigo inicializou o Hydrus-1D com a primeira leitura da sonda TDR (p. 297) sem dar o valor; ler o primeiro ponto da Fig. 6 ou 7B (em g/g) por digitalização; entra como [INFERÊNCIA]"
+     "onde_procurar": "o artigo inicializou o Hydrus-1D com a primeira leitura da sonda TDR (p. 297) sem dar o valor; ler o primeiro ponto da Fig. 6 (em g/g, curva da parcela descoberta) por digitalização; entra como [INFERÊNCIA]"
     },
     "curve_number": {
      "lacuna": "curva-número da parcela",
@@ -287,28 +282,28 @@
      "ks_cm_dia": 180,
      "tortuosidade_I": 0.5,
      "metodo": "calibração do Hydrus-1D com os dados de TDR a 20 cm (p. 297)",
-     "observacao": "θr e θs saem na Tabela 4 e no texto com a unidade 'cm cm-1'; a Tabela 4 não dá unidade para alfa_vG; valores calibrados e não medidos, ajustados aos mesmos dados de TDR da validação, então não são independentes deles; a Tabela 4 dá Ks de 200 cm/dia para a cobertura natural"
+     "observacao": "θr e θs saem na Tabela 4 e no texto com a unidade 'cm cm-1'; a Tabela 4 não dá unidade para alfa_vG; valores calibrados e não medidos; a calibração usou os dados de TDR de 2012 (p. 297) e a validação de 2013 usou os parâmetros de 2012 (p. 300), então os parâmetros não são independentes dos dados de 2012 e são independentes dos de 2013; a Tabela 4 dá Ks de 200 cm/dia para a cobertura natural"
     }
    },
    "situacao": "recomendado",
    "risco": {
     "nivel": "médio",
     "motivos": [
-     "umidade observada só em figuras (Figs. 6, 7B e 9B), em g/g, sem conversão declarada para m3 m-3; exige digitalização",
-     "falha de registro de 15/03 a 06/06/2012 (p. 298), dentro do ano de calibração",
+     "umidade observada só em figuras (Figs. 6 e 9B), em g/g, sem conversão declarada para m3 m-3; exige digitalização",
+     "falha de registro dentro do ano de calibração (ver falha_de_registro)",
      "coordenadas derivadas de UTM com zona e datum supostos",
-     "parâmetros hidráulicos da Tabela 4 são calibrados com os mesmos dados de TDR; a Tabela 3 é ajuste de laboratório com unidade da Fig. 4 não declarada",
+     "parâmetros hidráulicos da Tabela 4 são calibrados com os dados de TDR de 2012; a Tabela 3 é ajuste de laboratório com unidade da Fig. 4 não declarada",
      "o artigo escreve distrófico (Fig. 4) e eutrófico (Tabela 1) para o mesmo Argissolo Amarelo",
      "série de 20 cm de TDR é uma profundidade só; o balanço do modelo é de uma camada"
     ]
    },
    "pendencias": [
     "confirmar zona UTM e datum da unidade experimental (o artigo não informa, p. 294; zona 24 S é a única possível em terra, conta do revisor-dominio)",
-    "decidir a conversão da umidade em g/g (Figs. 6, 7B e 9B) para m3 m-3 antes de comparar com o balanço do modelo; o artigo não a declara",
+    "decidir a conversão da umidade em g/g (Figs. 6 e 9B) para m3 m-3 antes de comparar com o balanço do modelo; o artigo não a declara",
     "derivar theta_fc e theta_wp: o artigo não dá o método nem as tensões; escolha do especialista-dominio, rotulada",
     "altitude da parcela ausente no artigo; obter de modelo de elevação com a fonte registrada",
     "extrair a série da célula da BR-DWGD (motivo: o shell da sessão não alcança a BR-DWGD; extração no V2 ou por tarefa do usuário)",
-    "digitalizar as Figs. 6, 7B e 9B (motivo: digitalização de figura entra no esquema 2 antes do V4 (decisão 82))"
+    "digitalizar as Figs. 6 e 9B (motivo: digitalização de figura entra no esquema 2 antes do V4 (decisão 82))"
    ]
   },
   {
@@ -650,10 +645,11 @@
       "paineis": [
        "Lis 2, dias 262 a 279 (p. 61)"
       ],
-      "observacao": "a legenda diz 'lisímetros 1 e 2', mas a figura tem um painel só, do Lis 2"
+      "observacao": "a legenda diz 'lisímetros 1 e 2', mas a figura tem um painel só, do Lis 2",
+      "efeito_dos_erros_de_dia": "a Tabela 4 (p. 45) imprime a chuva de 0,7 mm no dia 269 e o Apêndice 1 (p. 95) a põe no dia 270, com mais 0,1 mm no dia 271; a irrigação de 5,83 mm do dia 271 está no texto (p. 58) e não na Tabela 4; o filtro 'sem chuva nem irrigação no dia anterior' muda dentro desta janela conforme a fonte usada (nota do registro, USP-2005-QUAGLIA)"
      }
     ],
-    "metodo_das_datas": "datas derivadas do dia do ano de 2003 (ano não bissexto) [INFERÊNCIA]; conferidas contra a Tabela 4 (p. 45), em que 11/07 é o dia 192",
+    "metodo_das_datas": "datas derivadas do dia do ano de 2003 (ano não bissexto) [INFERÊNCIA], pelo calendário; a Tabela 4 (p. 45) tem erros de dia do ano em quatro linhas (nota do registro, USP-2005-QUAGLIA), e as datas das janelas não dependem dessas linhas",
     "observacao_das_janelas": "o texto da p. 57 diz que as duas janelas são períodos sem interferência da drenagem, e a mesma seção atribui os valores dos dias 263 e 267 a irrigação e drenagem; a janela 192 a 218 é anterior à proteção lateral do dia 252, e o texto da p. 43 cita possível interferência da radiação na lateral do lisímetro antes dela; o texto da p. 57 põe os 15,5 mm de chuva no dia 192 e a Tabela 4 (p. 45) os põe em 10/07 (dia 191); as duas janelas terminam antes do desnível do Lis 1 em 07/10/2003 (dia 280, p. 44)"
    },
    "classe_de_solo": {
@@ -694,8 +690,8 @@
    "condicao_sem_cultura": {
     "fonte": "USP-2005-QUAGLIA",
     "local": "texto, seção 4.3 (pp. 43 a 45) e Tabela 4 (p. 45)",
-    "descricao": "superfície do solo exposta nos lisímetros. Em 09/09/2003 (dia 252) entrou proteção lateral com sombrite e palha seca de grama na superfície (p. 43). Em 15/10/2003 (dia 288) lona e palha cobriram os lisímetros para parar a evaporação durante a irrigação (pp. 44 e 45). A Tabela 4 (p. 45) imprime a retirada em 20/10/03 com dia do ano 294. Excluir essa janela da comparação.",
-    "observacao_data": "conferido no PDF (imagem da p. 45): a Tabela 4 imprime '20/10/03' e '294'; na própria tabela 15/10/03 é o dia 288 e 23/09/03 é o dia 266, o que dá 20/10 como dia 293; a fonte é inconsistente em um dia e o corpo do texto não repete a data da retirada; data e dia ficam como a fonte escreve, sem conversão; as janelas das Figs. 16 e 17 terminam no dia 279, antes da lona (dia 288), então a diferença não afeta essas janelas"
+    "descricao": "superfície do solo exposta nos lisímetros. Em 09/09/2003 (dia 252) entrou proteção lateral com sombrite e palha seca de grama na superfície (p. 43). Em 15/10/2003 (dia 288) lona e palha cobriram os lisímetros para parar a evaporação durante a irrigação (pp. 44 e 45). A Tabela 4 (p. 45) registra a retirada em 20/10/03. Excluir essa janela da comparação.",
+    "observacao_data": "a Tabela 4 tem quatro dias do ano impressos errados, entre eles o da retirada da lona, e o Apêndice 1 (p. 95) segue o calendário (nota do registro, USP-2005-QUAGLIA); data e dia ficam como a fonte escreve, sem conversão; a retirada da lona fica fora das janelas das Figs. 16 e 17, que terminam no dia 279, e os outros erros mudam a janela de 262 a 279 (ver efeito_dos_erros_de_dia)"
    },
    "variaveis_observadas": [
     {
@@ -962,7 +958,7 @@
     },
     "depth_m": {
      "lacuna": "profundidade da camada de solo do modelo",
-     "onde_procurar": "a dissertação não diz a espessura do solo dentro do tanque. Fatos da fonte: o tanque tem 0,80 m de profundidade com fundo cônico (seção 3.5, p. 26); o fundo cônico leva uma camada de 0,30 m de pedras de argila expandida, com manta geotêxtil entre a argila e o solo (seção 3.6, p. 27); o texto não diz se os 0,30 m estão dentro ou além dos 0,80 m; a CAD de 75 mm vale para solo de 0,5 m (seção 3.3, pp. 24 e 25); a Tabela 1 (p. 25) caracteriza o solo de 0 a 0,80 m em camadas e as 8 camadas de 0,10 m do perfil original foram recompostas no lisímetro (seção 3.4, p. 25). Por isso 0,8 m não se sustenta como depth_m e a escolha da camada do modelo é do especialista-dominio [VERIFICAR NA FONTE: espessura do solo no tanque]"
+     "onde_procurar": "a dissertação não diz a espessura do solo dentro do tanque, mas dá duas leituras: a seção 3.7 (p. 29) diz que cada lisímetro foi completado com o solo da área até cerca de 0,04 m da borda, com 115 kg de solo a cada 0,10 m, e a p. 46 analisa a massa do lisímetro para 0 a 0,50 m; as duas apontam para cerca de 0,5 m de solo [INFERÊNCIA]. Fatos da fonte: o tanque tem 0,80 m de profundidade com fundo cônico (seção 3.5, p. 26); o fundo cônico leva uma camada de 0,30 m de pedras de argila expandida, com manta geotêxtil entre a argila e o solo (seção 3.6, p. 27); o texto não diz se os 0,30 m estão dentro ou além dos 0,80 m; a CAD de 75 mm vale para solo de 0,5 m (seção 3.3, pp. 24 e 25); a Tabela 1 (p. 25) caracteriza o solo de 0 a 0,80 m em camadas e as 8 camadas de 0,10 m do perfil original foram recompostas no lisímetro (seção 3.4, p. 25). Por isso 0,8 m não se sustenta como depth_m e a escolha da camada do modelo é do especialista-dominio [VERIFICAR: espessura do solo no tanque]"
     },
     "capacidade_de_agua_disponivel": {
      "valor": 75,
@@ -1070,7 +1066,7 @@
      "fonte": "PAB-2010-DALMAGO",
      "local": "Tabela 1 (p. 782)",
      "descricao": "14 períodos transcritos como impressos; as datas ISO só reescrevem o intervalo impresso com o ano do verão; colunas ND (dias avaliados), P ou IRRI (lâmina de chuva ou irrigação antes das medições), DIM (dias do início do período até o início efetivo da medição), IAF, Tm (temperatura média do ar) e Rg (radiação global média)",
-     "titulos_trocados": "a Tabela 1 imprime os títulos de irrigação trocados em relação ao texto da p. 782, à Tabela 2 (p. 784), à Tabela 3 (p. 785) e à legenda da Fig. 1 (p. 787); em 'irrigacao_adotada' vale o texto; as datas dos 14 períodos coincidem com as linhas da Tabela 2",
+     "titulos_trocados": "a Tabela 1 imprime os títulos de irrigação trocados (nota do registro, PAB-2010-DALMAGO); em 'irrigacao_adotada' vale o texto",
      "periodos": [
       {
        "periodo": "7 a 19/12/2001",
@@ -1376,7 +1372,7 @@
        "26/12/2002 a 09/01/2003 (E e F)",
        "24/01/2003 a 04/02/2003 (G e H)"
       ],
-      "paineis": "esquerda com plantas (CP), direita sem plantas (SP); PD e PC em cada painel; asterisco indica diferença significativa a 5% pelo teste t",
+      "paineis": "esquerda com plantas (CP), direita sem plantas (SP), como mostram as legendas dentro dos gráficos; a legenda impressa da figura (p. 787) diz 'direita e esquerda, respectivamente' e contradiz os gráficos; PD e PC em cada painel; asterisco indica diferença significativa a 5% pelo teste t",
       "observacao": "quatro dos dez períodos sem irrigação"
      },
      "tabela_2_transcrita": {
@@ -1848,7 +1844,6 @@
      "a variável é a evaporação acumulada por período (Tabela 2); a taxa diária está só na Fig. 1, que plota quatro dos dez períodos sem irrigação",
      "o tratamento SP com PC isolado existe na Tabela 2 em cinco períodos; nos demais há médias que misturam tratamentos",
      "o monólito é de 15 cm, mais raso que a camada do modelo de uma camada",
-     "a Tabela 1 imprime os títulos de irrigação trocados; texto, Tabelas 2 e 3 e Fig. 1 concordam entre si",
      "o microlisímetro superestima em média 11% o lisímetro de pesagem, medido sob milho (p. 783), sem validação em solo sem plantas"
     ]
    },
@@ -2214,6 +2209,8 @@
     "pergunta": "O cenário da Amazônia usa o km 77 só nos períodos sem cultura, com a primeira janela bare (cerca de 100 dias) como padrão? Recomendado: sim.",
     "resposta": "aprovada a recomendação: km 77 só nos períodos sem cultura, com a primeira janela bare (cerca de 100 dias) como padrão",
     "data": "2026-12-10",
+    "decisao": "docs/DECISOES.md, decisão 84",
+    "condicao_da_janela_padrao": "a janela padrão vale depois de conferida a coluna de cobertura do CSV (ver condicao_sem_cultura.ressalva)",
     "registro": "resposta do usuário repassada pelo orquestrador no pedido do passo V1",
     "situacao_apos_a_resposta": "recomendado pelo critério do campo situacao (dado na fonte, solo nu nos períodos bare); o risco alto continua declarado"
    }
