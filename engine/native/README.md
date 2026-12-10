@@ -71,21 +71,22 @@ O run cobre só os dias de `start_date` a `end_date`. O `weather_sha256` é conf
 |---|---|---|---|
 | `date` | AAAA-MM-DD | dias consecutivos | Dia do ano da astronomia |
 | `pr` | mm/dia | ≥ 0 | Chuva do dia |
-| `Tmax` | °C | finita, ≥ `Tmin` | ET0 |
+| `Tmax` | °C | finita, ≥ `Tmin` (ver item 8 da ligação) | ET0 |
 | `Tmin` | °C | finita | ET0 |
 | `Rs` | MJ m⁻² dia⁻¹ | ≥ 0 | ET0 |
-| `RH` | %, média diária | 0 a 100 | ea pela Eq. 19 do FAO-56. Qual média diária a grade dá ainda está [VERIFICAR NA FONTE] |
+| `RH` | %, média diária | 0 a 100 | ea pela Eq. 19 do FAO-56. Tratada como a RHmean da Eq. 19 [MODELO], a validar no V4 |
 | `u2` | m/s a 2 m | ≥ 0 | ET0 |
 | `ETo` | mm/dia, opcional | finita | Só copiada para `eto_grade_mm`, para comparação |
 
 **Ligação dos modelos.** O executável não acrescenta modelo nem número agronômico.
-1. ea vem da RH pela Eq. 19 do FAO-56. A Eq. 19 pede a RHmean, média de RHmax e RHmin. A base da RH da grade está [VERIFICAR NA FONTE].
+1. ea vem da RH pela Eq. 19 do FAO-56. A Eq. 19 pede a RHmean, média de RHmax e RHmin. A RH da grade é tratada como a RHmean [MODELO], a validar no V4 contra estação do INMET. O IJOC-2022-XAVIER §2.2 (p. 2-3) lê os dados diários da API do INMET (642 estações convencionais e 610 automáticas) e da ANA. O controle de qualidade só tira valores fora de faixa e faz teste visual de homogeneidade. A RH é interpolada por ADW (§3, Tabela 7). O artigo não diz qual média diária é a RH. A versão da grade citada pelo autor é a v_3.2.4, de 1961-01-01 a 2025-12-31.
 2. ET0 vem da cadeia diária `fao56::et0_day` com G = 0 (Eq. 42).
 3. A evaporação potencial é `kc_max` × ET0. É o Ke da Eq. 71 com Kcb = 0 e few = 1, aplicado à ET0 como no texto da Eq. 77. O Kc max é o da Eq. 72. Em solo nu a Eq. 72 dá Kc max = 1,20 (FAO-56 cap. 7, Exemplo 31). O Exemplo 35 mostra a Eq. 72 com h = 0,30 m.
 4. O dreno de evaporação usa p = REW/TEW, com TEW = (`theta_fc` − `theta_dry`) × `depth_m` × 1000 mm. É a forma do TEW da Eq. 73 com a camada inteira no lugar do Ze. A camada inteira faz o papel da camada evaporante [MODELO] (decisão 73; `BASE_MODELOS` §10, linha 21).
 5. O Kr usa a água do início do dia, antes da chuva do dia. É a opção de chuva tarde no dia das notas do Exemplo 35 do FAO-56 [MODELO]. O `water` não muda nesta ligação.
 6. A chuva é o `pr` da série, dividida pelo CN do núcleo.
 7. ET0 negativa para o run com código 3, porque o balanço de uma camada não tem condensação. O FAO-56 cap. 3 diz que o Rn de 24 h é quase sempre positivo. A frequência no Brasil fica para o V4. A regra definitiva vem antes do passo V4.
+8. Tmax menor que Tmin é recusado com código 2. A grade não garante Tmax ≥ Tmin porque interpola cada uma em separado (IJOC-2022-XAVIER §2.2 e §3). O controle de qualidade da grade não tem essa regra. A frequência desses dias nas células dos cinco cenários é medida no V4.
 
 **CSV de saída, formato 1.** Cabeçalho, uma linha por dia e fim de linha LF. Os números saem com `std::to_chars` em notação fixa com 6 casas (`kDecimals`), sem locale. As colunas em mL são os inteiros do ledger da célula.
 

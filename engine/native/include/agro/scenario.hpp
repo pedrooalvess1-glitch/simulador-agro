@@ -2,9 +2,12 @@
 // weather series, run by the core models and written as a daily CSV (MAPA_DO_PROJETO, step V2).
 //
 // This file only wires existing models; it adds no model and no agronomic number:
-//   - ea from the daily mean relative humidity, FAO-56 Eq. 19 (fao56::ea_from_rh_mean). Which
-//     daily mean the grid's RH is (FAO-56 defines RHmean as (RHmax + RHmin)/2) is
-//     [VERIFICAR NA FONTE] in IJOC-2022-XAVIER.
+//   - ea from the daily mean relative humidity, FAO-56 Eq. 19 (fao56::ea_from_rh_mean). The grid's
+//     RH is treated as the RHmean of Eq. 19, (RHmax + RHmin)/2 [MODELO], to be validated in V4
+//     against an INMET station. IJOC-2022-XAVIER sec. 2.2 (p. 2-3) takes the daily data from the
+//     INMET API and ANA, quality control only removes out-of-range values (no Tmax >= Tmin rule,
+//     no RH range) and RH is interpolated by ADW (sec. 3, Table 7); the paper does not say which
+//     daily mean the RH is.
 //   - ET0 by FAO Penman-Monteith with the daily chain fao56::et0_day and G = 0 (FAO-56 Eq. 42).
 //   - Potential soil evaporation E_pot = Ke * ET0 with Ke = Kr * Kc max (FAO-56 Eqs. 71 and 77
 //     with Kcb = 0 and few = 1, bare soil wholly exposed and wetted). Kc max is Eq. 72 and comes
@@ -48,10 +51,12 @@
 //   column  unit                 range
 //   date    YYYY-MM-DD           consecutive days
 //   pr      mm/day               >= 0
-//   Tmax    degC                 finite, >= Tmin
+//   Tmax    degC                 finite, >= Tmin (the grid interpolates Tmax and Tmin
+//                                separately, IJOC-2022-XAVIER sec. 2.2 and 3, so it does not
+//                                guarantee it; refused with exit code 2; frequency measured in V4)
 //   Tmin    degC                 finite
 //   Rs      MJ m-2 day-1         >= 0
-//   RH      %, daily mean        [0, 100]  (which mean: [VERIFICAR NA FONTE])
+//   RH      %, daily mean        [0, 100]  (treated as RHmean [MODELO], validate in V4)
 //   u2      m/s at 2 m           >= 0
 //   ETo     mm/day (optional)    finite; only copied to eto_grade_mm for comparison
 //
