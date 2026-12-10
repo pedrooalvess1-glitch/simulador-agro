@@ -9,7 +9,9 @@
 //     out-of-range values (ranges for pr, Rs, u2, Tmax and Tmin; none listed for RH; no
 //     Tmax >= Tmin rule) and RH is interpolated by ADW (sec. 3.4, p. 10; Table 7, p. 11); the
 //     paper does not say which daily mean the RH is. Grid version v_3.2.4 (to 2025-12-31) comes
-//     from the author's page, not from the paper.
+//     from the author's page, not from the paper
+//     The paper pages cited come from the Scribd copy's headers and are pending confirmation in
+//     the Wiley PDF, as the registry says.
 //   - ET0 by FAO Penman-Monteith with the daily chain fao56::et0_day and G = 0 (FAO-56 Eq. 42).
 //   - Potential soil evaporation E_pot = Ke * ET0 with Ke = Kr * Kc max (FAO-56 Eqs. 71 and 77
 //     with Kcb = 0 and few = 1, bare soil wholly exposed and wetted). Kc max is Eq. 72 and comes
@@ -53,10 +55,14 @@
 //   column  unit                 range
 //   date    YYYY-MM-DD           consecutive days
 //   pr      mm/day               >= 0
-//   Tmax    degC                 finite, >= Tmin (Tmax and Tmin each have their own
-//                                interpolation (IDW with altitude adjustment, IJOC-2022-XAVIER
-//                                sec. 3.3.3 and 3.4.1) and the paper mentions no coherence
-//                                check between them, so the grid does not guarantee it; refused with exit code 2; frequency measured in V4)
+//   Tmax    degC                 finite, >= Tmin; refused with exit code 2. The paper mentions
+//                                no Tmax >= Tmin check [INFERENCE]. Tmax and Tmin use the same
+//                                IDW with altitude adjustment (sec. 3.3.3 and 3.4.1), but Table 1
+//                                gives 7,912,498 Tmax and 7,926,479 Tmin values after the check,
+//                                so the station set may differ by day and the order may break
+//                                [INFERENCE]. The frequency is measured in V4 outside
+//                                run_scenario, on the cell's series, because the executable
+//                                refuses the whole series; the final rule comes before V4
 //   Tmin    degC                 finite
 //   Rs      MJ m-2 day-1         >= 0
 //   RH      %, daily mean        [0, 100]  (treated as RHmean [MODELO], validate in V4)
