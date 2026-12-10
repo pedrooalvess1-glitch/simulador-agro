@@ -885,7 +885,7 @@ TEST("QA-2 FAO-56 Exemplo 35: TEW = 18 mm, REW = 8 mm e o Kr da Eq. 74 nos De pu
 }
 
 TEST("QA-2 FAO-56 Exemplo 35: na secagem do cenário com o solo do exemplo o Kr diário é o da Eq. 74 sobre a depleção do início do dia") {
-  // 25 dry days, Kc max = 1.20 (Examples 31 and 35), theta_initial = theta_FC (De = 0, as after the wetting of day 1).
+  // 25 dry days, Kc max = 1.20 (FAO-56 Example 31); soil and drying as in Example 35; theta_initial = theta_FC (De = 0, as after the wetting of day 1).
   std::string dry = kHeader;
   Date d{2024, 3, 1};
   for (int i = 0; i < 25; ++i, d = next_day(d)) dry += format_date(d) + ",0,32,21,20,60,2\n";
