@@ -705,8 +705,8 @@
       "valor": 0.8,
       "unidade": "m",
       "fonte": "USP-2005-QUAGLIA",
-      "local": "descrição do lisímetro (seção de materiais e métodos; página não confirmada)",
-      "observacao": "profundidade do tanque do lisímetro"
+      "local": "seção 3.5 (Conjunto Lisimétrico), p. 26: reservatórios de aço inoxidável 'com 1,0 m de diâmetro e 0,80 m de profundidade, com fundo cônico e dreno'",
+      "observacao": "profundidade do tanque do lisímetro; o fundo cônico leva uma camada de 0,30 m de argila expandida (seção 3.6, p. 27), então o tanque de 0,80 m não é só solo"
      },
      "metodo": "dois lisímetros de pesagem (Lis 1 e Lis 2) com célula de carga para massa e outra para drenagem; evaporação por diferença de massa à meia-noite",
      "resolucao": {
@@ -961,11 +961,8 @@
      "rotulo": "[INFERÊNCIA]"
     },
     "depth_m": {
-     "valor": 0.8,
-     "unidade": "m",
-     "fonte": "USP-2005-QUAGLIA",
-     "local": "descrição do lisímetro (seção de materiais e métodos; página não confirmada)",
-     "observacao": "profundidade do tanque do lisímetro, diferente da profundidade de 0,5 m da CAD; adotá-la como camada do modelo é decisão do especialista-dominio"
+     "lacuna": "profundidade da camada de solo do modelo",
+     "onde_procurar": "a dissertação não diz a espessura do solo dentro do tanque. Fatos da fonte: o tanque tem 0,80 m de profundidade com fundo cônico (seção 3.5, p. 26); o fundo cônico leva uma camada de 0,30 m de pedras de argila expandida, com manta geotêxtil entre a argila e o solo (seção 3.6, p. 27); o texto não diz se os 0,30 m estão dentro ou além dos 0,80 m; a CAD de 75 mm vale para solo de 0,5 m (seção 3.3, pp. 24 e 25); a Tabela 1 (p. 25) caracteriza o solo de 0 a 0,80 m em camadas e as 8 camadas de 0,10 m do perfil original foram recompostas no lisímetro (seção 3.4, p. 25). Por isso 0,8 m não se sustenta como depth_m e a escolha da camada do modelo é do especialista-dominio [VERIFICAR NA FONTE: espessura do solo no tanque]"
     },
     "capacidade_de_agua_disponivel": {
      "valor": 75,
@@ -978,7 +975,7 @@
       "fonte": "USP-2005-QUAGLIA",
       "local": "seção 3.3 (Solo), pp. 24 e 25: solo 'com 0,5 m de profundidade'"
      },
-     "observacao": "a CAD vale para 0,5 m de solo e não para o tanque de 0,8 m de depth_m; aplicar os 75 mm sobre 0,8 m reduz a água disponível em cerca de 37% (conta do revisor-dominio)"
+     "observacao": "a CAD vale para 0,5 m de solo e não para o tanque de 0,80 m (seção 3.5, p. 26), que leva 0,30 m de argila expandida no fundo (seção 3.6, p. 27); aplicar os 75 mm sobre 0,8 m reduz a água disponível em cerca de 37% (conta do revisor-dominio)"
     },
     "theta_fc": {
      "lacuna": "capacidade de campo",
@@ -2169,7 +2166,7 @@
     },
     "theta_fc": {
      "lacuna": "capacidade de campo",
-     "onde_procurar": "o artigo define a água disponível entre 33 kPa e 1500 kPa (p. 83) e plota a curva de retenção do km 77, média de três repetições, na Fig. 1 (p. 85; tensão de 0 a 1500 kPa, umidade de 0,29 a 0,43 m3 m-3); o texto da p. 84 tem uma frase truncada ('entre 1. a -33 kPa tem 0.42 m3.m-3 d'água na Flona, mas, só 0.38 no km 77') que não se usa como valor; os valores em 33 e 1500 kPa só saem por digitalização da Fig. 1 (motivo: digitalização de figura entra no esquema 2 antes do V4 (decisão 82)); a camada a que a curva se refere não está clara na legenda"
+     "onde_procurar": "o artigo define a água disponível entre 33 kPa e 1500 kPa (p. 83) e plota a curva de retenção do km 77, média de três repetições, na Fig. 1 (p. 85; tensão de 0 a 1500 kPa, umidade de 0,29 a 0,43 m3 m-3); o texto da p. 84 tem uma frase truncada ('entre 1. a -33 kPa tem 0.42 m3.m-3 d'água na Flona, mas, só 0.38 no km 77') que não se usa como valor; os valores em 33 e 1500 kPa só saem por digitalização da Fig. 1 (motivo: digitalização de figura entra no esquema 2 antes do V4 (decisão 82)); o texto da p. 84 diz que as curvas de retenção da Fig. 1 são 'da camada até 30cm' destes solos, e a Fig. 1 mostra a variação por camada do perfil (p. 83); a curva do km 77 plotada, média de três repetições, é tratada aqui como a da camada até 30 cm, conforme esse texto"
     },
     "theta_wp": {
      "lacuna": "ponto de murcha",
