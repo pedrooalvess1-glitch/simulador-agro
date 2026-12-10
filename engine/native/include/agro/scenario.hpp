@@ -5,9 +5,11 @@
 //   - ea from the daily mean relative humidity, FAO-56 Eq. 19 (fao56::ea_from_rh_mean). The grid's
 //     RH is treated as the RHmean of Eq. 19, (RHmax + RHmin)/2 [MODELO], to be validated in V4
 //     against an INMET station. IJOC-2022-XAVIER sec. 2.2 (p. 2-3) takes the daily data from the
-//     INMET API and ANA, quality control only removes out-of-range values (no Tmax >= Tmin rule,
-//     no RH range) and RH is interpolated by ADW (sec. 3, Table 7); the paper does not say which
-//     daily mean the RH is.
+//     ANA and INMET APIs (642 manual and 610 automatic stations), quality control only removes
+//     out-of-range values (ranges for pr, Rs, u2, Tmax and Tmin; none listed for RH; no
+//     Tmax >= Tmin rule) and RH is interpolated by ADW (sec. 3.4, p. 10; Table 7, p. 11); the
+//     paper does not say which daily mean the RH is. Grid version v_3.2.4 (to 2025-12-31) comes
+//     from the author's page, not from the paper.
 //   - ET0 by FAO Penman-Monteith with the daily chain fao56::et0_day and G = 0 (FAO-56 Eq. 42).
 //   - Potential soil evaporation E_pot = Ke * ET0 with Ke = Kr * Kc max (FAO-56 Eqs. 71 and 77
 //     with Kcb = 0 and few = 1, bare soil wholly exposed and wetted). Kc max is Eq. 72 and comes
@@ -51,9 +53,10 @@
 //   column  unit                 range
 //   date    YYYY-MM-DD           consecutive days
 //   pr      mm/day               >= 0
-//   Tmax    degC                 finite, >= Tmin (the grid interpolates Tmax and Tmin
-//                                separately, IJOC-2022-XAVIER sec. 2.2 and 3, so it does not
-//                                guarantee it; refused with exit code 2; frequency measured in V4)
+//   Tmax    degC                 finite, >= Tmin (Tmax and Tmin each have their own
+//                                interpolation (IDW with altitude adjustment, IJOC-2022-XAVIER
+//                                sec. 3.3.3 and 3.4.1) and the paper mentions no coherence
+//                                check between them, so the grid does not guarantee it; refused with exit code 2; frequency measured in V4)
 //   Tmin    degC                 finite
 //   Rs      MJ m-2 day-1         >= 0
 //   RH      %, daily mean        [0, 100]  (treated as RHmean [MODELO], validate in V4)
