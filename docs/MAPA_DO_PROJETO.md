@@ -95,7 +95,7 @@ flowchart LR
 
 O núcleo C++ não depende do Godot, então a base pode ser construída e validada antes da fase 1 (`CLAUDE.md` §3, regra 3).
 - [ ] **V1.** 🤖 `alto` Escolher os cinco cenários de referência (semiárido, Cerrado, Sudeste, Sul e Amazônia) com série climática real e dados observados de solo. A série vem da grade BR-DWGD. O semiárido já tem candidato (Pesqueira, PE, umidade por TDR a 20 cm em solo nu, só em figuras) [FONTE:AGRARIA-2015-SILVA]; as outras regiões ainda não. Os itens da fila com etapa V1 entram neste passo.
-- [ ] **V2.** 🤖 `alto` Executável de linha de comando do núcleo que roda um cenário sem cultura e grava as variáveis diárias em CSV.
+- [x] **V2.** 🤖 `alto` Executável `run_scenario` do núcleo que roda um cenário sem cultura e grava as variáveis diárias em CSV, no formato 1 (decisão 83, `engine/native/README.md`). Liga a astronomia, a ET0 e o balanço hídrico de uma camada sem mudar nenhum modelo.
 - [ ] **V3.** 🤖 `extra` Documento 22 com as métricas do Documentos 381 da Embrapa Cerrados (viés médio, raiz do erro quadrático médio, eficiência, índice d de Willmott e índice c) e limites de aceite por variável.
 - [ ] **V4.** 🤖 `alto` Validar astronomia e ET0 contra os limites do documento 22 (depois de V3).
 - [ ] **V5.** 🤖 `alto` Validar o balanço hídrico em solo nu contra os limites do documento 22 (depois de V3) e medir o efeito da camada evaporante (`BASE_MODELOS` §10, linha 21).
