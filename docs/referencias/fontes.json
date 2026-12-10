@@ -19,6 +19,7 @@
     "harvard.edu",
     "inria.fr",
     "nih.gov",
+    "ornl.gov",
     "planalto.gov.br",
     "redalyc.org",
     "sbcs-nrs.org.br",
@@ -28,7 +29,9 @@
     "tokisan.com",
     "upit.ro",
     "usda.gov",
-    "wiki.gg"
+    "usp.br",
+    "wiki.gg",
+    "zenodo.org"
   ],
   "fontes": [
     {
@@ -63,9 +66,14 @@
       "tipo": "Artigo",
       "ano": 2015,
       "url": "https://doi.org/10.5039/agraria.v10i2a4219",
-      "acesso": "2026-11-22",
+      "acesso": "2026-11-29",
       "licenca": "acesso aberto; licença do artigo não localizada; uso só por citação",
-      "notas": "Umidade diária por TDR a 20 cm em solo nu e caatinga, Argissolo Amarelo, Pesqueira-PE, 2012-2013. Dados só em figuras. Candidato ao cenário de referência do semiárido."
+      "notas": "Umidade por TDR (CS616, datalogger CR1000) a 20 cm em parcela de solo descoberto e em parcela de cobertura natural (caatinga), Argissolo Amarelo Distrófico típico (legenda da Fig. 4), Bacia do Mimoso, Pesqueira-PE. Coordenadas da 'unidade experimental' (p. 294): o artigo dá só UTM (E 0733983 e N 9071150), sem zona nem datum; supondo a zona 24 S e WGS-84, a conta dá cerca de latitude -8,397 e longitude -36,875 (valor derivado; o revisor-dominio refez a conta com o mesmo resultado, -8,3973 e -36,8751, e a zona 25 cairia no oceano). A estação climatológica automática fica em E 0735098 e N 9071400, com os rótulos de leste e norte trocados no texto. Parcela de solo descoberto de 4,5 m x 11,0 m (49,5 m2) no sentido do declive, declividade média de 5% (pp. 295 e 297); o texto só diz que foi mantida a parcela descoberta, sem dizer como. Período: 01/01/2012 a 31/05/2013 (2012 com 366 dias para calibração e 2013 com 151 dias para validação). O texto fala em monitoramento diário contínuo e usa valores médios (p. 295). Dados do solo nu só em figuras: Fig. 6 (umidade medida de PCN e solo descoberto, jan/2012 a mai/2013; p. 298 ou 299), Fig. 7B (medido e simulado, 2012, p. 299), Fig. 8B (correlação, 2012), Fig. 9B (medido e simulado, 2013, p. 300) e Fig. 10B (correlação, 2013, p. 301); precipitação e evapotranspiração potencial na Fig. 5 (p. 298). Candidato ao cenário de referência do semiárido. PDF direto, quando o doi.org falha: https://www.redalyc.org/pdf/1190/119039562020.pdf (Redalyc).",
+      "pendencias": [
+        "página da Fig. 6 (leituras divergem entre p. 298 e p. 299), eixos e unidade da umidade (m3 m-3 ou % vol.) não lidos na extração",
+        "zona UTM e datum das coordenadas da unidade experimental (p. 294); a conta de latitude e longitude é derivada e não vem do artigo",
+        "licença do artigo não declarada no texto lido (Redalyc se descreve como projeto de acesso aberto)"
+      ]
     },
     {
       "id": "AGRMET-2024-KIMBALL",
@@ -422,6 +430,21 @@
       ]
     },
     {
+      "id": "EMB-CNPS-2018-SIBCS",
+      "titulo": "Sistema Brasileiro de Classificação de Solos",
+      "autoria": "Santos, H. G. dos; Jacomine, P. K. T.; Anjos, L. H. C. dos; Oliveira, V. A. de; Lumbreras, J. F.; Coelho, M. R.; Almeida, J. A. de; Araujo Filho, J. C. de; Oliveira, J. B. de; Cunha, T. J. F. Embrapa, Brasília, DF, 5. ed. rev. e ampl., 356 p.",
+      "tipo": "Livro",
+      "ano": 2018,
+      "url": "https://www.infoteca.cnptia.embrapa.br/infoteca/handle/doc/1094003",
+      "acesso": "2026-11-29",
+      "licenca": "Registro da Infoteca-e marca acesso aberto e licença CC BY-NC-ND 4.0; a ficha do PDF traz '© Embrapa, 2018' com direitos reservados; uso só por citação",
+      "regiao": "Brasil",
+      "notas": "Edição vigente lida na Infoteca-e (PDF SiBCS2018ISBN9788570358004.pdf, 14,86 MB). Classifica até o 4º nível categórico e descreve 14 classes, de Argissolos a Vertissolos. O Anexo I (p. 342) correlaciona as classes com as classificações anteriores, mas a linha lida dá só o nível de ordem (Latossolos); a correspondência de LE e LV antigos com Latossolo Vermelho e Latossolo Vermelho-Amarelo não consta nessa linha. A ficha do PDF dá ISBN 978-85-7035-800-4 e o registro da Infoteca-e dá 978-85-7035-817-2 (ePub).",
+      "pendencias": [
+        "correspondência dos Latossolos antigos (LE, LV, LR) com as classes de 2018 no texto dos Latossolos; as classes dos cenários de referência foram dadas pelos autores originais com a sigla antiga"
+      ]
+    },
+    {
       "id": "EMB-CPAC-2021-DOC381",
       "titulo": "Inferência sobre as principais medidas estatísticas de avaliação e comparação de modelos: Rotina R",
       "autoria": "Malaquias, J. V. Embrapa Cerrados, Planaltina. Documentos 381",
@@ -491,6 +514,23 @@
       "acesso": "2026-11-23",
       "licenca": "Embrapa, acesso aberto; sem licença livre: direitos reservados pela Lei 9.610/1998",
       "notas": "P. 19: reatividade (RE) é o percentual do corretivo que reage em três meses; Tabela 2 com as taxas por fração. P. 20: RE = 0,2·F(10-20) + 0,6·F(20-50) + 1,0·F(<50), fração retida na peneira ABNT 10 com peso zero, taxas adotadas pela legislação (sem número da norma). P. 22: PRNT = PN·RE/100 e classes A (45-60%), B (60,1-75%), C (75,1-90%) e D (>90,1%). P. 15: PN mínimo de 67% para calcários."
+    },
+    {
+      "id": "ESPCIENT-2010-OLIVEIRAJUNIOR",
+      "titulo": "Comportamento anual da água no solo sob floresta natural e plantio de grãos em latossolo amarelo na região de Belterra-PA",
+      "autoria": "Oliveira Junior, R. C. de; Keller, M.; Crill, P. M.; Beldini, T. P.; Camargo, P. B. de. Espaço Científico 11(1/2):80-94, Santarém, 2010",
+      "tipo": "Artigo",
+      "ano": 2010,
+      "url": "https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/960374/1/Cosmep80.pdf",
+      "acesso": "2026-11-29",
+      "licenca": "'Direitos autorais reservados. Citação parcial permitida, com referência à fonte' (declaração no texto); uso só por citação",
+      "regiao": "Amazônia (km 77, Belterra, PA)",
+      "notas": "Local: km 77, a cerca de 18 km da Flona Tapajós (o artigo não diz a distância até Santarém); o artigo não dá coordenadas do km 77 (só da Flona, cerca de 02°25' a 03°00' S e 54°00' a 55°00' O). Solo: Latossolo Amarelo argiloso, com menos argila que o muito argiloso da Flona, em área de grãos (soja e arroz). Condição sem cultura: de agosto a outubro o campo ficou sem cultura e com o solo exposto (p. 89). Método: sensores FDR CS615 a 5, 15, 30, 50, 100 e 200 cm (o perfil B teve quatro profundidades); leitura dielétrica a cada 30 min, com coleta e análise semanal (p. 83); registro de 2 anos no km 77. Dados: Tabela 1 (p. 86) porosidade total, densidade e argila da Flona e do km 77; Fig. 3 (p. 88) umidade média anual por profundidade até 200 cm; Fig. 4 (p. 89) umidade volumétrica nas estações chuvosa e seca em seis profundidades (n = 48 semanas); Fig. 5 (p. 91) precipitação e evaporação mensais médias de 2003 a 2005 na Flona e no km 77.",
+      "pendencias": [
+        "a umidade só aparece em figuras e em médias semanais ou sazonais; não há série diária em tabela",
+        "o texto não diz o ano da janela de solo exposto; a chuva do km 77 só aparece mensal na Fig. 5",
+        "não está confirmado que a parcela de FDR é a mesma do tower de pastagem do ORNL-2010-LBACD03; não equiparar as coordenadas"
+      ]
     },
     {
       "id": "FAO-1998-FAO56",
@@ -631,7 +671,7 @@
       "url": "https://doi.org/10.1002/joc.7731",
       "acesso": "2026-11-22",
       "licenca": "dados CC BY 4.0 segundo o catálogo do GEE",
-      "notas": "BR-DWGD v3.2.4: grade diária de 0,1° de 1961-01-01 a 2025-12-31 com pr, Tmax, Tmin, Rs, UR, u2 e ETo; NetCDF, GEE e séries municipais (DataClimaBR).",
+      "notas": "BR-DWGD v3.2.4: grade diária de 0,1° de 1961-01-01 a 2025-12-31 com pr, Tmax, Tmin, Rs, UR, u2 e ETo; NetCDF, GEE e séries municipais (DataClimaBR). A versão v3.2.4 e o período até 2025-12-31 vêm da página do autor (https://sites.google.com/site/alexandrecandidoxavierufes/brazilian-daily-weather-gridded-data), conferida em 2026-11-29 pelo revisor-dominio, e não do artigo de 2022 (1961-2020).",
       "pendencias": [
         "licença não declarada na página do autor"
       ]
@@ -809,6 +849,59 @@
       "notas": "A URL é o índice oficial da Parte 630, que leva ao capítulo 10 (edição de julho de 2004). Eq. 10-9, p. 10-3: Q = (P − Ia)²/(P − Ia + S). Eq. 10-1, p. 10-2: Q = 0 se P ≤ Ia. Eq. 10-10, p. 10-3: Ia = 0,2·S. Eq. 10-12 e 10-13, p. 10-4: CN = 1000/(10 + S), com S em polegadas, e forma métrica S = 25400/CN − 254 (mm). Exemplos 10-1 e 10-2, p. 10-9 e 10-10: P = 4,3 pol, CN 55/74/88 dão Q = 0,65/1,82/3,01 pol.",
       "pendencias": [
         "a forma métrica da Eq. 10-13 saiu ilegível na extração do texto; conferida pela Eq. 10-12 multiplicada por 25,4 e pelos Exemplos 10-1 e 10-2"
+      ]
+    },
+    {
+      "id": "ORNL-2010-LBACD03",
+      "titulo": "LBA-ECO CD-03 Flux-Meteorological Data, km 77 Pasture Site, Para, Brazil: 2000-2005",
+      "autoria": "Fitzjarrald, D. R.; Sakai, R. K. ORNL DAAC, Oak Ridge, Tennessee, 2010. doi:10.3334/ORNLDAAC/962",
+      "tipo": "Base de dados",
+      "ano": 2010,
+      "url": "https://daac.ornl.gov/LBA/guides/CD03_Pasture_Flux.html",
+      "acesso": "2026-11-29",
+      "licenca": "Licença não localizada no guia; a página cita a LBA Data and Publication Policy para baixas de mar/2010 a fev/2015; uso só por citação",
+      "regiao": "Amazônia (km 77 da BR-163, Santarém, PA)",
+      "notas": "Local: pastagem no km 77 da BR-163, ao sul de Santarém-PA, latitude -3,0202 e longitude -54,89425 (WGS-84); altitude e tipo de solo não constam no guia. Histórico: pastagem em set/2000; em nov/2001 queimada, arada e plantada com arroz de sequeiro, seguida de rotação de arroz, soja, pousio e solo nu. Períodos 'bare' (dia juliano e ano): 319/2001 a 54/2002; 355/2002 a 1/2003; 126 a 134/2003; 2 a 13/2004; 95 a 121/2004; 83 a 90/2005. Resolução: médias de 30 min em GMT (local = GMT-4), ausente = -9999. Variáveis de solo: Ts_1 a Ts_5 (°C, 0,14; 0,24; 0,50; 1,5 e 2,0 m), G_1 e G_2 (W m-2, 0,19 e 1,0 m) e Fsoil (m3 m-3, 0,29 m; sensor CS615); chuva em 'precip' (mm, pluviômetro TE525m perto do solo). Dados em cinco CSV, um por ano de 2001 a 2005 (CD-03_Pasture_CO2_Fluxes_Km77_Para_YYYY.csv).",
+      "pendencias": [
+        "a seção de métodos do guia lista profundidades diferentes das colunas (0,10 m para temperatura e 0,3 m para umidade e fluxo de calor); conferir a profundidade de Fsoil no arquivo",
+        "o guia não diz o número de registros por arquivo nem descreve o solo; a classe do solo precisa de outra fonte",
+        "os períodos 'bare' são curtos, exceto o primeiro (cerca de 100 dias); conferir no CSV a coluna de cobertura antes de escolher a janela",
+        "os arquivos CSV não foram abertos; o shell não alcança o ORNL DAAC"
+      ]
+    },
+    {
+      "id": "PAB-1980-ESPINOZA",
+      "titulo": "Variação do regime hídrico em dois solos sob cerrados LVE e LVA em função da cobertura vegetal",
+      "autoria": "Espinoza, W.; Azevedo, J. A. de; Reis, A. E. G. dos. Pesquisa Agropecuária Brasileira 15(3):283-295, jul. 1980 (Embrapa CPAC)",
+      "tipo": "Artigo",
+      "ano": 1980,
+      "url": "https://apct.sede.embrapa.br/pab/article/download/16566/10841/71952",
+      "acesso": "2026-11-29",
+      "licenca": "PDF de acesso livre no site da revista; nenhuma licença ou aviso de direitos no texto; uso só por citação",
+      "regiao": "Cerrado (Planaltina, DF)",
+      "notas": "Local: Embrapa CPAC, Planaltina-DF; o artigo não dá coordenadas nem altitude (rodapé p. 283 só traz caixa postal e CEP). Solos: LVE (Latossolo Vermelho-Escuro, textura média a argilosa, declive de 3 a 5%) e LVA (Latossolo Vermelho-Amarelo, textura média, declive de 0 a 5%); caracterização física e química na Tabela 1 (p. 285). Condição sem cultura: parcela nua de cerca de 20 m x 10 m, limpa à mão da vegetação rasteira de Cerrado (p. 285, repetido na p. 288); o LVA só foi estudado nu. Método: tensiômetros em duas baterias por parcela, a 5, 10, 20, 30, 50, 75, 90 e 120 cm, com leituras diárias no veranico de 23/02 a 05/03/1979 (p. 288); 'sem irrigação suplementar' vale para os tratamentos com tensiômetro, e a fonte não o diz da parcela nua; umidade gravimétrica diária em 0-15, 15-30, 30-45, 45-60, 60-90 e 90-120 cm; potencial em bar. Período: estação chuvosa 1978/1979 (dez/1978 a mar/1979; período do estudo na p. 284). Dados em figuras: Fig. 6 (p. 287) potencial matricial em função da profundidade no LVE nu; Fig. 7 (p. 288) o mesmo no LVA nu; Fig. 2 (p. 286) chuva nas estações Principal (LVE) e Chapada (LVA); Figs. 3 e 4 (p. 286) calibração potencial x umidade; Fig. 5 (p. 287) densidade do solo. Não há temperatura, radiação, vento nem chuva em tabela.",
+      "pendencias": [
+        "leitura feita por extração de texto; eixos, unidades e datas das Figs. 6 e 7 não foram legíveis, então o passo de tempo plotado (diário ou periódico) não está confirmado",
+        "o texto não deixa claro se as leituras diárias de 23/02 a 05/03/1979 (p. 288) também valem para a parcela nua; a p. 289 só comenta as quedas de potencial na parcela nua quando a chuva cessa",
+        "chuva diária só em figura (Fig. 2, p. 286); a série climática vem da grade BR-DWGD na célula do ponto, e as coordenadas da estação precisam de outra fonte"
+      ]
+    },
+    {
+      "id": "PAB-2010-DALMAGO",
+      "titulo": "Evaporação da água na superfície do solo em sistemas de plantio direto e preparo convencional",
+      "autoria": "Dalmago, G. A.; Bergamaschi, H.; Krüger, C. A. M. B.; Bergonci, J. I.; Comiran, F.; Heckler, B. M. M. Pesquisa Agropecuária Brasileira 45(8):780-790, ago. 2010",
+      "tipo": "Artigo",
+      "ano": 2010,
+      "url": "https://apct.sede.embrapa.br/pab/article/download/8298/6073/35767",
+      "acesso": "2026-11-29",
+      "licenca": "PDF de acesso livre no site da revista; nenhuma licença ou aviso de direitos no texto; uso só por citação",
+      "regiao": "Sul (Eldorado do Sul, RS)",
+      "notas": "Local: Eldorado do Sul-RS, 30°05' S, 51°39' O, altitude 40 m, clima Cfa. Solo: Argissolo Vermelho Distrófico típico; no preparo convencional 42% de areia, 27% de silte e 31% de argila (plantio direto 49, 22 e 29%); sistemas desde o inverno de 1995. Condição sem cultura: tratamento 'sem plantas' (SP) do preparo convencional (PC). Método: microlisímetros de PVC de 0,15 m de diâmetro e 0,15 m de altura com monólito intacto; evaporação pela diferença de massa entre pesagens consecutivas (balança de 2 g, equivalente a 0,1 mm), por volta das 9 h, diária ou a cada no máximo três dias. Períodos do tratamento sem plantas: verões 2001/2002 e 2002/2003 (Tabelas 1 e 2, pp. 782 e 784), cada período de secagem começando após chuva de 15 mm ou mais ou após irrigação. O verão 2004/2005 não tem dado do tratamento sem plantas; é só a comparação do microlisímetro com o lisímetro de pesagem de 5,1 m2 sob milho, de 06/01 a 02/02/2005 (p. 783). Dados: Tabela 1 (p. 782) períodos, dias medidos e chuva ou irrigação; Tabela 2 (p. 784) evaporação acumulada por período, com PC e SP; Tabela 3 (p. 785) densidade e umidade volumétrica; Fig. 1 (p. 787) evaporação em função dos dias de secagem sem irrigação; Fig. 2 (p. 788) com irrigação; Fig. 3 (p. 789) microlisímetro contra lisímetro de pesagem, com valor diário em média 11% maior (±0,3 mm/dia), medido sob milho dentro do lisímetro de pesagem, a 15 cm da linha de plantas, de 06/01 a 02/02/2005 (p. 783), e por isso sem transferência direta ao tratamento sem plantas. Temperatura do ar e radiação global vêm de estação automática próxima (p. 783); a temperatura e a radiação por período entram na Tabela 1.",
+      "pendencias": [
+        "o texto e a Tabela 1 divergem sobre quais períodos são com e sem irrigação, em 2001/2002 e em 2002/2003; a Tabela 2 (p. 784) concorda com o texto (p. 782), segundo o revisor-dominio; em 2001/2002 são sete períodos sem irrigação e dois com, e em 2002/2003 são três sem irrigação e dois com; usar esse desempate",
+        "unidade e eixos da Fig. 1 não foram legíveis na extração; confirmar se o eixo é taxa diária ou acumulada",
+        "a chuva diária não está em tabela; só a chuva ou irrigação que abre cada período (Tabela 1), e a série climática vem da grade na célula do ponto",
+        "profundidade da medida é a do monólito de 0,15 m; o viés médio de +11% do microlisímetro sobre o lisímetro de pesagem foi medido sob dossel de milho (p. 783; Fig. 3, p. 789)"
       ]
     },
     {
@@ -1007,6 +1100,25 @@
       "notas": "Série 1.x edita na CPU e suporta Compatibility; série 2.x não suportará Compatibility."
     },
     {
+      "id": "USP-2005-QUAGLIA",
+      "titulo": "Calibração de um lisímetro de pesagem para monitoramento da evaporação do solo sem cobertura vegetal",
+      "autoria": "Quaglia, L. Dissertação de mestrado, Escola Superior de Agricultura Luiz de Queiroz (ESALQ/USP), Piracicaba. Orientador: Barbieri, V. DOI 10.11606/D.11.2005.tde-24052005-145355",
+      "tipo": "Dissertação",
+      "ano": 2005,
+      "url": "https://www.teses.usp.br/teses/disponiveis/11/11131/tde-24052005-145355/publico/luciano.pdf",
+      "acesso": "2026-11-29",
+      "licenca": "'Permitida a cópia total ou parcial deste documento, desde que citada a fonte - O autor' (declaração no texto)",
+      "regiao": "Sudeste (Piracicaba, SP)",
+      "notas": "Local: ESALQ/USP, Piracicaba-SP, 22°42'30\" S, 47°38'0\" O, altitude 546 m. Solo: Nitossolo Vermelho distrófico latossólico, argiloso a muito argiloso, capacidade de água disponível de 75 mm em 0,5 m. Condição sem cultura: superfície do solo exposta nos lisímetros; a partir de 09/09/2003 (dia 252) as paredes laterais ficaram sombreadas com sombrite de 50% e palha seca; em 15/10/2003 (dia 288, no texto da seção 4.3 e na Tabela 4) lona plástica e palha cobriram os lisímetros para impedir a evaporação direta, e a Tabela 4 registra a retirada em 20/10/03 com dia do ano 294 (data e dia como escritos pelo autor; a prosa não descreve a retirada). Em 2003 o dia 20/10 é o dia 293 do ano e o dia 294 é 21/10, então a Tabela 4 é internamente inconsistente por um dia; nenhuma conversão foi feita aqui. Método: dois lisímetros de pesagem (Lis 1 e Lis 2) de tanque de aço inoxidável de 1,0 m de diâmetro e 0,80 m de profundidade, com uma célula de carga para massa e outra para drenagem; datalogger CR10 com leitura a cada 30 s, média de 15 min, registro a cada 15 min e a cada hora; evaporação diária pela diferença de massa à meia-noite, com valores horários também discutidos. Período: monitoramento de 20/06 a 31/10/2003. Dados: Figs. 16 e 17 evaporação mais drenagem (Es + D, mm/dia) nos dias 192 a 218 e 262 a 279; Tabela 5 umidade e temperatura do solo às 8 h a 0,15 e 0,50 m no Lis 1, dias 252 a 272; Tabelas 2 e 3 chuva, irrigação e drenagem de datas selecionadas; Figs. 7 a 9 chuva, radiação, temperatura, umidade, vento e evaporação do tanque Classe A, dias 172 a 292; Apêndice 1 chuva; Apêndice 4 Es horária e ETo horária do dia 275.",
+      "pendencias": [
+        "a série diária de Es só existe plotada (Figs. 16 e 17); não há tabela diária",
+        "a drenagem não foi medida de forma regular por falha da célula de carga, então Es + D tem drenagem não separada em alguns períodos",
+        "números de página de figuras e tabelas não vieram da extração (leituras divergem: Fig. 16 p. 60 e Fig. 17 p. 61 numa delas); conferir no PDF",
+        "a extração é ambígua sobre qual lisímetro e quais dias cada figura traz (Fig. 16 com Lis 2 ou ambos nos dias 192 a 218; Fig. 17 com Lis 1 ou ambos nos dias 262 a 279)",
+        "Tabela 4: retirada da cobertura em 20/10/03 com dia do ano 294 (o calendário dá 293 para 20/10); confirmar no PDF qual vale"
+      ]
+    },
+    {
       "id": "VZJ-2018-HYBRAS",
       "titulo": "Hydrophysical Database for Brazilian Soils (HYBRAS) and Pedotransfer Functions for Water Retention",
       "autoria": "Ottoni, M. V.; Ottoni Filho, T. B.; Schaap, M. G.; Lopes-Assad, M. L. R. C.; Rotunno Filho, O. C. Vadose Zone Journal 17:170095",
@@ -1027,16 +1139,25 @@
       "acesso": "2026-11-22",
       "licenca": "CC BY-SA (wiki)",
       "notas": "Fonte de comunidade, qualidade baixa; só referência de interface."
+    },
+    {
+      "id": "ZENODO-2024-BRDWGDMUN",
+      "titulo": "Zonal Statistics of Weather Indicators for Brazilian Municipalities from the BR-DWGD Project",
+      "autoria": "Saldanha, R.; Akbarinia, R.; Pedroso, M.; Ribeiro, V.; Cardoso, C.; Pena, E.; Valduriez, P.; Porto, F. (Inria, Fiocruz e LNCC). Zenodo, versão v2 do registro, DOI 10.5281/zenodo.13906834",
+      "tipo": "Base de dados",
+      "ano": 2024,
+      "url": "https://zenodo.org/records/13906834",
+      "acesso": "2026-11-29",
+      "licenca": "CC BY 4.0 (declarada na página do registro)",
+      "regiao": "Brasil, por município",
+      "notas": "Publicado em 2024-10-09. Estatística zonal diária por município derivada do BR-DWGD v3.2.3, de 1961-01-01 a 2024-03-20. Sete arquivos Parquet (14,3 GB no total): ETo_3.2.3, pr_3.2.3, RH_3.2.3, Rs_3.2.3, Tmax_3.2.3, Tmin_3.2.3 e u2_3.2.3, com precipitação (mm), ETo (mm), Tmax e Tmin (°C), Rs (MJ m-2), UR (%) e u2 (m s-1). A unidade espacial é o município, e não a célula de 0,1° (decisão 80: a validação usa a célula do ponto; esta série serve à série padrão da campanha). A página cita a metodologia zonal em doi.org/10.1017/eds.2024.3. O registro traz a v3.2.3 da grade, enquanto IJOC-2022-XAVIER anota a v3.2.4 até 2025-12-31.",
+      "pendencias": [
+        "unidade de Rs e UR conforme a lista de indicadores da página; conferir no Parquet antes de usar",
+        "a página não lista outras versões do registro; a v3.2.4 da grade não está neste registro"
+      ]
     }
   ],
   "fila_de_verificacao": [
-    {
-      "id_proposto": "ZENODO-2024-BRDWGDMUN",
-      "referencia": "Estatísticas zonais do BR-DWGD por município (v3.2.3, Parquet).",
-      "url": "https://zenodo.org/records/13906834",
-      "falta": "autoria, licença e versão para a v3.2.4; o artigo de método dos mesmos autores (Environmental Data Science 3:e2, 2024) trata do ERA5-Land, e a série BR-DWGD por município vai de 1961 a março de 2024",
-      "etapa": "V1"
-    },
     {
       "id_proposto": "EMB-CNPTIA-AGROAPI",
       "referencia": "Embrapa Agricultura Digital. API AGROFIT v1 (AgroAPI).",
@@ -1090,12 +1211,6 @@
       "referencia": "Hargreaves e Samani. Equação de ET0 por temperatura, reserva do Penman–Monteith (citado na BASE_MODELOS §3.1).",
       "falta": "ano, título, periódico, URL e calibração brasileira",
       "etapa": "V4"
-    },
-    {
-      "id_proposto": "EMB-CNPS-SIBCS",
-      "referencia": "Embrapa Solos. Sistema Brasileiro de Classificação de Solos (citado na BASE_MODELOS §3.1).",
-      "falta": "edição vigente, ano e URL",
-      "etapa": "V1"
     },
     {
       "id_proposto": "BUSSCHER-RP",
