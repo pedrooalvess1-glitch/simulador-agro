@@ -95,7 +95,7 @@ flowchart LR
 
 O núcleo C++ não depende do Godot, então a base pode ser construída e validada antes da fase 1 (`CLAUDE.md` §3, regra 3).
 - [x] **V1.** 🤖 `alto` Cinco cenários de referência sem cultura no catálogo `tools/validacao/cenarios.json`, com a série da célula da BR-DWGD que contém o ponto da medida (decisão 80). Semiárido em Pesqueira (PE), Cerrado em Planaltina (DF), Sudeste em Piracicaba (SP), Sul em Eldorado do Sul (RS) e Amazônia no km 77 de Santarém (PA), este a validar pelo usuário. Falta extrair a série de cada célula, digitalizar as figuras e levantar os parâmetros de solo (`BASE_MODELOS` §10, linha 11), o que entra antes do V4 e do V5.
-- [ ] **V2.** 🤖 `alto` Executável de linha de comando do núcleo que roda um cenário sem cultura e grava as variáveis diárias em CSV.
+- [x] **V2.** 🤖 `alto` Executável `run_scenario` do núcleo que roda um cenário sem cultura e grava as variáveis diárias em CSV, no formato 1 (decisão 83, `engine/native/README.md`). Liga a astronomia, a ET0 e o balanço hídrico de uma camada sem mudar nenhum modelo.
 - [ ] **V3.** 🤖 `extra` Documento 22 com as métricas do Documentos 381 da Embrapa Cerrados (viés médio, raiz do erro quadrático médio, eficiência, índice d de Willmott e índice c) e limites de aceite por variável.
 - [ ] **V4.** 🤖 `alto` Validar astronomia e ET0 contra os limites do documento 22 (depois de V3). Antes, o catálogo sobe para o esquema 2 e a série de cada célula é extraída (decisão 82).
 - [ ] **V5.** 🤖 `alto` Validar o balanço hídrico em solo nu contra os limites do documento 22 (depois de V3) e medir o efeito da camada evaporante (`BASE_MODELOS` §10, linha 21).
