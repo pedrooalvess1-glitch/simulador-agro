@@ -155,6 +155,13 @@ void check_scenario(const Scenario& s) {
     fail(kRew, "rew_mm must be smaller than TEW = (theta_fc - theta_dry) * depth_m * 1000 = " + fixed_text(tew) + " mm");
 }
 
+// The series must be the one the scenario names (weather_sha256), checked on the normalized bytes.
+void check_weather_sha256(const Scenario& s, const std::string& sha, const std::string& weather_source) {
+  if (sha != s.weather_sha256)
+    throw InputError(s.source, s.lines[kWeatherSha], "weather_sha256 does not match the series " + weather_source +
+                                                         " (its sha256 is " + sha + ")");
+}
+
 }  // namespace
 
 // -------------------------------------------------------------------------------- errors
@@ -401,9 +408,7 @@ Weather parse_weather(std::string_view text, const std::string& source) {
 Result run(const Scenario& s, const Weather& w) {
   check_scenario(s);
   if (w.days.empty()) throw InputError(w.source, 0, "no daily rows");
-  if (w.sha256 != s.weather_sha256)
-    throw InputError(s.source, s.lines[kWeatherSha], "weather_sha256 does not match the series " + w.source +
-                                                         " (its sha256 is " + w.sha256 + ")");
+  check_weather_sha256(s, w.sha256, w.source);
   // Interval to run. The series has consecutive dates, so both ends are searched once.
   std::size_t first = w.days.size(), last = w.days.size();
   for (std::size_t i = 0; i < w.days.size(); ++i) {
@@ -470,6 +475,9 @@ Result run(const Scenario& s, const Weather& w) {
 }
 
 std::string to_csv(const Scenario& s, const Weather& w, const Result& r) {
+  // Provenance is part of format 1: objects built in code without the hashes are refused.
+  if (s.sha256.empty() || w.sha256.empty())
+    throw std::logic_error("scenario: to_csv needs scenario_sha256 and weather_sha256 (objects from parse_scenario and parse_weather)");
   std::string out;
   out.reserve(r.days.size() * 320 + 512);
   for (int i = 0; i < kCsvColumnCount; ++i) {
@@ -529,11 +537,21 @@ std::string resolve_weather_path(const std::string& scenario_path, const std::st
   return scenario_path.substr(0, slash + 1) + weather;
 }
 
-std::string run_file(const std::string& scenario_path) {
-  const Scenario s = parse_scenario(read_file(scenario_path), scenario_path);
-  const std::string weather_path = resolve_weather_path(scenario_path, s.weather);
-  const Weather w = parse_weather(read_file(weather_path), weather_path);
+std::string run_text(std::string_view scenario_text, const std::string& scenario_source, std::string_view weather_text,
+                     const std::string& weather_source) {
+  const Scenario s = parse_scenario(scenario_text, scenario_source);
+  // The hash is checked before the series is parsed, so a wrong file is reported as a wrong file
+  // and not by its first syntax error.
+  check_weather_sha256(s, text_sha256(weather_text), weather_source);
+  const Weather w = parse_weather(weather_text, weather_source);
   return to_csv(s, w, run(s, w));
+}
+
+std::string run_file(const std::string& scenario_path) {
+  const std::string scenario_text = read_file(scenario_path);
+  const Scenario s = parse_scenario(scenario_text, scenario_path);
+  const std::string weather_path = resolve_weather_path(scenario_path, s.weather);
+  return run_text(scenario_text, scenario_path, read_file(weather_path), weather_path);
 }
 
 }  // namespace agro::scenario

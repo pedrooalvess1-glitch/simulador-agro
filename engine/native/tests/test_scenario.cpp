@@ -618,3 +618,45 @@ TEST("cenário: intervalo dentro da série dá as mesmas linhas que a série cor
   CHECK(csv_body(to_csv(sc, wc, rc)) == csv_body(to_csv(s, w, r)));
   CHECK_EQ(rc.ledger_hash, r.ledger_hash);
 }
+
+TEST("cenário: run_text confere o weather_sha256 antes de ler a série, então arquivo errado dá erro de hash e não de sintaxe") {
+  // Same text and same result as run_file on tests/data.
+  CHECK_EQ(fnv(run_text(kExampleScenario, "sintetico.cenario", kExampleWeather, "sintetico_clima.csv")), kExampleCsvHash);
+  // Another file with bad syntax (wrong header) under the same name: the hash is reported.
+  const std::string wrong = "this is not, a weather series\n2024-02-15,x\n";
+  EXPECT_INPUT_ERROR(run_text(kExampleScenario, "sintetico.cenario", wrong, "sintetico_clima.csv"), 17,
+                     "weather_sha256 does not match the series sintetico_clima.csv");
+  // Control: with the hash of that file the syntax error itself is reported, in the series.
+  try {
+    (void)run_text(scenario_for(kExampleWeather, {{"weather_sha256", text_sha256(wrong)}}), "s", wrong, "w.csv");
+    mini_test::fail(__FILE__, __LINE__, "esperava InputError da série");
+  } catch (const InputError& e) {
+    CHECK(e.source() == "w.csv");
+    CHECK(e.reason().find("unknown column") != std::string::npos);
+  }
+}
+
+TEST("cenário: to_csv recusa scenario_sha256 ou weather_sha256 vazio com erro interno (código 4 no executável)") {
+  const Scenario s = example_scenario();
+  const Weather w = example_weather();
+  const Result r = run(s, w);
+  Scenario no_hash = s;
+  no_hash.sha256.clear();
+  Weather w_no_hash = w;
+  w_no_hash.sha256.clear();
+  auto internal = [&](const Scenario& sc, const Weather& we) {
+    try {
+      (void)to_csv(sc, we, r);
+      return false;
+    } catch (const InputError&) {
+      return false;  // must not look like an input error (code 2)
+    } catch (const BalanceError&) {
+      return false;
+    } catch (const std::logic_error&) {
+      return true;
+    }
+  };
+  CHECK(internal(no_hash, w));
+  CHECK(internal(s, w_no_hash));
+  CHECK(to_csv(s, w, r).find("# scenario_sha256 = " + s.sha256 + "\n") != std::string::npos);
+}

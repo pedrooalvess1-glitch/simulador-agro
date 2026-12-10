@@ -8,7 +8,8 @@
 //   - ET0 by FAO Penman-Monteith with the daily chain fao56::et0_day and G = 0 (FAO-56 Eq. 42).
 //   - Potential soil evaporation E_pot = Ke * ET0 with Ke = Kr * Kc max (FAO-56 Eqs. 71 and 77
 //     with Kcb = 0 and few = 1, bare soil wholly exposed and wetted). Kc max is Eq. 72 and comes
-//     from the scenario; on bare soil Eq. 72 gives Kc max = 1.20 (FAO-56 ch. 7, Examples 31 and 35).
+//     from the scenario; on bare soil Eq. 72 gives Kc max = 1.20 (FAO-56 ch. 7, Example 31;
+//     Example 35 shows Eq. 72 with h = 0.30 m).
 //   - Kr through the evaporation sink of water::SingleLayer with p = REW / TEW and
 //     TEW = (theta_fc - theta_dry) * depth_m * 1000 mm. This is the form of the TEW of FAO-56
 //     Eq. 73 with theta_dry in place of 0.5 theta_wp and the whole layer in place of Ze: the whole
@@ -224,7 +225,8 @@ struct Result {
 Result run(const Scenario& s, const Weather& w);
 
 // Writes the CSV: header, one row per day, then the kCsvFooter lines "# key = value". Lines end
-// with LF.
+// with LF. Both provenance hashes are required: a Scenario or Weather built in code with an empty
+// sha256 is refused with std::logic_error (an internal error, exit code 4 in run_scenario).
 std::string to_csv(const Scenario& s, const Weather& w, const Result& r);
 
 // ------------------------------------------------------------------------------- files
@@ -232,7 +234,11 @@ std::string to_csv(const Scenario& s, const Weather& w, const Result& r);
 std::string read_file(const std::string& path);
 // Path of the weather file: the folder of scenario_path ('/' or '\\') followed by weather.
 std::string resolve_weather_path(const std::string& scenario_path, const std::string& weather);
-// Reads the scenario and its weather series, runs it and returns the CSV.
+// Parses the scenario, checks text_sha256(weather_text) against weather_sha256 BEFORE parsing the
+// series, parses and runs it and returns the CSV. Sources name the texts in messages.
+std::string run_text(std::string_view scenario_text, const std::string& scenario_source, std::string_view weather_text,
+                     const std::string& weather_source);
+// Reads the scenario and its weather series from files and calls run_text.
 std::string run_file(const std::string& scenario_path);
 
 }  // namespace agro::scenario

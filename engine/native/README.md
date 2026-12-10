@@ -61,7 +61,7 @@ O arquivo de saída só é criado depois que todos os dias rodam. No Windows a s
 | `start_date` | AAAA-MM-DD | existe na série | Primeiro dia rodado |
 | `end_date` | AAAA-MM-DD | existe na série, ≥ `start_date` | Último dia rodado |
 
-O run cobre só os dias de `start_date` a `end_date`. A série inteira passa pela conferência de formato e de datas.
+O run cobre só os dias de `start_date` a `end_date`. O `weather_sha256` é conferido antes da leitura da série. Assim um arquivo errado é recusado pelo hash e não pelo primeiro erro de sintaxe. A série inteira passa pela conferência de formato e de datas.
 
 **Base do `theta_dry`.** O FAO-56 calcula o TEW da Eq. 73 com 0,5 θWP no lugar do seco ao ar. Para usar o REW da Tabela 19 do FAO-56, o pacote fornece `theta_dry` nessa base de 0,5 θWP. Outra base de `theta_dry` precisa citar a própria fonte.
 
@@ -81,11 +81,11 @@ O run cobre só os dias de `start_date` a `end_date`. A série inteira passa pel
 **Ligação dos modelos.** O executável não acrescenta modelo nem número agronômico.
 1. ea vem da RH pela Eq. 19 do FAO-56. A Eq. 19 pede a RHmean, média de RHmax e RHmin. A base da RH da grade está [VERIFICAR NA FONTE].
 2. ET0 vem da cadeia diária `fao56::et0_day` com G = 0 (Eq. 42).
-3. A evaporação potencial é `kc_max` × ET0. É o Ke da Eq. 71 com Kcb = 0 e few = 1, aplicado à ET0 como no texto da Eq. 77. O Kc max é o da Eq. 72. Em solo nu a Eq. 72 dá Kc max = 1,20 (FAO-56 cap. 7, Exemplos 31 e 35).
+3. A evaporação potencial é `kc_max` × ET0. É o Ke da Eq. 71 com Kcb = 0 e few = 1, aplicado à ET0 como no texto da Eq. 77. O Kc max é o da Eq. 72. Em solo nu a Eq. 72 dá Kc max = 1,20 (FAO-56 cap. 7, Exemplo 31). O Exemplo 35 mostra a Eq. 72 com h = 0,30 m.
 4. O dreno de evaporação usa p = REW/TEW, com TEW = (`theta_fc` − `theta_dry`) × `depth_m` × 1000 mm. É a forma do TEW da Eq. 73 com a camada inteira no lugar do Ze. A camada inteira faz o papel da camada evaporante [MODELO] (decisão 73; `BASE_MODELOS` §10, linha 21).
 5. O Kr usa a água do início do dia, antes da chuva do dia. É a opção de chuva tarde no dia das notas do Exemplo 35 do FAO-56 [MODELO]. O `water` não muda nesta ligação.
 6. A chuva é o `pr` da série, dividida pelo CN do núcleo.
-7. ET0 negativa para o run com código 3, porque o balanço de uma camada não tem condensação. Isso não deve ocorrer no Brasil. O FAO-56 cap. 3 diz que o Rn de 24 h é quase sempre positivo. A regra definitiva vem antes do passo V4.
+7. ET0 negativa para o run com código 3, porque o balanço de uma camada não tem condensação. O FAO-56 cap. 3 diz que o Rn de 24 h é quase sempre positivo. A frequência no Brasil fica para o V4. A regra definitiva vem antes do passo V4.
 
 **CSV de saída, formato 1.** Cabeçalho, uma linha por dia e fim de linha LF. Os números saem com `std::to_chars` em notação fixa com 6 casas (`kDecimals`), sem locale. As colunas em mL são os inteiros do ledger da célula.
 
@@ -99,3 +99,5 @@ O rodapé tem uma linha `# chave = valor` para cada item, nesta ordem (`kCsvFoot
 3. `scenario_sha256` é o SHA-256 do arquivo de cenário, sem BOM e com LF.
 4. `weather_sha256` é o SHA-256 da série, sem BOM e com LF.
 5. `ledger_fnv1a64` fica na última linha. É o hash FNV-1a do ledger de água depois do último dia.
+
+Os dois sha256 do rodapé são obrigatórios. Pela API em C++, um `Scenario` ou um `Weather` montado em código sem o sha256 é recusado por `to_csv` como erro interno. No executável esse caso sai com código 4.
