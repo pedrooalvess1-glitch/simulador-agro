@@ -3,7 +3,7 @@
  "descricao": "Catálogo dos cinco cenários de referência sem cultura da Etapa V. Valor numérico é objeto com fonte (ID do registro) e local. Lacuna é objeto com lacuna e onde_procurar.",
  "convencoes": {
   "valor_derivado": "objeto com derivado, metodo e rotulo ([MODELO] ou [INFERÊNCIA])",
-  "situacao": "recomendado (dado na fonte e solo nu) ou a_validar_usuario (pergunta P1 aberta)",
+  "situacao": "recomendado (dado na fonte e solo nu) ou a_validar_usuario (aguarda a resposta do usuário)",
   "serie_climatica": "decisão 80: célula de 0,1° da BR-DWGD que contém o ponto"
  },
  "metricas_de_referencia": {
@@ -17,7 +17,7 @@
    "local": {
     "municipio": {
      "fonte": "AGRARIA-2015-SILVA",
-     "local": "texto, descrição da área (Bacia do Mimoso, Pesqueira, PE; pp. 295 a 297)",
+     "local": "texto, Área de estudo (Bacia do Mimoso, Pesqueira, PE; p. 294)",
      "nome": "Pesqueira",
      "uf": "PE"
     },
@@ -26,7 +26,7 @@
      "local": "texto, localização da unidade experimental (p. 294)",
      "leste_m": 733983,
      "norte_m": 9071150,
-     "observacao": "o artigo dá só UTM da unidade experimental, sem zona nem datum"
+     "observacao": "o artigo dá só UTM da unidade experimental ('0733983 e 9071150'), sem zona nem datum (p. 294); a estação climatológica fica em UTM long. 0735098 e lat. 9071400, também sem zona nem datum (p. 296)"
     },
     "latitude_deg": {
      "valor": -8.397,
@@ -47,33 +47,38 @@
      "rotulo": "[INFERÊNCIA]"
     },
     "altitude_m": {
-     "lacuna": "altitude da parcela não lida no artigo",
-     "onde_procurar": "texto completo do artigo (descrição da bacia) ou modelo de elevação do ponto; registrar a fonte do modelo de elevação no registro"
+     "lacuna": "altitude da parcela",
+     "onde_procurar": "o artigo não dá a altitude da parcela (a palavra aparece só na introdução, p. 294, como fator geral de variação da umidade); modelo de elevação do ponto, com a fonte do modelo registrada em fontes.json"
     }
    },
    "periodo_da_medida": {
     "fonte": "AGRARIA-2015-SILVA",
-    "local": "texto, período de monitoramento (pp. 295 a 297; página exata não confirmada)",
+    "local": "texto, Monitoramento hidrológico (p. 295) e Modelo (p. 297, 366 dias de calibração em 2012 e 151 de validação em 2013)",
     "inicio": "2012-01-01",
     "fim": "2013-05-31",
     "dias_2012": {
      "valor": 366,
      "unidade": "dia",
      "fonte": "AGRARIA-2015-SILVA",
-     "local": "texto, período de monitoramento (pp. 295 a 297)"
+     "local": "texto, Parâmetros de entrada e calibração (p. 297)"
     },
     "dias_2013": {
      "valor": 151,
      "unidade": "dia",
      "fonte": "AGRARIA-2015-SILVA",
-     "local": "texto, período de monitoramento (pp. 295 a 297)"
+     "local": "texto, Parâmetros de entrada e calibração (p. 297)"
+    },
+    "falha_de_registro": {
+     "fonte": "AGRARIA-2015-SILVA",
+     "local": "texto, Resultados e Discussão (p. 298), frase sobre a Fig. 6",
+     "remissao": "o intervalo e o que o texto diz dele estão na nota do registro (fontes.json, AGRARIA-2015-SILVA)"
     }
    },
    "classe_de_solo": {
     "fonte": "AGRARIA-2015-SILVA",
     "local": "legenda da Fig. 4",
     "classe": "Argissolo Amarelo Distrófico típico",
-    "observacao": "nomenclatura do SiBCS 2018 [EMB-CNPS-2018-SIBCS]; a legenda dá a classe, o artigo não traz perfil completo na leitura feita"
+    "observacao": "nomenclatura do SiBCS 2018 [EMB-CNPS-2018-SIBCS]; a legenda da Fig. 4 (p. 297) diz 'Argissolo Amarelo Distrófico típico'; a primeira coluna da Tabela 1 (p. 295) lê 'Argissolo Amarelo Eutrófico típico' em três linhas; o artigo não explica a diferença entre distrófico e eutrófico; o perfil da Tabela 1 está transcrito em parametros_solo.tabela_1_perfil_do_solo"
    },
    "serie_climatica": {
     "regra": "Série diária da célula de 0,1° da grade BR-DWGD que contém o ponto da medida. A média do município não entra na validação (decisão 80).",
@@ -106,45 +111,55 @@
    },
    "condicao_sem_cultura": {
     "fonte": "AGRARIA-2015-SILVA",
-    "local": "texto, descrição da parcela (pp. 295 a 297)",
-    "descricao": "parcela de solo descoberto; o texto só diz que ela foi mantida descoberta, sem dizer o método de controle",
+    "local": "texto, Área de estudo (p. 295) e Considerações para estimativa de fluxo na superfície (p. 297)",
+    "descricao": "parcela de solo descoberto (PD) de 4,5 m por 11,0 m no sentido do declive, instalada em dezembro de 2009; o texto diz só que ela foi mantida descoberta e não descreve o método de controle (p. 295)",
     "declive_pct": {
      "valor": 5,
      "unidade": "%",
      "fonte": "AGRARIA-2015-SILVA",
-     "local": "texto, descrição da parcela (p. 297)"
+     "local": "texto, Parâmetros de entrada e calibração (p. 297), declividade média de 5%"
     }
    },
    "variaveis_observadas": [
     {
      "variavel": "umidade do solo",
-     "unidade": "m3 m-3 ou % vol. (eixo da Fig. 6 não lido)",
+     "unidade": "g/g (rótulo 'Umidade do solo (g/g)' no eixo das Figs. 6, 7 e 9)",
      "profundidade": {
       "valor": 20,
       "unidade": "cm",
       "fonte": "AGRARIA-2015-SILVA",
-      "local": "texto, métodos (página não confirmada)"
+      "local": "texto, Monitoramento hidrológico, A) Umidade do solo (p. 295) e legenda da Fig. 7 (p. 299)"
      },
-     "metodo": "TDR Campbell CS616 com datalogger CR1000",
+     "metodo": "sondas TDR CS616 da Campbell Scientific a 20 cm, duas por parcela, com uso do valor médio (p. 295); o mesmo parágrafo lista TDR100, multiplexador SDMX50 e datalogger CR1000, sem explicar a relação entre o TDR100 e as sondas CS616",
      "resolucao": {
       "fonte": "AGRARIA-2015-SILVA",
-      "local": "texto (p. 295)",
+      "local": "texto, Monitoramento hidrológico (p. 295)",
       "descricao": "o texto fala em monitoramento diário contínuo e usa valores médios"
      },
      "forma_do_dado": "figura",
      "fonte": "AGRARIA-2015-SILVA",
-     "local": "Fig. 6 (umidade medida, solo descoberto; p. 298 ou 299), Fig. 7B (2012, p. 299), Fig. 9B (2013, p. 300); correlações nas Figs. 8B e 10B (p. 301 para a 10B)"
+     "local": "Fig. 6 (p. 299; parcelas PCN e PD no mesmo gráfico, janeiro de 2012 a maio de 2013; é a única figura com a série medida da parcela descoberta em 2012), Fig. 9B (p. 300; 2013); correlações nas Figs. 8B (p. 299) e 10B (p. 301); a Fig. 7B não entra (nota do registro)",
+     "ressalva_unidade": "o eixo das Figs. 6, 7 e 9 é em g/g, enquanto a Eq. 2 (p. 296) define θ em m3 m-3 e a Tabela 4 (p. 297) usa 'cm cm-1' para θr e θs; o texto não diz como a umidade medida em g/g foi comparada com o θ simulado (a Tabela 1, p. 295, dá a densidade do solo por horizonte, mas o artigo não afirma que a conversão foi feita)"
     },
     {
      "variavel": "chuva e evapotranspiração de referência observadas no local",
-     "unidade": "mm (a confirmar)",
+     "unidade": "mm (eixos da Fig. 5, p. 298)",
      "profundidade": null,
-     "metodo": "estação climatológica automática perto da parcela (texto)",
-     "resolucao": "a confirmar na Fig. 5",
+     "metodo": "Estação Climatológica Total Automática da Campbell Scientific, perto das parcelas (UTM long. 0735098 e lat. 9071400); ETo por FAO-Penman-Monteith (p. 296)",
+     "resolucao": "diária (legenda da Fig. 5, 'total diária', p. 298); o texto da p. 296 diz que cada variável é registrada de hora em hora e agregada por dia",
      "forma_do_dado": "figura",
      "fonte": "AGRARIA-2015-SILVA",
      "local": "Fig. 5 (p. 298)",
-     "uso": "conferir a série da célula da BR-DWGD; não substitui a série padrão (decisão 80)"
+     "uso": "conferir a série da célula da BR-DWGD; não substitui a série padrão (decisão 80)",
+     "totais_para_conferir": {
+      "fonte": "AGRARIA-2015-SILVA",
+      "local": "texto, Resultados e Discussão (p. 298)",
+      "precipitacao_2012_mm": 266.8,
+      "eto_2012_mm": 2110.0,
+      "precipitacao_2013_ate_31_maio_mm": 320.3,
+      "eto_2013_ate_31_maio_mm": 930.6,
+      "observacao": "totais impressos como 'precipitação total anual' e 'evapotranspiração potencial acumulada' de 2012 e 'precipitação acumulada' e ETo de 2013 até 31 de maio; servem para conferir a série da célula, não para substituí-la"
+     }
     }
    ],
    "parametros_solo": {
@@ -159,30 +174,27 @@
      "valor": 49.5,
      "unidade": "m2",
      "fonte": "AGRARIA-2015-SILVA",
-     "local": "texto, descrição da parcela (pp. 295 a 297; página exata não confirmada)",
-     "derivado": true,
-     "metodo": "produto de 4,5 m por 11,0 m da parcela de solo descoberto (valor impresso no registro como 49,5 m2)",
-     "rotulo": "[INFERÊNCIA]"
+     "local": "texto, Área de estudo (p. 295): 'perfazendo uma área de 49,5 m²' para as parcelas de 4,5 m por 11,0 m"
     },
     "depth_m": {
-     "lacuna": "profundidade da camada do modelo para este solo (o sensor TDR está a 20 cm; a profundidade do solo e a da raiz não constam)",
-     "onde_procurar": "texto completo do artigo e levantamento do solo da Bacia do Mimoso (Embrapa Solos/UFRPE); a escolha da camada do modelo é do especialista-dominio"
+     "lacuna": "profundidade da camada do modelo para este solo",
+     "onde_procurar": "o sensor TDR está a 20 cm (p. 295); o artigo simula só a camada subsuperficial de 0 a 30 cm no Hydrus-1D (p. 297) e descreve o perfil até 150 cm (Tabela 1, p. 295); a escolha da camada do modelo do projeto é do especialista-dominio"
     },
     "theta_fc": {
      "lacuna": "umidade na capacidade de campo",
-     "onde_procurar": "derivar dos parâmetros de van Genuchten de validação do solo descoberto, publicados na p. 300 e calibrados pelo modelo do artigo, não medidos; curva característica na Fig. 4 (p. 297); citados também nas Tabelas 1, 3 e 4. Valores a transcrever da p. 300; a tensão de capacidade de campo é decisão do especialista-dominio e entra rotulada"
+     "onde_procurar": "o artigo não define tensão de capacidade de campo nem deriva θcc (a expressão não aparece no texto); a curva de retenção está nas Tabela 3 e Fig. 4 (p. 297) e nos parâmetros calibrados da Tabela 4; derivar exige escolher a tensão, decisão do especialista-dominio rotulada [INFERÊNCIA], e antes resolver a unidade da Fig. 4"
     },
     "theta_wp": {
      "lacuna": "umidade no ponto de murcha",
-     "onde_procurar": "derivar dos parâmetros de van Genuchten de validação do solo descoberto, publicados na p. 300 e calibrados pelo modelo do artigo, não medidos; curva característica na Fig. 4 (p. 297); citados também nas Tabelas 1, 3 e 4. Valores a transcrever da p. 300; a tensão do ponto de murcha é decisão do especialista-dominio e entra rotulada"
+     "onde_procurar": "o artigo não define tensão de ponto de murcha nem deriva θpm (a expressão não aparece no texto); mesma base de theta_fc: Tabela 3 e Fig. 4 (p. 297) e Tabela 4; a tensão é decisão do especialista-dominio rotulada [INFERÊNCIA]"
     },
     "theta_dry": {
      "lacuna": "umidade seca ao ar",
-     "onde_procurar": "decisão do especialista-dominio [MODELO]; o van Genuchten da p. 300 dá a umidade residual como limite inferior, calibrada e não medida"
+     "onde_procurar": "decisão do especialista-dominio [MODELO]; o artigo dá θr de 0,02 (Tabela 3) e de 0,028 (Tabela 4) como limite inferior do ajuste, não como umidade seca ao ar"
     },
     "theta_initial": {
      "lacuna": "umidade inicial em 01/01/2012",
-     "onde_procurar": "primeiro ponto da Fig. 6 ou 7B por digitalização; entra como [INFERÊNCIA]"
+     "onde_procurar": "o artigo inicializou o Hydrus-1D com a primeira leitura da sonda TDR (p. 297) sem dar o valor; ler o primeiro ponto da Fig. 6 (em g/g, curva da parcela descoberta) por digitalização; entra como [INFERÊNCIA]"
     },
     "curve_number": {
      "lacuna": "curva-número da parcela",
@@ -195,25 +207,103 @@
     "rew_mm": {
      "lacuna": "água facilmente evaporável (REW)",
      "onde_procurar": "FAO-56 Tabela 19 por textura; decisão do especialista-dominio"
+    },
+    "tabela_1_perfil_do_solo": {
+     "fonte": "AGRARIA-2015-SILVA",
+     "local": "Tabela 1 (p. 295)",
+     "descricao": "características físicas e hidráulica da área de estudo, transcritas como impressas",
+     "horizontes": [
+      {
+       "horizonte": "Ap",
+       "prof_cm": [
+        0,
+        17
+       ],
+       "areia_pct": 34.24,
+       "argila_pct": 29.09,
+       "silte_pct": 36.67,
+       "argila_natural_pct": 13.53,
+       "dp_g_cm3": 2.66,
+       "ds_g_cm3": 1.73,
+       "ks_cm_dia": 321.36
+      },
+      {
+       "horizonte": "Bt1",
+       "prof_cm": [
+        17,
+        92
+       ],
+       "areia_pct": 24.91,
+       "argila_pct": 40.43,
+       "silte_pct": 34.67,
+       "argila_natural_pct": 19.2,
+       "dp_g_cm3": 2.7,
+       "ds_g_cm3": 1.74,
+       "ks_cm_dia": 175.68
+      },
+      {
+       "horizonte": "Bt2",
+       "prof_cm": [
+        92,
+        150
+       ],
+       "areia_pct": 18.24,
+       "argila_pct": 43.09,
+       "silte_pct": 38.67,
+       "argila_natural_pct": 18.53,
+       "dp_g_cm3": 2.72,
+       "ds_g_cm3": 1.75,
+       "ks_cm_dia": 195.6
+      }
+     ],
+     "legenda_da_tabela": "Dp, densidade das partículas; Ds, densidade do solo; Ks, condutividade hidráulica do solo saturado",
+     "nome_do_solo_na_primeira_coluna": "Argissolo Amarelo Eutrófico típico (lido em três linhas)"
+    },
+    "van_genuchten_ajuste_de_laboratorio": {
+     "fonte": "AGRARIA-2015-SILVA",
+     "local": "Tabela 3 e Fig. 4 (p. 297)",
+     "theta_s_cm3_cm3": 0.3,
+     "theta_r_cm3_cm3": 0.02,
+     "alfa_kPa-1": 3.631,
+     "n": 1.132,
+     "m": 0.117,
+     "r2": 0.9819,
+     "metodo": "ajuste de van Genuchten (1980) aos pontos de laboratório da curva característica, obtidos em extrator de Richards (p. 297)",
+     "observacao": "o eixo y da Fig. 4 é 'Umidade (%)' com cinco pontos de laboratório entre cerca de 9 e 18,5, e o eixo x não tem rótulo; o texto não diz se a umidade da figura é gravimétrica ou volumétrica; m = 1 - 1/n confere com n = 1,132; valores ajustados, não medidos"
+    },
+    "van_genuchten_calibrado_hydrus": {
+     "fonte": "AGRARIA-2015-SILVA",
+     "local": "Tabela 4 (p. 297) e texto, Validação e avaliação do desempenho do modelo (p. 300)",
+     "cobertura": "solo descoberto, iguais em 2012 e 2013",
+     "theta_r": 0.028,
+     "theta_s": 0.38,
+     "alfa_vG": 0.028,
+     "n": 1.489,
+     "ks_cm_dia": 180,
+     "tortuosidade_I": 0.5,
+     "metodo": "calibração do Hydrus-1D com os dados de TDR a 20 cm (p. 297)",
+     "observacao": "θr e θs saem na Tabela 4 e no texto com a unidade 'cm cm-1'; a Tabela 4 não dá unidade para alfa_vG; valores calibrados e não medidos; a calibração usou os dados de TDR de 2012 (p. 297) e a validação de 2013 usou os parâmetros de 2012 (p. 300), então os parâmetros não são independentes dos dados de 2012 e são independentes dos de 2013; a Tabela 4 dá Ks de 200 cm/dia para a cobertura natural"
     }
    },
    "situacao": "recomendado",
    "risco": {
     "nivel": "médio",
     "motivos": [
-     "umidade observada só em figuras (Figs. 6, 7B e 9B); exige digitalização",
+     "umidade observada só em figuras (Figs. 6 e 9B), em g/g, sem conversão declarada para m3 m-3; exige digitalização",
+     "falha de registro dentro do ano de calibração (ver falha_de_registro)",
      "coordenadas derivadas de UTM com zona e datum supostos",
-     "parâmetros hidráulicos publicados (p. 300) são calibrados pelo modelo do artigo e ainda não transcritos; theta_fc e theta_wp seguem em lacuna",
+     "parâmetros hidráulicos da Tabela 4 são calibrados com os dados de TDR de 2012; a Tabela 3 é ajuste de laboratório com unidade da Fig. 4 não declarada",
+     "o artigo escreve distrófico (Fig. 4) e eutrófico (Tabela 1) para o mesmo Argissolo Amarelo",
      "série de 20 cm de TDR é uma profundidade só; o balanço do modelo é de uma camada"
     ]
    },
    "pendencias": [
-    "confirmar a página da Fig. 6 (p. 298 ou 299), o eixo e a unidade da umidade",
-    "confirmar zona UTM e datum da unidade experimental (zona 24 S é a única possível em terra, conta do revisor-dominio)",
-    "transcrever da p. 300 os parâmetros de van Genuchten (calibrados, não medidos) e derivar theta_fc e theta_wp com o método do artigo",
-    "extrair a série da célula da BR-DWGD",
-    "digitalizar as Figs. 6, 7B e 9B",
-    "ler a altitude no artigo completo"
+    "confirmar zona UTM e datum da unidade experimental (o artigo não informa, p. 294; zona 24 S é a única possível em terra, conta do revisor-dominio)",
+    "decidir a conversão da umidade em g/g (Figs. 6 e 9B) para m3 m-3 antes de comparar com o balanço do modelo; o artigo não a declara",
+    "derivar theta_fc e theta_wp: o artigo não dá o método nem as tensões; escolha do especialista-dominio, rotulada",
+    "altitude da parcela ausente no artigo; obter de modelo de elevação com a fonte registrada",
+    "extrair a série da célula da BR-DWGD (motivo: o shell da sessão não alcança a BR-DWGD; extração no V2 ou por tarefa do usuário)",
+    "digitalizar as Figs. 6 e 9B (motivo: digitalização de figura entra no esquema 2 antes do V4 (decisão 82))"
    ]
   },
   {
@@ -481,11 +571,11 @@
     ]
    },
    "pendencias": [
-    "abrir as Figs. 6 e 7 como imagem e registrar eixos, unidades e passo de tempo",
-    "confirmar se há leitura diária na parcela nua de 23/02 a 05/03/1979",
-    "registrar coordenadas do ponto em fonte aberta",
-    "transcrever a Tabela 1 (p. 285)",
-    "extrair a série da célula da BR-DWGD"
+    "abrir as Figs. 6 e 7 como imagem e registrar eixos, unidades e passo de tempo (motivo: o PDF de PAB-1980-ESPINOZA não foi aberto nesta sessão (apct.sede.embrapa.br não respondeu))",
+    "confirmar se há leitura diária na parcela nua de 23/02 a 05/03/1979 (motivo: o PDF de PAB-1980-ESPINOZA não foi aberto nesta sessão (apct.sede.embrapa.br não respondeu))",
+    "registrar coordenadas do ponto em fonte aberta (motivo: o PDF de PAB-1980-ESPINOZA não foi aberto nesta sessão (apct.sede.embrapa.br não respondeu); o artigo não dá coordenadas)",
+    "transcrever a Tabela 1 (p. 285) (motivo: o PDF de PAB-1980-ESPINOZA não foi aberto nesta sessão (apct.sede.embrapa.br não respondeu))",
+    "extrair a série da célula da BR-DWGD (motivo: o shell da sessão não alcança a BR-DWGD; extração no V2 ou por tarefa do usuário)"
    ]
   },
   {
@@ -526,7 +616,7 @@
    },
    "periodo_da_medida": {
     "fonte": "USP-2005-QUAGLIA",
-    "local": "texto, monitoramento (p. 31) e Figs. 16 e 17",
+    "local": "texto, monitoramento (p. 31) e Figs. 16 e 17 (pp. 60 e 61)",
     "monitoramento": {
      "inicio": "2003-06-20",
      "fim": "2003-10-31"
@@ -534,24 +624,37 @@
     "janelas_das_figuras": [
      {
       "figura": "Fig. 16",
+      "local": "p. 60",
       "dia_do_ano_inicio": 192,
       "dia_do_ano_fim": 218,
       "data_inicio": "2003-07-11",
-      "data_fim": "2003-08-06"
+      "data_fim": "2003-08-06",
+      "paineis": [
+       "Lis 2, dias 192 a 218 (p. 60)",
+       "Lis 1, dias 262 a 279 (p. 60)"
+      ],
+      "observacao": "a legenda da Fig. 16 cita Lis 2 em 192 a 218 e Lis 1 em 262 a 279; o texto da seção 4.4 (p. 57) liga a Fig. 16 ao primeiro período e dá para o Lis 1 máximo de 7,17 mm d-1 no dia 193 e mínimo de 0,76 mm d-1, mas o PDF não traz painel do Lis 1 para 192 a 218"
      },
      {
       "figura": "Fig. 17",
+      "local": "p. 61",
       "dia_do_ano_inicio": 262,
       "dia_do_ano_fim": 279,
       "data_inicio": "2003-09-19",
-      "data_fim": "2003-10-06"
+      "data_fim": "2003-10-06",
+      "paineis": [
+       "Lis 2, dias 262 a 279 (p. 61)"
+      ],
+      "observacao": "a legenda diz 'lisímetros 1 e 2', mas a figura tem um painel só, do Lis 2",
+      "efeito_dos_erros_de_dia": "ver a nota do registro, USP-2005-QUAGLIA, e o filtro de eventos em docs/BASE_MODELOS.md §10, linha 24"
      }
     ],
-    "metodo_das_datas": "datas derivadas do dia do ano de 2003 (ano não bissexto) [INFERÊNCIA]"
+    "metodo_das_datas": "datas derivadas do dia do ano de 2003 (ano não bissexto) [INFERÊNCIA], pelo calendário; a Tabela 4 (p. 45) tem erros de dia do ano em quatro linhas (nota do registro, USP-2005-QUAGLIA), e as datas das janelas não dependem dessas linhas",
+    "observacao_das_janelas": "o texto da p. 57 diz que as duas janelas são períodos sem interferência da drenagem, e a mesma seção atribui os valores dos dias 263 e 267 a irrigação e drenagem; a janela 192 a 218 é anterior à proteção lateral do dia 252, e o texto da p. 43 cita possível interferência da radiação na lateral do lisímetro antes dela; o texto da p. 57 põe os 15,5 mm de chuva no dia 192 e a Tabela 4 (p. 45) os põe em 10/07 (dia 191); as duas janelas terminam antes do desnível do Lis 1 em 07/10/2003 (dia 280, p. 44)"
    },
    "classe_de_solo": {
     "fonte": "USP-2005-QUAGLIA",
-    "local": "seção 3.3 (Solo)",
+    "local": "seção 3.3 (Solo), pp. 24 e 25",
     "classe": "Nitossolo Vermelho distrófico latossólico (NVdf)",
     "textura": "argiloso a muito argiloso (registro fontes.json, notas; seção não confirmada)"
    },
@@ -586,9 +689,9 @@
    },
    "condicao_sem_cultura": {
     "fonte": "USP-2005-QUAGLIA",
-    "local": "texto, métodos e figuras (páginas não confirmadas)",
-    "descricao": "superfície do solo exposta nos lisímetros. Desde 09/09/2003 (dia 252) as paredes laterais ficaram sombreadas com sombrite e palha. Em 15/10/2003 (dia 288, texto da seção 4.3 e Tabela 4) lona e palha cobriram os lisímetros para parar a evaporação durante a irrigação. A Tabela 4 registra a retirada em 20/10/03 com dia do ano 294, como o autor escreveu. Excluir essa janela da comparação.",
-    "observacao_data": "inconsistência na fonte: a Tabela 4 dá a retirada como 20/10/03 e dia 294, mas 20/10/2003 é o dia 293 e o dia 294 é 21/10; data e dia mantidos como a fonte escreve, sem conversão; confirmar no PDF qual vale (nota de USP-2005-QUAGLIA no registro)"
+    "local": "texto, seção 4.3 (pp. 43 a 45) e Tabela 4 (p. 45)",
+    "descricao": "superfície do solo exposta nos lisímetros. Em 09/09/2003 (dia 252) entrou proteção lateral com sombrite e palha seca de grama na superfície (p. 43). Em 15/10/2003 (dia 288) lona e palha cobriram os lisímetros para parar a evaporação durante a irrigação (pp. 44 e 45). A Tabela 4 (p. 45) registra a retirada em 20/10/03. Excluir essa janela da comparação.",
+    "observacao_data": "a Tabela 4 tem quatro dias do ano impressos errados, entre eles o da retirada da lona, e o Apêndice 1 (p. 95) segue o calendário (nota do registro, USP-2005-QUAGLIA); data e dia ficam como a fonte escreve, sem conversão; a retirada da lona fica fora das janelas das Figs. 16 e 17, que terminam no dia 279, e os outros erros mudam a janela de 262 a 279 (ver efeito_dos_erros_de_dia)"
    },
    "variaveis_observadas": [
     {
@@ -598,8 +701,8 @@
       "valor": 0.8,
       "unidade": "m",
       "fonte": "USP-2005-QUAGLIA",
-      "local": "descrição do lisímetro (seção de materiais e métodos; página não confirmada)",
-      "observacao": "profundidade do tanque do lisímetro"
+      "local": "seção 3.5 (Conjunto Lisimétrico), p. 26: reservatórios de aço inoxidável 'com 1,0 m de diâmetro e 0,80 m de profundidade, com fundo cônico e dreno'",
+      "observacao": "profundidade do tanque do lisímetro; o fundo cônico leva uma camada de 0,30 m de argila expandida (seção 3.6, p. 27), então o tanque de 0,80 m não é só solo"
      },
      "metodo": "dois lisímetros de pesagem (Lis 1 e Lis 2) com célula de carga para massa e outra para drenagem; evaporação por diferença de massa à meia-noite",
      "resolucao": {
@@ -609,7 +712,7 @@
      },
      "forma_do_dado": "figura",
      "fonte": "USP-2005-QUAGLIA",
-     "local": "Figs. 16 e 17 (mm dia-1 plotados)",
+     "local": "Figs. 16 e 17 (pp. 60 e 61; mm dia-1 plotados; ver janelas_das_figuras para os painéis)",
      "observacao": "Figs. 16 e 17 são dos lisímetros 1 e 2 (lista de figuras). A drenagem não foi medida de forma regular por falha da célula de carga (p. 39); Es + D tem drenagem não separada em alguns períodos"
     },
     {
@@ -622,14 +725,196 @@
       ],
       "unidade": "cm",
       "fonte": "USP-2005-QUAGLIA",
-      "local": "Tabela 5 (título na lista de tabelas)"
+      "local": "Tabela 5 (p. 62) e texto da seção 4.5 (p. 61)"
      },
-     "metodo": "sensores do Lis 1",
-     "resolucao": "uma leitura por dia às 8 h, dias 252 a 272 (a confirmar)",
+     "metodo": "temperatura por termômetro de mercúrio em vidro no Lis 1, a 0,15 e 0,50 m, às 8 h, 12 h e 18 h (p. 61); a seção 4.5 não diz como a umidade 'U %v' foi obtida",
+     "resolucao": "umidade às 8 h e temperatura às 8 h, 12 h e 18 h, em 15 dias entre 252 e 272 (faltam 256, 257, 260, 261, 270 e 271)",
      "forma_do_dado": "tabela",
      "fonte": "USP-2005-QUAGLIA",
-     "local": "Tabela 5",
-     "observacao": "tabela numérica, ainda não transcrita"
+     "local": "Tabela 5 (p. 62; página 79 do arquivo PDF)",
+     "observacao": "tabela transcrita em tabela_5; '-' do original vira null; unidade impressa 'U %v' sem definição no texto lido (provável porcentagem em volume); o texto da p. 46 dá, para a camada de 0 a 0,50 m do Lis 1, 28,8% no dia 266 e 9,6% no dia 253, que coincidem com a coluna U %v de 0,50 m, e diz que a 'correlação obtida na Tabela 3' transforma a massa do lisímetro em umidade; a coincidência sugere essa origem, mas o texto não a afirma",
+     "tabela_5": {
+      "colunas": [
+       "dia_do_ano",
+       "t15_8h_C",
+       "t15_12h_C",
+       "t15_18h_C",
+       "u15_8h_pct_v",
+       "t50_8h_C",
+       "t50_12h_C",
+       "t50_18h_C",
+       "u50_8h_pct_v"
+      ],
+      "linhas": [
+       [
+        252,
+        23.8,
+        24.0,
+        24.2,
+        2.3,
+        25.2,
+        26.0,
+        25.8,
+        9.8
+       ],
+       [
+        253,
+        22.0,
+        22.2,
+        null,
+        2.1,
+        23.0,
+        22.6,
+        null,
+        9.6
+       ],
+       [
+        254,
+        18.4,
+        18.8,
+        18.6,
+        2.8,
+        19.4,
+        19.0,
+        18.8,
+        10.1
+       ],
+       [
+        255,
+        15.2,
+        20.2,
+        20.0,
+        3.9,
+        16.2,
+        17.8,
+        17.6,
+        12.2
+       ],
+       [
+        258,
+        18.4,
+        19.0,
+        20.2,
+        null,
+        18.4,
+        20.0,
+        20.6,
+        null
+       ],
+       [
+        259,
+        20.3,
+        21.4,
+        23.6,
+        2.8,
+        21.3,
+        23.8,
+        23.6,
+        12.1
+       ],
+       [
+        262,
+        19.0,
+        22.4,
+        22.2,
+        2.2,
+        20.6,
+        21.0,
+        20.8,
+        19.6
+       ],
+       [
+        263,
+        19.4,
+        22.8,
+        22.6,
+        11.7,
+        21.0,
+        21.5,
+        21.3,
+        14.0
+       ],
+       [
+        264,
+        20.6,
+        27.4,
+        29.4,
+        12.8,
+        22.0,
+        25.8,
+        26.6,
+        14.0
+       ],
+       [
+        265,
+        21.4,
+        30.6,
+        30.6,
+        10.2,
+        22.8,
+        27.4,
+        27.8,
+        12.8
+       ],
+       [
+        266,
+        22.4,
+        26.4,
+        27.2,
+        30.8,
+        23.8,
+        25.2,
+        26.6,
+        28.8
+       ],
+       [
+        267,
+        21.6,
+        23.4,
+        25.2,
+        24.3,
+        23.0,
+        23.2,
+        25.0,
+        25.7
+       ],
+       [
+        268,
+        22.0,
+        23.8,
+        26.2,
+        22.7,
+        22.8,
+        23.4,
+        25.1,
+        25.1
+       ],
+       [
+        269,
+        21.2,
+        23.0,
+        23.2,
+        21.8,
+        22.4,
+        23.2,
+        23.0,
+        24.6
+       ],
+       [
+        272,
+        20.4,
+        21.0,
+        21.3,
+        20.6,
+        21.6,
+        23.0,
+        23.6,
+        23.9
+       ]
+      ],
+      "unidades": "temperatura em °C; umidade em U %v como impresso",
+      "titulo_impresso": "Temperatura de solo nu ao longo do dia e umidade do solo (U %v) às 8 h, medidos em duas profundidades no lisímetro 1, no período de 252 a 272 dias do ano de 2003"
+     }
     },
     {
      "variavel": "evaporação horária e ETo horária do dia 275",
@@ -672,32 +957,29 @@
      "rotulo": "[INFERÊNCIA]"
     },
     "depth_m": {
-     "valor": 0.8,
-     "unidade": "m",
-     "fonte": "USP-2005-QUAGLIA",
-     "local": "descrição do lisímetro (seção de materiais e métodos; página não confirmada)",
-     "observacao": "profundidade do tanque do lisímetro, diferente da profundidade de 0,5 m da CAD; adotá-la como camada do modelo é decisão do especialista-dominio"
+     "lacuna": "profundidade da camada de solo do modelo",
+     "onde_procurar": "a dissertação não diz a espessura do solo dentro do tanque, mas dá duas leituras: a seção 3.7 (p. 29) diz que cada lisímetro foi completado com o solo da área até cerca de 0,04 m da borda, com 115 kg de solo a cada 0,10 m, e a p. 46 analisa a massa do lisímetro para 0 a 0,50 m; as duas apontam para cerca de 0,5 m de solo [INFERÊNCIA]. Fatos da fonte: o tanque tem 0,80 m de profundidade com fundo cônico (seção 3.5, p. 26); o fundo cônico leva uma camada de 0,30 m de pedras de argila expandida, com manta geotêxtil entre a argila e o solo (seção 3.6, p. 27); o texto não diz se os 0,30 m estão dentro ou além dos 0,80 m; a CAD de 75 mm vale para solo de 0,5 m (seção 3.3, pp. 24 e 25); a Tabela 1 (p. 25) caracteriza o solo de 0 a 0,80 m em camadas e as 8 camadas de 0,10 m do perfil original foram recompostas no lisímetro (seção 3.4, p. 25). Por isso 0,8 m não se sustenta como depth_m e a escolha da camada do modelo é do especialista-dominio [VERIFICAR: espessura do solo no tanque]"
     },
     "capacidade_de_agua_disponivel": {
      "valor": 75,
      "unidade": "mm",
      "fonte": "USP-2005-QUAGLIA",
-     "local": "seção 3.3 (Solo), p. 24: 'a CAD utilizada foi de 75 mm'",
+     "local": "seção 3.3 (Solo), pp. 24 e 25: 'a CAD utilizada foi de 75 mm' (a frase está na p. 25)",
      "profundidade_do_solo_m": {
       "valor": 0.5,
       "unidade": "m",
       "fonte": "USP-2005-QUAGLIA",
-      "local": "seção 3.3 (Solo), p. 24: solo 'com 0,5 m de profundidade'"
+      "local": "seção 3.3 (Solo), pp. 24 e 25: solo 'com 0,5 m de profundidade'"
      },
-     "observacao": "a CAD vale para 0,5 m de solo e não para o tanque de 0,8 m de depth_m; aplicar os 75 mm sobre 0,8 m reduz a água disponível em cerca de 37% (conta do revisor-dominio)"
+     "observacao": "a CAD vale para 0,5 m de solo e não para o tanque de 0,80 m (seção 3.5, p. 26), que leva 0,30 m de argila expandida no fundo (seção 3.6, p. 27); aplicar os 75 mm sobre 0,8 m reduz a água disponível em cerca de 37% (conta do revisor-dominio)"
     },
     "theta_fc": {
      "lacuna": "capacidade de campo",
-     "onde_procurar": "Tabela 5 (umidade às 8 h) e dissertação completa (seção do solo); ou Embrapa Solos para Nitossolo"
+     "onde_procurar": "a dissertação não traz curva de retenção nem θcc: a Tabela 4 (p. 45) só diz 'Solo Lis1 em Capacidade de Campo' em 23/06/03 (dia 174), sem valor, a Tabela 1 (p. 25) dá granulometria, matéria orgânica e densidade das partículas, e a Tabela 5 (p. 62) dá umidade só às 8 h; curva de retenção do Nitossolo em Embrapa Solos, com a fonte registrada"
     },
     "theta_wp": {
      "lacuna": "ponto de murcha",
-     "onde_procurar": "idem"
+     "onde_procurar": "idem theta_fc; a dissertação não traz θpm"
     },
     "theta_dry": {
      "lacuna": "umidade seca ao ar",
@@ -705,7 +987,7 @@
     },
     "theta_initial": {
      "lacuna": "umidade inicial",
-     "onde_procurar": "Tabela 5 (dia 252 em diante) ou a primeira medida do período escolhido [INFERÊNCIA]"
+     "onde_procurar": "Tabela 5 (p. 62), umidade às 8 h a partir do dia 252, para a janela escolhida, ou a massa do lisímetro convertida pela correlação do texto; entra como [INFERÊNCIA]"
     },
     "curve_number": {
      "lacuna": "curva-número",
@@ -724,18 +1006,15 @@
    "risco": {
     "nivel": "alto",
     "motivos": [
-     "série diária de Es só plotada (Figs. 16 e 17), em 27 e 18 dias; dado curto",
+     "série diária de Es só plotada (Figs. 16 e 17, pp. 60 e 61), em 27 e 18 dias, em três painéis (o painel do Lis 1 para 192 a 218 não existe no PDF); dado curto",
      "drenagem não medida de forma regular; Es + D mistura dois termos",
-     "páginas das Figs. 16 e 17 e da Tabela 5 não confirmadas"
+     "o texto chama as janelas de períodos sem drenagem e a mesma seção atribui picos a irrigação e drenagem"
     ]
    },
    "pendencias": [
-    "abrir o PDF e confirmar a página das Figs. 16 e 17 e da Tabela 5",
     "decidir se a comparação usa Es + D ou só os dias sem drenagem",
-    "digitalizar as Figs. 16 e 17",
-    "transcrever a Tabela 5",
-    "confirmar no PDF qual vale na Tabela 4 (retirada da lona em 20/10/03 com dia 294; o calendário dá 293 para 20/10)",
-    "extrair a série da célula da BR-DWGD"
+    "digitalizar as Figs. 16 e 17, três painéis (motivo: digitalização de figura entra no esquema 2 antes do V4 (decisão 82))",
+    "extrair a série da célula da BR-DWGD (motivo: o shell da sessão não alcança a BR-DWGD; extração no V2 ou por tarefa do usuário)"
    ]
   },
   {
@@ -775,17 +1054,217 @@
    },
    "periodo_da_medida": {
     "fonte": "PAB-2010-DALMAGO",
-    "local": "Tabela 1 (p. 782) e texto",
+    "local": "Tabela 1 (p. 782) e texto (pp. 782 e 783)",
     "descricao": "verões de 2001/2002 e 2002/2003 (Tabelas 1 e 2); o verão de 2004/2005 não tem dado do tratamento sem plantas e entra só na comparação do microlisímetro sob milho, de 06/01 a 02/02/2005 (p. 783); cada período de secagem começa após chuva de 15 mm ou mais ou após irrigação",
     "limiar_de_chuva": {
      "valor": 15,
      "unidade": "mm",
      "fonte": "PAB-2010-DALMAGO",
-     "local": "texto, Material e Métodos (página não confirmada)"
+     "local": "texto, Material e Métodos (p. 782)"
     },
     "datas_exatas_dos_periodos": {
-     "lacuna": "datas exatas de cada período de secagem",
-     "onde_procurar": "Tabela 1 (p. 782), a transcrever do PDF"
+     "fonte": "PAB-2010-DALMAGO",
+     "local": "Tabela 1 (p. 782)",
+     "descricao": "14 períodos transcritos como impressos; as datas ISO só reescrevem o intervalo impresso com o ano do verão; colunas ND (dias avaliados), P ou IRRI (lâmina de chuva ou irrigação antes das medições), DIM (dias do início do período até o início efetivo da medição), IAF, Tm (temperatura média do ar) e Rg (radiação global média)",
+     "titulos_trocados": "a Tabela 1 imprime os títulos de irrigação trocados (nota do registro, PAB-2010-DALMAGO); em 'irrigacao_adotada' vale o texto",
+     "periodos": [
+      {
+       "periodo": "7 a 19/12/2001",
+       "inicio": "2001-12-07",
+       "fim": "2001-12-19",
+       "nd": 13,
+       "p_ou_irri_mm": 29,
+       "dim": 1,
+       "iaf_m2_m2": 0.21,
+       "tm_C": 21.9,
+       "rg_cal_cm2_dia": 453,
+       "irrigacao_adotada": "sem",
+       "verao": "2001/2002",
+       "titulo_impresso_na_tabela_1": "Com irrigação (verão 2001/2002)"
+      },
+      {
+       "periodo": "23 a 29/12/2001",
+       "inicio": "2001-12-23",
+       "fim": "2001-12-29",
+       "nd": 7,
+       "p_ou_irri_mm": 35,
+       "dim": 2,
+       "iaf_m2_m2": 2.08,
+       "tm_C": 21.8,
+       "rg_cal_cm2_dia": 596,
+       "irrigacao_adotada": "sem",
+       "verao": "2001/2002",
+       "titulo_impresso_na_tabela_1": "Com irrigação (verão 2001/2002)"
+      },
+      {
+       "periodo": "2 a 4/1/2002",
+       "inicio": "2002-01-02",
+       "fim": "2002-01-04",
+       "nd": 3,
+       "p_ou_irri_mm": 28,
+       "dim": 2,
+       "iaf_m2_m2": 3.83,
+       "tm_C": 23.9,
+       "rg_cal_cm2_dia": 608,
+       "irrigacao_adotada": "sem",
+       "verao": "2001/2002",
+       "titulo_impresso_na_tabela_1": "Com irrigação (verão 2001/2002)"
+      },
+      {
+       "periodo": "9 a 20/1/2002",
+       "inicio": "2002-01-09",
+       "fim": "2002-01-20",
+       "nd": 12,
+       "p_ou_irri_mm": 44,
+       "dim": 4,
+       "iaf_m2_m2": 4.31,
+       "tm_C": 23.5,
+       "rg_cal_cm2_dia": 587,
+       "irrigacao_adotada": "sem",
+       "verao": "2001/2002",
+       "titulo_impresso_na_tabela_1": "Com irrigação (verão 2001/2002)"
+      },
+      {
+       "periodo": "26 a 29/01/2002",
+       "inicio": "2002-01-26",
+       "fim": "2002-01-29",
+       "nd": 4,
+       "p_ou_irri_mm": 39,
+       "dim": 2,
+       "iaf_m2_m2": 4.5,
+       "tm_C": 23.8,
+       "rg_cal_cm2_dia": 347,
+       "irrigacao_adotada": "sem",
+       "verao": "2001/2002",
+       "titulo_impresso_na_tabela_1": "Com irrigação (verão 2001/2002)"
+      },
+      {
+       "periodo": "2 a 4/2/2002",
+       "inicio": "2002-02-02",
+       "fim": "2002-02-04",
+       "nd": 3,
+       "p_ou_irri_mm": 19,
+       "dim": 2,
+       "iaf_m2_m2": 4.51,
+       "tm_C": 21.1,
+       "rg_cal_cm2_dia": 575,
+       "irrigacao_adotada": "sem",
+       "verao": "2001/2002",
+       "titulo_impresso_na_tabela_1": "Com irrigação (verão 2001/2002)"
+      },
+      {
+       "periodo": "14 a 26/2/2002",
+       "inicio": "2002-02-14",
+       "fim": "2002-02-26",
+       "nd": 13,
+       "p_ou_irri_mm": 37,
+       "dim": 2,
+       "iaf_m2_m2": 4.51,
+       "tm_C": 22.6,
+       "rg_cal_cm2_dia": 468,
+       "irrigacao_adotada": "sem",
+       "verao": "2001/2002",
+       "titulo_impresso_na_tabela_1": "Com irrigação (verão 2001/2002)"
+      },
+      {
+       "periodo": "26/12/2002 a 9/1/2003",
+       "inicio": "2002-12-26",
+       "fim": "2003-01-09",
+       "nd": 15,
+       "p_ou_irri_mm": 37,
+       "dim": 3,
+       "iaf_m2_m2": 1.39,
+       "tm_C": 24.3,
+       "rg_cal_cm2_dia": 531,
+       "irrigacao_adotada": "sem",
+       "verao": "2002/2003",
+       "titulo_impresso_na_tabela_1": "Com irrigação (verão 2002/2003)"
+      },
+      {
+       "periodo": "13 a 16/1/2003",
+       "inicio": "2003-01-13",
+       "fim": "2003-01-16",
+       "nd": 4,
+       "p_ou_irri_mm": 17,
+       "dim": 3,
+       "iaf_m2_m2": 4.26,
+       "tm_C": 24.9,
+       "rg_cal_cm2_dia": 639,
+       "irrigacao_adotada": "sem",
+       "verao": "2002/2003",
+       "titulo_impresso_na_tabela_1": "Com irrigação (verão 2002/2003)"
+      },
+      {
+       "periodo": "24/1 a 4/2/2003",
+       "inicio": "2003-01-24",
+       "fim": "2003-02-04",
+       "nd": 12,
+       "p_ou_irri_mm": 46,
+       "dim": 1,
+       "iaf_m2_m2": 4.48,
+       "tm_C": 25.2,
+       "rg_cal_cm2_dia": 611,
+       "irrigacao_adotada": "sem",
+       "verao": "2002/2003",
+       "titulo_impresso_na_tabela_1": "Com irrigação (verão 2002/2003)"
+      },
+      {
+       "periodo": "18 a 19/12/2001",
+       "inicio": "2001-12-18",
+       "fim": "2001-12-19",
+       "nd": 2,
+       "p_ou_irri_mm": 17,
+       "dim": 1,
+       "iaf_m2_m2": 1.14,
+       "tm_C": 22.6,
+       "rg_cal_cm2_dia": 567,
+       "irrigacao_adotada": "com",
+       "verao": "2001/2002",
+       "titulo_impresso_na_tabela_1": "Sem irrigação (verão 2001/2002)"
+      },
+      {
+       "periodo": "16 a 17/1/2002",
+       "inicio": "2002-01-16",
+       "fim": "2002-01-17",
+       "nd": 2,
+       "p_ou_irri_mm": 33,
+       "dim": 2,
+       "iaf_m2_m2": 4.46,
+       "tm_C": 21.2,
+       "rg_cal_cm2_dia": 638,
+       "irrigacao_adotada": "com",
+       "verao": "2001/2002",
+       "titulo_impresso_na_tabela_1": "Sem irrigação (verão 2001/2002)"
+      },
+      {
+       "periodo": "8 a 9/1/2003",
+       "inicio": "2003-01-08",
+       "fim": "2003-01-09",
+       "nd": 2,
+       "p_ou_irri_mm": 28,
+       "dim": 1,
+       "iaf_m2_m2": 3.92,
+       "tm_C": 24.7,
+       "rg_cal_cm2_dia": 551,
+       "irrigacao_adotada": "com",
+       "verao": "2002/2003",
+       "titulo_impresso_na_tabela_1": "Sem irrigação (verão 2002/2003)"
+      },
+      {
+       "periodo": "29/1 a 2/2/2003",
+       "inicio": "2003-01-29",
+       "fim": "2003-02-02",
+       "nd": 5,
+       "p_ou_irri_mm": 25,
+       "dim": 1,
+       "iaf_m2_m2": 4.5,
+       "tm_C": 26.5,
+       "rg_cal_cm2_dia": 629,
+       "irrigacao_adotada": "com",
+       "verao": "2002/2003",
+       "titulo_impresso_na_tabela_1": "Sem irrigação (verão 2002/2003)"
+      }
+     ]
     }
    },
    "classe_de_solo": {
@@ -844,8 +1323,8 @@
    },
    "condicao_sem_cultura": {
     "fonte": "PAB-2010-DALMAGO",
-    "local": "texto, Material e Métodos (página não confirmada) e Tabela 2 (p. 784)",
-    "descricao": "tratamento 'sem plantas' (SP) do preparo convencional (PC); sistemas desde o inverno de 1995"
+    "local": "texto, Material e Métodos (pp. 781 e 782) e Tabela 2 (p. 784)",
+    "descricao": "tratamento 'sem plantas' (SP) do preparo convencional (PC); sistemas implantados desde o inverno de 1995 (p. 782); no tratamento sem plantas os microlisímetros foram instalados ao acaso (p. 782)"
    },
    "variaveis_observadas": [
     {
@@ -855,18 +1334,18 @@
       "valor": 15,
       "unidade": "cm",
       "fonte": "PAB-2010-DALMAGO",
-      "local": "texto, Material e Métodos (página não confirmada)",
+      "local": "texto, Material e Métodos (p. 782)",
       "observacao": "altura do monólito do microlisímetro; a evaporação é da camada do monólito"
      },
      "metodo": "microlisímetro de PVC com monólito intacto, por diferença de massa entre pesagens consecutivas",
      "resolucao": {
       "fonte": "PAB-2010-DALMAGO",
-      "local": "texto, Material e Métodos (página não confirmada)",
-      "descricao": "pesagem por volta das 9 h, diária ou a cada no máximo três dias"
+      "local": "texto, Material e Métodos (p. 783)",
+      "descricao": "pesagem por volta das 9 h, diária ou a cada no máximo três dias, em balança com resolução de 2 g ou 0,1 mm; a diferença entre os dias n e n+1 é a evaporação do dia n (p. 783)"
      },
      "forma_do_dado": "tabela e figura",
      "fonte": "PAB-2010-DALMAGO",
-     "local": "Tabela 2 (p. 784, acumulada por período, PC e SP), Fig. 1 (p. 787, sem irrigação) e Fig. 2 (p. 788, com irrigação)",
+     "local": "Tabela 2 (p. 784, acumulada por período, PC e SP), Fig. 1 (p. 787, sem irrigação, taxa diária) e Fig. 2 (p. 788, com irrigação)",
      "vies_do_microlisimetro": {
       "valor": 11,
       "unidade": "%",
@@ -880,29 +1359,428 @@
       "inicio": "2005-01-06",
       "fim": "2005-02-02",
       "fonte": "PAB-2010-DALMAGO",
-      "local": "texto, Material e Métodos (página não confirmada)"
+      "local": "texto, Material e Métodos (p. 783)"
+     },
+     "fig_1": {
+      "fonte": "PAB-2010-DALMAGO",
+      "local": "Fig. 1 (p. 787)",
+      "eixo_y": "Es (mm dia-1), taxa diária (não acumulada)",
+      "eixo_x": "dias de secagem do solo, de 0 a 16",
+      "periodos_plotados": [
+       "07/12/2001 a 19/12/2001 (painéis A e B)",
+       "09/01/2002 a 20/01/2002 (C e D)",
+       "26/12/2002 a 09/01/2003 (E e F)",
+       "24/01/2003 a 04/02/2003 (G e H)"
+      ],
+      "paineis": "posição de CP e SP nos painéis: ver a nota do registro, PAB-2010-DALMAGO; PD e PC em cada painel; asterisco indica diferença significativa a 5% pelo teste t",
+      "observacao": "quatro dos dez períodos sem irrigação"
+     },
+     "tabela_2_transcrita": {
+      "fonte": "PAB-2010-DALMAGO",
+      "local": "Tabela 2 (p. 784)",
+      "unidade": "mm, evaporação acumulada no período",
+      "legenda": "valores como impressos, com vírgula decimal e a letra do teste de Tukey a 5% (letras iguais na linha não diferem, dentro de cada tratamento da interação significativa e dentro de cada tratamento da interação não significativa); colunas cp_*/sp_* só nos períodos com interação significativa; manejo_* e planta_* só nos períodos sem interação",
+      "aviso_para_o_cenario": "o tratamento do cenário (SP com PC) aparece sozinho em sp_pc apenas nos períodos com interação (cinco linhas); nos demais períodos a tabela dá só a média do manejo PC com e sem plantas (manejo_pc) ou a média de SP com os dois manejos (planta_sp)",
+      "sem_irrigacao_2001_2002": [
+       {
+        "periodo": "07 a 19/12/2001",
+        "cp_pd": "19,5a",
+        "cp_pc": "20,0a",
+        "sp_pd": "020,5a",
+        "sp_pc": "18,5b",
+        "manejo_pd": null,
+        "manejo_pc": null,
+        "planta_cp": null,
+        "planta_sp": null
+       },
+       {
+        "periodo": "23 a 29/12/2001",
+        "cp_pd": null,
+        "cp_pc": null,
+        "sp_pd": null,
+        "sp_pc": null,
+        "manejo_pd": "13,5b",
+        "manejo_pc": "14,8a",
+        "planta_cp": "13,8a",
+        "planta_sp": "14,6a"
+       },
+       {
+        "periodo": "2 a 4/1/2002",
+        "cp_pd": null,
+        "cp_pc": null,
+        "sp_pd": null,
+        "sp_pc": null,
+        "manejo_pd": "05,1a",
+        "manejo_pc": "05,7a",
+        "planta_cp": "04,9a",
+        "planta_sp": "05,9a"
+       },
+       {
+        "periodo": "9 a 20/1/2002",
+        "cp_pd": null,
+        "cp_pc": null,
+        "sp_pd": null,
+        "sp_pc": null,
+        "manejo_pd": "10,9a",
+        "manejo_pc": "09,4b",
+        "planta_cp": "10,1a",
+        "planta_sp": "10,2a"
+       },
+       {
+        "periodo": "26 a 29/1/2002",
+        "cp_pd": null,
+        "cp_pc": null,
+        "sp_pd": null,
+        "sp_pc": null,
+        "manejo_pd": "11,0a",
+        "manejo_pc": "10,4a",
+        "planta_cp": "07,2b",
+        "planta_sp": "14,2a"
+       },
+       {
+        "periodo": "2 a 4/2/2002",
+        "cp_pd": "03,4a",
+        "cp_pc": "04,5a",
+        "sp_pd": "004,7a",
+        "sp_pc": "03,6b",
+        "manejo_pd": null,
+        "manejo_pc": null,
+        "planta_cp": null,
+        "planta_sp": null
+       },
+       {
+        "periodo": "14 a 26/2/2002",
+        "cp_pd": null,
+        "cp_pc": null,
+        "sp_pd": null,
+        "sp_pc": null,
+        "manejo_pd": "13,2a",
+        "manejo_pc": "13,3a",
+        "planta_cp": "13,0a",
+        "planta_sp": "13,6a"
+       }
+      ],
+      "sem_irrigacao_2002_2003": [
+       {
+        "periodo": "26/12/2002 a 9/1/2003",
+        "cp_pd": "17,1a",
+        "cp_pc": "18,0a",
+        "sp_pd": "017,7a",
+        "sp_pc": "15,1b",
+        "manejo_pd": null,
+        "manejo_pc": null,
+        "planta_cp": null,
+        "planta_sp": null
+       },
+       {
+        "periodo": "13 a 16/1/2003",
+        "cp_pd": null,
+        "cp_pc": null,
+        "sp_pd": null,
+        "sp_pc": null,
+        "manejo_pd": "05,2a",
+        "manejo_pc": "03,8b",
+        "planta_cp": "04,0b",
+        "planta_sp": "05,1a"
+       },
+       {
+        "periodo": "24/1 a 4/2/2003",
+        "cp_pd": null,
+        "cp_pc": null,
+        "sp_pd": null,
+        "sp_pc": null,
+        "manejo_pd": "17,5a",
+        "manejo_pc": "16,6a",
+        "planta_cp": "16,6a",
+        "planta_sp": "17,7a"
+       }
+      ],
+      "com_irrigacao_2001_2002": [
+       {
+        "periodo": "18 a 19/12/2001",
+        "cp_pd": null,
+        "cp_pc": null,
+        "sp_pd": null,
+        "sp_pc": null,
+        "manejo_pd": "4,5b",
+        "manejo_pc": "05,9a",
+        "planta_cp": "5,8a",
+        "planta_sp": "04,6b"
+       },
+       {
+        "periodo": "16 a 17/1/2002",
+        "cp_pd": null,
+        "cp_pc": null,
+        "sp_pd": null,
+        "sp_pc": null,
+        "manejo_pd": "2,2a",
+        "manejo_pc": "02,0a",
+        "planta_cp": "2,3a",
+        "planta_sp": "01,8b"
+       }
+      ],
+      "com_irrigacao_2002_2003": [
+       {
+        "periodo": "8 a 9/1/2003",
+        "cp_pd": "02,6a",
+        "cp_pc": "01,6b",
+        "sp_pd": "02,2a",
+        "sp_pc": "02,4a",
+        "manejo_pd": null,
+        "manejo_pc": null,
+        "planta_cp": null,
+        "planta_sp": null
+       },
+       {
+        "periodo": "29/1 a 2/2/2003",
+        "cp_pd": "04,5b",
+        "cp_pc": "09,3a",
+        "sp_pd": "08,5a",
+        "sp_pc": "08,9a",
+        "manejo_pd": null,
+        "manejo_pc": null,
+        "planta_cp": null,
+        "planta_sp": null
+       }
+      ]
      }
     },
     {
      "variavel": "densidade do solo e umidade volumétrica por período",
      "unidade": "Mg m-3 e cm3 cm-3",
-     "profundidade": "a confirmar no PDF",
+     "profundidade": {
+      "fonte": "PAB-2010-DALMAGO",
+      "local": "texto, Material e Métodos (p. 783)",
+      "observacao": "o texto calcula a umidade volumétrica do primeiro dia de cada período multiplicando a densidade do solo seco do microlisímetro (massa pelo volume do monólito) pela umidade gravimétrica; a camada é, portanto, o monólito inteiro de 0,15 m de altura, sem profundidade separada no texto"
+     },
      "metodo": "amostragem do monólito",
      "resolucao": "uma medida por período de secagem",
      "forma_do_dado": "tabela",
      "fonte": "PAB-2010-DALMAGO",
      "local": "Tabela 3 (p. 785)",
-     "observacao": "valores ainda não transcritos"
+     "observacao": "valores do primeiro dia de cada período, transcritos em tabela_3_transcrita",
+     "tabela_3_transcrita": {
+      "fonte": "PAB-2010-DALMAGO",
+      "local": "Tabela 3 (p. 785)",
+      "unidade": "Ds em Mg m-3; Uv em cm3 cm-3, no primeiro dia de medição de cada período; valores como impressos, com a letra do teste de Tukey a 5%",
+      "aviso_para_o_cenario": "para SP com PC isolado só há Uv em 8 a 9/1/2003 (sp_pc 0,154a); nos demais períodos a tabela dá a média do manejo PC (com e sem plantas) ou a de SP (os dois manejos); a tabela não traz capacidade de campo nem ponto de murcha",
+      "ds_media": {
+       "sem_irrigacao_2001_2002": {
+        "cp_pd": 1.5,
+        "cp_pc": 1.56,
+        "sp_pd": 1.34,
+        "sp_pc": 1.48,
+        "manejo_pd": 1.42,
+        "manejo_pc": 1.52,
+        "planta_cp": 1.53,
+        "planta_sp": 1.41
+       },
+       "sem_irrigacao_2002_2003": {
+        "cp_pd": 1.53,
+        "cp_pc": 1.56,
+        "sp_pd": 1.41,
+        "sp_pc": 1.46,
+        "manejo_pd": 1.55,
+        "manejo_pc": 1.44,
+        "planta_cp": 1.47,
+        "planta_sp": 1.51
+       },
+       "com_irrigacao_2001_2002": {
+        "cp_pd": 1.5,
+        "cp_pc": 1.59,
+        "sp_pd": 1.31,
+        "sp_pc": 1.45,
+        "manejo_pd": 1.55,
+        "manejo_pc": 1.38,
+        "planta_cp": 1.41,
+        "planta_sp": 1.52
+       },
+       "com_irrigacao_2002_2003": {
+        "cp_pd": 1.49,
+        "cp_pc": 1.54,
+        "sp_pd": 1.37,
+        "sp_pc": 1.53,
+        "manejo_pd": 1.53,
+        "manejo_pc": 1.45,
+        "planta_cp": 1.43,
+        "planta_sp": 1.54
+       }
+      },
+      "uv": {
+       "sem_irrigacao_2001_2002": [
+        {
+         "periodo": "7 a 19/12/2001",
+         "cp_pd": null,
+         "cp_pc": null,
+         "sp_pd": null,
+         "sp_pc": null,
+         "manejo_pd": "0,280a",
+         "manejo_pc": "0,273b",
+         "planta_cp": "0,284a",
+         "planta_sp": "0,269a"
+        },
+        {
+         "periodo": "23 a 29/12/2001",
+         "cp_pd": null,
+         "cp_pc": null,
+         "sp_pd": null,
+         "sp_pc": null,
+         "manejo_pd": "0,256a",
+         "manejo_pc": "0,262a",
+         "planta_cp": "0,259a",
+         "planta_sp": "0,259a"
+        },
+        {
+         "periodo": "2 a 4/1/2002",
+         "cp_pd": null,
+         "cp_pc": null,
+         "sp_pd": null,
+         "sp_pc": null,
+         "manejo_pd": "0,209a",
+         "manejo_pc": "0,212a",
+         "planta_cp": "0,208a",
+         "planta_sp": "0,213a"
+        },
+        {
+         "periodo": "9 a 20/1/2002",
+         "cp_pd": null,
+         "cp_pc": null,
+         "sp_pd": null,
+         "sp_pc": null,
+         "manejo_pd": "0,198a",
+         "manejo_pc": "0,196b",
+         "planta_cp": "0,205a",
+         "planta_sp": "0,188a"
+        },
+        {
+         "periodo": "26 a 29/1/2002",
+         "cp_pd": null,
+         "cp_pc": null,
+         "sp_pd": null,
+         "sp_pc": null,
+         "manejo_pd": "0,232b",
+         "manejo_pc": "0,273a",
+         "planta_cp": "0,267a",
+         "planta_sp": "0,238b"
+        },
+        {
+         "periodo": "2 a 4/02/2002",
+         "cp_pd": null,
+         "cp_pc": null,
+         "sp_pd": null,
+         "sp_pc": null,
+         "manejo_pd": "0,208a",
+         "manejo_pc": "0,211a",
+         "planta_cp": "0,207a",
+         "planta_sp": "0,212a"
+        },
+        {
+         "periodo": "14 a 26/2/2002",
+         "cp_pd": null,
+         "cp_pc": null,
+         "sp_pd": null,
+         "sp_pc": null,
+         "manejo_pd": "0,226a",
+         "manejo_pc": "0,227a",
+         "planta_cp": "0,227a",
+         "planta_sp": "0,226a"
+        }
+       ],
+       "sem_irrigacao_2002_2003": [
+        {
+         "periodo": "26/12/2 a 9/1/2003",
+         "cp_pd": null,
+         "cp_pc": null,
+         "sp_pd": null,
+         "sp_pc": null,
+         "manejo_pd": "0,293a",
+         "manejo_pc": "0,225b",
+         "planta_cp": "0,277a",
+         "planta_sp": "0,241b"
+        },
+        {
+         "periodo": "13 a 16/1/2003",
+         "cp_pd": null,
+         "cp_pc": null,
+         "sp_pd": null,
+         "sp_pc": null,
+         "manejo_pd": "0,202a",
+         "manejo_pc": "0,178b",
+         "planta_cp": "0,216a",
+         "planta_sp": "0,165b"
+        },
+        {
+         "periodo": "24/1 a 4/2/2003",
+         "cp_pd": null,
+         "cp_pc": null,
+         "sp_pd": null,
+         "sp_pc": null,
+         "manejo_pd": "0,252a",
+         "manejo_pc": "0,232b",
+         "planta_cp": "0,262a",
+         "planta_sp": "0,221b"
+        }
+       ],
+       "com_irrigacao_2001_2002": [
+        {
+         "periodo": "18 a 19/12/2001",
+         "cp_pd": null,
+         "cp_pc": null,
+         "sp_pd": null,
+         "sp_pc": null,
+         "manejo_pd": "0,235a",
+         "manejo_pc": "0,196b",
+         "planta_cp": "0,235a",
+         "planta_sp": "0,195b"
+        },
+        {
+         "periodo": "16 a 17/1/2002",
+         "cp_pd": null,
+         "cp_pc": null,
+         "sp_pd": null,
+         "sp_pc": null,
+         "manejo_pd": "0,205a",
+         "manejo_pc": "0,193b",
+         "planta_cp": "0,218a",
+         "planta_sp": "0,180a"
+        }
+       ],
+       "com_irrigacao_2002_2003": [
+        {
+         "periodo": "8 a 9/1/2003",
+         "cp_pd": "0,265a",
+         "cp_pc": "0,174b",
+         "sp_pd": "0,180a",
+         "sp_pc": "0,154a",
+         "manejo_pd": null,
+         "manejo_pc": null,
+         "planta_cp": null,
+         "planta_sp": null
+        },
+        {
+         "periodo": "29/1 a 2/2/2003",
+         "cp_pd": null,
+         "cp_pc": null,
+         "sp_pd": null,
+         "sp_pc": null,
+         "manejo_pd": "0,286a",
+         "manejo_pc": "0,230a",
+         "planta_cp": "0,267a",
+         "planta_sp": "0,248b"
+        }
+       ]
+      }
+     }
     },
     {
      "variavel": "temperatura do ar e radiação global por período",
-     "unidade": "a confirmar",
+     "unidade": "°C (Tm) e cal cm-2 dia-1 (Rg), médias por período",
      "profundidade": null,
-     "metodo": "estação automática próxima",
+     "metodo": "estação meteorológica automática próxima à área experimental (p. 783)",
      "resolucao": "média por período",
      "forma_do_dado": "tabela",
      "fonte": "PAB-2010-DALMAGO",
-     "local": "Tabela 1 (p. 782) e texto (p. 783)",
+     "local": "Tabela 1 (p. 782) e texto (p. 783); valores em periodo_da_medida.datas_exatas_dos_periodos",
      "uso": "conferir a célula; não substitui a série padrão (decisão 80)"
     }
    ],
@@ -918,7 +1796,7 @@
      "valor": 0.0177,
      "unidade": "m2",
      "fonte": "PAB-2010-DALMAGO",
-     "local": "texto, Material e Métodos (página não confirmada; diâmetro de 0,15 m do microlisímetro)",
+     "local": "texto, Material e Métodos (p. 782; diâmetro de 0,15 m do microlisímetro)",
      "derivado": true,
      "metodo": "área do círculo, pi vezes o quadrado de 0,075 m",
      "rotulo": "[INFERÊNCIA]"
@@ -927,16 +1805,16 @@
      "valor": 0.15,
      "unidade": "m",
      "fonte": "PAB-2010-DALMAGO",
-     "local": "texto, Material e Métodos (página não confirmada)",
+     "local": "texto, Material e Métodos (p. 782)",
      "observacao": "altura do monólito; adotar como camada do modelo é decisão do especialista-dominio"
     },
     "theta_fc": {
      "lacuna": "capacidade de campo",
-     "onde_procurar": "Tabela 3 (p. 785) não traz CC; levantar em Embrapa Clima Temperado ou UFRGS (Argissolo Vermelho de Eldorado do Sul) e registrar"
+     "onde_procurar": "a Tabela 3 (p. 785) dá só Ds e Uv no primeiro dia de cada período, sem capacidade de campo; levantar em Embrapa Clima Temperado ou UFRGS (Argissolo Vermelho de Eldorado do Sul) e registrar"
     },
     "theta_wp": {
      "lacuna": "ponto de murcha",
-     "onde_procurar": "idem"
+     "onde_procurar": "idem theta_fc; a Tabela 3 não traz ponto de murcha"
     },
     "theta_dry": {
      "lacuna": "umidade seca ao ar",
@@ -944,7 +1822,7 @@
     },
     "theta_initial": {
      "lacuna": "umidade inicial de cada período",
-     "onde_procurar": "Tabela 3 (p. 785), umidade volumétrica por período, a transcrever e conferir a profundidade"
+     "onde_procurar": "Tabela 3 (p. 785), transcrita em variaveis_observadas; camada do monólito de 0,15 m; para SP com PC isolado só 8 a 9/1/2003 (0,154), nos demais períodos há médias misturadas; escolha do especialista-dominio"
     },
     "curve_number": {
      "lacuna": "curva-número",
@@ -963,17 +1841,16 @@
    "risco": {
     "nivel": "médio",
     "motivos": [
-     "a variável é a evaporação acumulada por período (Tabela 2), com séries diárias só em figura",
+     "a variável é a evaporação acumulada por período (Tabela 2); a taxa diária está só na Fig. 1, que plota quatro dos dez períodos sem irrigação",
+     "o tratamento SP com PC isolado existe na Tabela 2 em cinco períodos; nos demais há médias que misturam tratamentos",
      "o monólito é de 15 cm, mais raso que a camada do modelo de uma camada",
-     "a divergência entre o texto e a Tabela 1 sobre a irrigação foi desempatada pela Tabela 2 (p. 784) a favor do texto; falta só conferir as datas na Tabela 1",
      "o microlisímetro superestima em média 11% o lisímetro de pesagem, medido sob milho (p. 783), sem validação em solo sem plantas"
     ]
    },
    "pendencias": [
-    "a Tabela 2 (p. 784) concorda com o texto: em 2001/2002 são sete períodos sem irrigação e dois com; em 2002/2003 são três sem irrigação e dois com (texto da p. 782 e Tabela 2 da p. 784); a Tabela 1 diz o contrário nos dois anos; usar o texto e a Tabela 2",
-    "confirmar o eixo da Fig. 1 (taxa diária ou acumulada)",
-    "transcrever as Tabelas 1, 2 e 3",
-    "extrair a série da célula da BR-DWGD"
+    "extrair a série da célula da BR-DWGD (motivo: o shell da sessão não alcança a BR-DWGD; extração no V2 ou por tarefa do usuário)",
+    "decidir se a comparação usa as cinco evaporações de SP com PC da Tabela 2 ou também as médias misturadas; escolha do especialista-dominio",
+    "só se o V3 escolher a opção 3 da BASE_MODELOS §10 linha 24: digitalizar a Fig. 1 (p. 787), taxa diária de SP com PC nos quatro períodos sem irrigação plotados (motivo: digitalização de figura entra no esquema 2 antes do V4 (decisão 82))"
    ]
   },
   {
@@ -1062,8 +1939,73 @@
     "arquivos": "cinco CSV anuais de 2001 a 2005 (CD-03_Pasture_CO2_Fluxes_Km77_Para_YYYY.csv), seção 'File naming convention'"
    },
    "classe_de_solo": {
-    "lacuna": "o guia do ORNL não descreve o solo",
-    "onde_procurar": "Latossolo Amarelo argiloso aparece em ESPCIENT-2010-OLIVEIRAJUNIOR para o km 77 de Belterra, mas não está confirmado que seja a mesma parcela do tower; confirmar com a publicação do LBA para o tower de pastagem ou com mapa de solos da Embrapa"
+    "lacuna": "classe de solo do tower de pastagem",
+    "onde_procurar": "o guia do ORNL não descreve o solo; ESPCIENT-2010-OLIVEIRAJUNIOR chama o km 77 de 'Latossolo Amarelo argilosos numa fazenda de grãos' (resumo) e dá a Tabela 1 (p. 86), transcrita em caracterizacao_km77_do_artigo, sem coordenadas do perfil; o artigo não diz que o perfil é a parcela do tower do ORNL; confirmar com publicação do LBA para o tower de pastagem ou mapa de solos da Embrapa",
+    "caracterizacao_km77_do_artigo": {
+     "fonte": "ESPCIENT-2010-OLIVEIRAJUNIOR",
+     "local": "Tabela 1 (p. 86)",
+     "descricao": "coluna do km 77, seis profundidades; a tabela traz também a coluna da Flona, não transcrita",
+     "colunas": [
+      "prof_cm",
+      "argila_g_kg",
+      "dens_solo_mg_m3",
+      "dens_solo_valor_entre_parenteses",
+      "porosidade_total_m3_m3",
+      "wfps_pct"
+     ],
+     "linhas": [
+      [
+       5,
+       392,
+       1.16,
+       0.041,
+       0.56,
+       44.53
+      ],
+      [
+       15,
+       455,
+       1.24,
+       0.018,
+       0.53,
+       49.05
+      ],
+      [
+       30,
+       503,
+       1.26,
+       0.014,
+       0.52,
+       53.76
+      ],
+      [
+       50,
+       574,
+       1.21,
+       0.027,
+       0.54,
+       52.87
+      ],
+      [
+       100,
+       582,
+       1.22,
+       0.007,
+       0.54,
+       53.01
+      ],
+      [
+       200,
+       570,
+       1.26,
+       0.011,
+       0.52,
+       56.6
+      ]
+     ],
+     "observacao": "o valor entre parênteses vem como impresso e a tabela não o define; a porosidade total sai de PT = 1 - DG/DP com DP de 2,65 Mg m-3 (p. 83); a tabela dá porosidade, densidade e argila, mas não capacidade de campo nem ponto de murcha",
+     "mesma_parcela_do_tower": "não confirmado; o artigo descreve o km 77 como fazenda de grãos onde 'pastagem e grãos são semeados desde 2002' (p. 87), cita medidas de Sakai et al. (2004) na 'área de grãos' e não dá coordenadas nem liga o perfil de FDR ao tower do ORNL"
+    }
    },
    "serie_climatica": {
     "regra": "Série diária da célula de 0,1° da grade BR-DWGD que contém o ponto da medida. A média do município não entra na validação (decisão 80).",
@@ -1198,8 +2140,8 @@
      },
      "forma_do_dado": "figura",
      "fonte": "ESPCIENT-2010-OLIVEIRAJUNIOR",
-     "local": "Figs. 3 e 4 (pp. 88 e 89), solo exposto de agosto a outubro (p. 89)",
-     "uso": "apenas cruzamento; as coordenadas do FDR não são equiparadas ao tower do ORNL"
+     "local": "Figs. 3 e 4 (pp. 88 e 89)",
+     "uso": "apenas cruzamento; as coordenadas do FDR não são equiparadas ao tower do ORNL; o artigo não diz quais anos o FDR do km 77 cobre (o resumo fala em dois anos, a legenda da Fig. 3 em três, e a Fig. 5 usa 2003 a 2005, p. 90); a frase sobre solo exposto de agosto a outubro (p. 89) trata da evaporação de Sakai et al. (2004), não das leituras de FDR"
     }
    ],
    "parametros_solo": {
@@ -1216,15 +2158,15 @@
     },
     "depth_m": {
      "lacuna": "profundidade da camada do modelo",
-     "onde_procurar": "Fsoil está a 0,29 m; profundidade do solo e raízes não constam; Tabela 1 (p. 86) de ESPCIENT-2010-OLIVEIRAJUNIOR dá porosidade, densidade e argila do km 77"
+     "onde_procurar": "Fsoil está a 0,29 m; profundidade do solo e das raízes não constam no guia; a Tabela 1 (p. 86) de ESPCIENT-2010-OLIVEIRAJUNIOR dá perfis até 200 cm, transcrita em classe_de_solo; escolha do especialista-dominio"
     },
     "theta_fc": {
      "lacuna": "capacidade de campo",
-     "onde_procurar": "Tabela 1 (p. 86) de ESPCIENT-2010-OLIVEIRAJUNIOR (a transcrever) e publicações do LBA para o tower"
+     "onde_procurar": "o artigo define a água disponível entre 33 kPa e 1500 kPa (p. 83) e plota a curva de retenção do km 77, média de três repetições, na Fig. 1 (p. 85; tensão de 0 a 1500 kPa, umidade de 0,29 a 0,43 m3 m-3); o texto da p. 84 tem uma frase truncada ('entre 1. a -33 kPa tem 0.42 m3.m-3 d'água na Flona, mas, só 0.38 no km 77') que não se usa como valor; os valores em 33 e 1500 kPa só saem por digitalização da Fig. 1 (motivo: digitalização de figura entra no esquema 2 antes do V4 (decisão 82)); o texto da p. 84 diz que as curvas de retenção da Fig. 1 são 'da camada até 30cm' destes solos, e a Fig. 1 mostra a variação por camada do perfil (p. 83); a curva do km 77 plotada, média de três repetições, é tratada aqui como a da camada até 30 cm, conforme esse texto"
     },
     "theta_wp": {
      "lacuna": "ponto de murcha",
-     "onde_procurar": "idem"
+     "onde_procurar": "idem theta_fc, tensão de 1500 kPa na Fig. 1 (p. 85) de ESPCIENT-2010-OLIVEIRAJUNIOR"
     },
     "theta_dry": {
      "lacuna": "umidade seca ao ar",
@@ -1247,24 +2189,33 @@
      "onde_procurar": "FAO-56 Tabela 19 por textura (decisão do especialista-dominio)"
     }
    },
-   "situacao": "a_validar_usuario",
-   "pergunta_p1": "O cenário da Amazônia usa o km 77 só nos períodos sem cultura, com a primeira janela bare (cerca de 100 dias) como padrão? Recomendado: sim.",
+   "situacao": "recomendado",
    "risco": {
     "nivel": "alto",
     "motivos": [
      "o dado é um arquivo numérico, mas o shell da sessão não o abriu e a profundidade real de Fsoil não está confirmada",
      "só a primeira janela bare é longa; as demais são curtas",
-     "o guia não descreve o solo",
+     "o guia do ORNL não descreve o solo; a Tabela 1 de Oliveira Junior descreve o km 77, sem prova de ser a mesma parcela do tower",
      "o histórico do local sugere cultura em nov/2001, em conflito com a primeira janela bare"
     ]
    },
    "pendencias": [
-    "baixar os CSV de 2001 e 2002 e conferir a coluna de cobertura, Fsoil e precip na janela escolhida",
-    "confirmar a profundidade de Fsoil (0,29 m ou 0,3 m)",
-    "decidir o município por coordenadas",
-    "extrair a série da célula da BR-DWGD",
-    "resposta do usuário à pergunta P1"
-   ]
+    "baixar os CSV de 2001 e 2002 e conferir a coluna de cobertura, Fsoil e precip na janela escolhida (motivo: os arquivos do ORNL não foram acessados nesta sessão; o orquestrador informou que ficam atrás de login)",
+    "confirmar a profundidade de Fsoil, 0,29 m ou 0,3 m (motivo: depende do CSV e do guia completo do ORNL, não abertos)",
+    "decidir o município por coordenadas e pela malha do IBGE (motivo: a malha do IBGE não foi consultada nesta sessão)",
+    "confirmar com publicação do LBA se o perfil de FDR de ESPCIENT-2010-OLIVEIRAJUNIOR é a parcela do tower (motivo: o artigo não dá coordenadas do FDR)",
+    "extrair a série da célula da BR-DWGD (motivo: o shell da sessão não alcança a BR-DWGD; extração no V2 ou por tarefa do usuário)",
+    "digitalizar a Fig. 1 (p. 85) de ESPCIENT-2010-OLIVEIRAJUNIOR para theta_fc e theta_wp nas tensões de 33 e 1500 kPa (motivo: digitalização de figura entra no esquema 2 antes do V4 (decisão 82))"
+   ],
+   "resposta_p1": {
+    "pergunta": "O cenário da Amazônia usa o km 77 só nos períodos sem cultura, com a primeira janela bare (cerca de 100 dias) como padrão? Recomendado: sim.",
+    "resposta": "aprovada a recomendação: km 77 só nos períodos sem cultura, com a primeira janela bare (cerca de 100 dias) como padrão",
+    "data": "2026-12-10",
+    "decisao": "docs/DECISOES.md, decisão 84",
+    "condicao_da_janela_padrao": "a janela padrão vale depois de conferida a coluna de cobertura do CSV (ver condicao_sem_cultura.ressalva)",
+    "registro": "resposta do usuário repassada pelo orquestrador no pedido do passo V1",
+    "situacao_apos_a_resposta": "recomendado pelo critério do campo situacao (dado na fonte, solo nu nos períodos bare); o risco alto continua declarado"
+   }
   }
  ]
 }

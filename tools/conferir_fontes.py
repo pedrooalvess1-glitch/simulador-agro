@@ -25,8 +25,11 @@ O que faz:
        - todo objeto cujo "valor" é número, lista ou objeto com número dentro tem "fonte". "valor" booleano ou texto não conta;
        - objeto com "derivado" verdadeiro tem "metodo" não vazio e "rotulo" exatamente [MODELO] ou [INFERÊNCIA];
          "derivado" que não é verdadeiro nem falso é erro.
-       - número fora de "valor" (por exemplo dia do ano em "janelas"), solto ou em lista, precisa de "fonte" ou
-         "lacuna" no próprio objeto ou em um objeto ancestral. Booleano não é número.
+       - número fora de "valor" (por exemplo dia do ano em "janelas"), solto ou em lista, precisa de "fonte" no
+         próprio objeto ou em um ancestral. Parte do objeto que contém o número e sobe; o primeiro objeto com
+         "fonte" ou "lacuna" decide. Com "fonte" (inclusive junto de "lacuna"), o número está coberto. Só com
+         "lacuna", o número é erro: lacuna cobre só texto. Lista com número segue a regra a partir do objeto que
+         contém a lista. Booleano não é número.
   4. Confere as contagens do registro marcadas nos .md de docs/ com N<!-- contagem:fontes --> ou
      N<!-- contagem:fila -->: cada número precisa ser igual ao do registro. Contagem que parece do
      registro e não tem marcador sai como aviso, sem barrar o PR.
@@ -354,13 +357,27 @@ def _eh_numero(v) -> bool:
     return isinstance(v, (int, float)) and not isinstance(v, bool)
 
 
+def _erro_cobertura(cobertura: str | None, o_que: str, onde: str) -> str | None:
+    """Mensagem do item 3b para número sem fonte, ou None se a "fonte" mais próxima o cobre."""
+    if cobertura == "fonte":
+        return None
+    if cobertura == "lacuna":
+        return f"{o_que} sob 'lacuna' sem 'fonte': lacuna cobre só texto (catálogo de validação)"
+    return f"{o_que} sem 'fonte' nem 'lacuna' {onde} (catálogo de validação)"
+
+
 def _percorrer(no, caminho: str, arquivo: Path, ids: set[str], erros: list[str], catalogo: bool = False,
-               coberto: bool = False) -> int:
-    """`coberto`: o objeto ou um ancestral tem "fonte" ou "lacuna" (só no catálogo)."""
+               cobertura: str | None = None, em_valor: bool = False) -> int:
+    """`cobertura` (só no catálogo): o que o objeto mais próximo, do atual para cima, que tem "fonte" ou
+    "lacuna" tem: "fonte" (vale também com os dois), "lacuna" ou None (nenhum). `em_valor`: dentro de um "valor",
+    já conferido no objeto que o contém."""
     total = 0
     if isinstance(no, dict):
         onde = f"{arquivo.relative_to(RAIZ)} {caminho or '/'}"
-        coberto = coberto or "fonte" in no or "lacuna" in no
+        if "fonte" in no:
+            cobertura = "fonte"
+        elif "lacuna" in no:
+            cobertura = "lacuna"
         if "fonte" in no:
             total += 1
             if not isinstance(no["fonte"], str):
@@ -384,15 +401,19 @@ def _percorrer(no, caminho: str, arquivo: Path, ids: set[str], erros: list[str],
                     if no.get("rotulo") not in ROTULOS_DERIVADO:
                         erros.append(f"{onde}: valor derivado precisa de 'rotulo' {' ou '.join(ROTULOS_DERIVADO)}")
         for k, v in no.items():
-            if catalogo and k != "valor" and _eh_numero(v) and not coberto:
-                erros.append(f"{onde}: número em '{k}' sem 'fonte' nem 'lacuna' no objeto ou num ancestral (catálogo de validação)")
+            if catalogo and k != "valor" and not em_valor and _eh_numero(v):
+                erro = _erro_cobertura(cobertura, f"número em '{k}'", "no objeto ou num ancestral")
+                if erro:
+                    erros.append(f"{onde}: {erro}")
             # o "valor" já foi conferido acima neste objeto; o que há dentro dele não repete o erro
-            total += _percorrer(v, f"{caminho}/{k}", arquivo, ids, erros, catalogo, coberto or k == "valor")
+            total += _percorrer(v, f"{caminho}/{k}", arquivo, ids, erros, catalogo, cobertura, em_valor or k == "valor")
     elif isinstance(no, list):
-        if catalogo and not coberto and any(_eh_numero(v) for v in no):
-            erros.append(f"{arquivo.relative_to(RAIZ)} {caminho or '/'}: lista com número sem 'fonte' nem 'lacuna' em objeto ancestral (catálogo de validação)")
+        if catalogo and not em_valor and any(_eh_numero(v) for v in no):
+            erro = _erro_cobertura(cobertura, "lista com número", "em objeto ancestral")
+            if erro:
+                erros.append(f"{arquivo.relative_to(RAIZ)} {caminho or '/'}: {erro}")
         for i, v in enumerate(no):
-            total += _percorrer(v, f"{caminho}/{i}", arquivo, ids, erros, catalogo, coberto)
+            total += _percorrer(v, f"{caminho}/{i}", arquivo, ids, erros, catalogo, cobertura, em_valor)
     return total
 
 
