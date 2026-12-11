@@ -1849,7 +1849,8 @@
    },
    "pendencias": [
     "extrair a série da célula da BR-DWGD (motivo: o shell da sessão não alcança a BR-DWGD; extração no V2 ou por tarefa do usuário)",
-    "decidir se a comparação usa as cinco evaporações de SP com PC da Tabela 2 ou também as médias misturadas; escolha do especialista-dominio"
+    "decidir se a comparação usa as cinco evaporações de SP com PC da Tabela 2 ou também as médias misturadas; escolha do especialista-dominio",
+    "só se o V3 escolher a opção 3 da BASE_MODELOS §10 linha 24: digitalizar a Fig. 1 (p. 787), taxa diária de SP com PC nos quatro períodos sem irrigação plotados (motivo: digitalização de figura entra no esquema 2 antes do V4 (decisão 82))"
    ]
   },
   {
@@ -2203,7 +2204,8 @@
     "confirmar a profundidade de Fsoil, 0,29 m ou 0,3 m (motivo: depende do CSV e do guia completo do ORNL, não abertos)",
     "decidir o município por coordenadas e pela malha do IBGE (motivo: a malha do IBGE não foi consultada nesta sessão)",
     "confirmar com publicação do LBA se o perfil de FDR de ESPCIENT-2010-OLIVEIRAJUNIOR é a parcela do tower (motivo: o artigo não dá coordenadas do FDR)",
-    "extrair a série da célula da BR-DWGD (motivo: o shell da sessão não alcança a BR-DWGD; extração no V2 ou por tarefa do usuário)"
+    "extrair a série da célula da BR-DWGD (motivo: o shell da sessão não alcança a BR-DWGD; extração no V2 ou por tarefa do usuário)",
+    "digitalizar a Fig. 1 (p. 85) de ESPCIENT-2010-OLIVEIRAJUNIOR para theta_fc e theta_wp nas tensões de 33 e 1500 kPa (motivo: digitalização de figura entra no esquema 2 antes do V4 (decisão 82))"
    ],
    "resposta_p1": {
     "pergunta": "O cenário da Amazônia usa o km 77 só nos períodos sem cultura, com a primeira janela bare (cerca de 100 dias) como padrão? Recomendado: sim.",
