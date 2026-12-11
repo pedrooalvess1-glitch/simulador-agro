@@ -9,7 +9,7 @@
 //     out-of-range values (ranges for pr, Rs, u2, Tmax and Tmin; none listed for RH; no
 //     Tmax >= Tmin rule) and RH is interpolated by ADW (sec. 3.4, p. 10; Table 7, p. 11); the
 //     paper does not say which daily mean the RH is. Grid version v_3.2.4 (to 2025-12-31) comes
-//     from the author's page, not from the paper
+//     from the author's page, not from the paper.
 //     The paper pages cited come from the Scribd copy's headers and are pending confirmation in
 //     the Wiley PDF, as the registry says.
 //   - ET0 by FAO Penman-Monteith with the daily chain fao56::et0_day and G = 0 (FAO-56 Eq. 42).
@@ -56,13 +56,16 @@
 //   date    YYYY-MM-DD           consecutive days
 //   pr      mm/day               >= 0
 //   Tmax    degC                 finite, >= Tmin; refused with exit code 2. The paper mentions
-//                                no Tmax >= Tmin check [INFERENCE]. Tmax and Tmin use the same
+//                                no Tmax >= Tmin check [INFERÊNCIA]. Tmax and Tmin use the same
 //                                IDW with altitude adjustment (sec. 3.3.3 and 3.4.1), but Table 1
 //                                gives 7,912,498 Tmax and 7,926,479 Tmin values after the check,
 //                                so the station set may differ by day and the order may break
-//                                [INFERENCE]. The frequency is measured in V4 outside
+//                                [INFERÊNCIA]. The mean with positive weights keeps the order only
+//                                if each station has Tmax >= Tmin, which the quality control does
+//                                not check [INFERÊNCIA]. The frequency is measured in V4 outside
 //                                run_scenario, on the cell's series, because the executable
-//                                refuses the whole series; the final rule comes before V4
+//                                refuses the whole series; the final rule is fixed in V4, after the
+//                                frequency count and before the scenarios run
 //   Tmin    degC                 finite
 //   Rs      MJ m-2 day-1         >= 0
 //   RH      %, daily mean        [0, 100]  (treated as RHmean [MODELO], validate in V4)
