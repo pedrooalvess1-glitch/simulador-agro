@@ -1,7 +1,7 @@
 # Catálogo dos cenários de referência
 
 ## O que é
-O arquivo `cenarios.json` lista os cinco cenários sem cultura da Etapa V (semiárido, Cerrado, Sudeste, Sul e Amazônia). Cada cenário traz o local, o período da medida, a classe de solo, a regra da série climática, as variáveis observadas e os parâmetros de solo. Todo número leva `fonte` (ID do registro) e `local` (página, tabela, figura ou seção). A regra completa está no item 3b do `tools/conferir_fontes.py` e na decisão 81. Valor derivado leva também `metodo` e o rótulo [MODELO] ou [INFERÊNCIA]. Valor que a fonte não dá entra como `lacuna` com `onde_procurar`, só em texto. As tabelas e os parâmetros que o V1 transcreveu das publicações ficam em blocos próprios (`tabela_5`, `tabela_2_transcrita`, `tabela_3_transcrita`, `caracterizacao_km77_do_artigo`, `tabela_1_perfil_do_solo`, `van_genuchten_*`), com valores como impressos e sem conversão.
+O arquivo `cenarios.json` lista os cinco cenários sem cultura da Etapa V (semiárido, Cerrado, Sudeste, Sul e Amazônia). Cada cenário traz o local, o período da medida, a classe de solo, a regra da série climática, as variáveis observadas e os parâmetros de solo. Todo número tem origem pela regra do item 3b do `tools/conferir_fontes.py` (decisão 81). Valor derivado leva também `metodo` e o rótulo [MODELO] ou [INFERÊNCIA]. Valor que a fonte não dá entra como `lacuna` com `onde_procurar`, só em texto. As tabelas e os parâmetros que o V1 transcreveu das publicações ficam em blocos próprios (`tabela_5`, `tabela_2_transcrita`, `tabela_3_transcrita`, `caracterizacao_km77_do_artigo`, `tabela_1_perfil_do_solo`, `van_genuchten_*`), com valores como impressos e sem conversão.
 
 ## Série climática
 A decisão 80 manda usar a série da célula de 0,1° da grade BR-DWGD que contém o ponto da medida. A média do município não entra na validação. Os índices da célula saem da latitude e da longitude do ponto sobre o NetCDF da BR-DWGD.
@@ -27,13 +27,13 @@ O esquema 2 entra antes do V4, pela decisão 82. Ele acrescenta as rodadas, o pa
 O usuário aprovou em 10/12/2026 a recomendação para a Amazônia (km 77 só nos períodos sem cultura, com a primeira janela bare como padrão). A resposta está em `resposta_p1`. O risco alto continua declarado.
 
 ## O que falta para cada cenário rodar
-A tarefa de cada cenário fica só em `pendencias` dentro do cenário. O fato descritivo de cada fonte (falha de registro, títulos trocados, erros de dia do ano, figura repetida) fica só nas notas do registro `docs/referencias/fontes.json`.
+A tarefa de cada cenário fica só em `pendencias` dentro do cenário. O fato descritivo de cada fonte (falha de registro, títulos trocados, erros de dia do ano, figura repetida) vale por inteiro como lugar único das notas do registro `docs/referencias/fontes.json` no esquema 2 (decisão 82). Até lá, as remissões abaixo apontam para o lugar de cada fato.
 
 1. **Todos.** Extrair a série diária da célula da BR-DWGD. A série municipal do Zenodo não serve à validação (decisão 80). A digitalização das figuras entra no esquema 2 antes do V4 (decisão 82).
 2. **`semiarido-pesqueira-pe`.** Ver `pendencias`. A série medida da parcela descoberta em 2012 está na Fig. 6; a Fig. 7B não entra (nota de AGRARIA-2015-SILVA).
 3. **`cerrado-planaltina-df`.** Ver `pendencias`.
-4. **`sudeste-piracicaba-sp`.** Ver `pendencias`. Os erros de dia do ano da Tabela 4 de Quaglia mudam a janela de 262 a 279 (nota de USP-2005-QUAGLIA e `efeito_dos_erros_de_dia` no cenário). A CAD de 75 mm vale para 0,5 m de solo e não para o tanque de 0,8 m.
-5. **`sul-eldorado-do-sul-rs`.** Ver `pendencias`. O viés de 11% do microlisímetro vale sob milho e não se transfere sem ressalva ao solo sem plantas.
+4. **`sudeste-piracicaba-sp`.** Ver `pendencias`. Sobre os erros de dia do ano da Tabela 4 de Quaglia, ver a nota de USP-2005-QUAGLIA e `efeito_dos_erros_de_dia` no cenário. Sobre a base da CAD, ver `capacidade_de_agua_disponivel` no cenário.
+5. **`sul-eldorado-do-sul-rs`.** Ver `pendencias`. Sobre o viés do microlisímetro, ver os motivos do `risco` no cenário e a nota de PAB-2010-DALMAGO.
 6. **`amazonia-km77-pa`.** Ver `pendencias`. A janela padrão vale depois de conferida a coluna de cobertura do CSV (decisão 84).
 
 ## Conferência

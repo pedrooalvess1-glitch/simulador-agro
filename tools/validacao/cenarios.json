@@ -646,7 +646,7 @@
        "Lis 2, dias 262 a 279 (p. 61)"
       ],
       "observacao": "a legenda diz 'lisímetros 1 e 2', mas a figura tem um painel só, do Lis 2",
-      "efeito_dos_erros_de_dia": "a Tabela 4 (p. 45) imprime a chuva de 0,7 mm no dia 269 e o Apêndice 1 (p. 95) a põe no dia 270, com mais 0,1 mm no dia 271; a irrigação de 5,83 mm do dia 271 está no texto (p. 58) e não na Tabela 4; o filtro 'sem chuva nem irrigação no dia anterior' muda dentro desta janela conforme a fonte usada (nota do registro, USP-2005-QUAGLIA)"
+      "efeito_dos_erros_de_dia": "ver a nota do registro, USP-2005-QUAGLIA, e o filtro de eventos em docs/BASE_MODELOS.md §10, linha 24"
      }
     ],
     "metodo_das_datas": "datas derivadas do dia do ano de 2003 (ano não bissexto) [INFERÊNCIA], pelo calendário; a Tabela 4 (p. 45) tem erros de dia do ano em quatro linhas (nota do registro, USP-2005-QUAGLIA), e as datas das janelas não dependem dessas linhas",
@@ -1372,7 +1372,7 @@
        "26/12/2002 a 09/01/2003 (E e F)",
        "24/01/2003 a 04/02/2003 (G e H)"
       ],
-      "paineis": "esquerda com plantas (CP), direita sem plantas (SP), como mostram as legendas dentro dos gráficos; a legenda impressa da figura (p. 787) diz 'direita e esquerda, respectivamente' e contradiz os gráficos; PD e PC em cada painel; asterisco indica diferença significativa a 5% pelo teste t",
+      "paineis": "posição de CP e SP nos painéis: ver a nota do registro, PAB-2010-DALMAGO; PD e PC em cada painel; asterisco indica diferença significativa a 5% pelo teste t",
       "observacao": "quatro dos dez períodos sem irrigação"
      },
      "tabela_2_transcrita": {
